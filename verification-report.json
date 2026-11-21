@@ -4,38 +4,38 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "104-antigravity-subagent-read-only-policy",
-    "task_title": "Task 104: Ergonomisk read-only policy for subagenter og Task: NONE i Antigravity PreToolUse-hook",
-    "task_digest": "7b1d5b379131ffa4a7269996b45e952f943dc71696766b25e8e8b029f7dd5a56",
+    "task_id": "105-prepare-v0-16-3-release",
+    "task_title": "Task 105: Prepare Patch Release v0.16.3 (Ergonomic Read-Only Policy & CI Storage/Compute Optimization)",
+    "task_digest": "70c4454aa88a1126e32c740b5e402b055d253a8b0250e7f7428703a8f6a56cbd",
     "acceptance_criteria": [
-      "**AC1 - Udvidet read-only allowlist under `Task: NONE`:**",
-      "**AC2 - Kompositionsvalidering af pipelines (`|`) og kæder (`&&`, `;`) i read-only mode:**",
-      "**AC3 - Præcise, handlingsorienterede `Reason` + `Recovery` fejlbeskeder:**",
-      "**AC4 - Verifikation af Antigravity subagent-payload:**"
+      "**AC1 — Manifest-paritetstest opdateret til `0.16.3` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_16_3` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.16.3` (bevist rød før version bump).",
+      "**AC2 — Manifest-, WASM- & Changelog-synkronisering til `0.16.3`**: Alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`), `gauntlet_policy.wasm` og `CHANGELOG.md` (`[0.16.3] - 2026-11-21` med Task 103 og Task 104) er synkroniserede, og afsluttede Tasks `101`–`104` er arkiveret i `tasks/archive/`.",
+      "**AC3 — Release Gatekeeper & Gauntlet Grøn**: `cargo test --workspace`, `cargo run -p xgauntlet-cli -- check-release --strict` og `checkpoint --phase done` passerer uden fejl eller drift.",
+      "**AC4 — Lokal Tag & Lokal Aktivering uden Remote Push**: Lokal annoteret tag `v0.16.3` oprettet på clean `main`, og release-binæren `xgauntlet 0.16.3` er installeret/linket lokalt i `~/.local/bin/xgauntlet` uden `git push` eller `npm publish`."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "2adae70f7bb2f7e1b5a5cc5f1c255321e889d0e67e6cf60e2c06e8ebc0214630",
-    "source_manifest_digest_pre": "3a926a42acaba37aa51706c4b36a30e61275826209634d7bc1d5ae588b95373e",
-    "source_manifest_digest_post": "ce2c375280d93e20b8dc7c40d96949ec2a1fcadb6daa2099ee617459e66a0ff4",
-    "config_digest": "e13a897143a3581756315a61a2559ded6ab3e0577b299245971d189f5158be10",
-    "task_digest": "7b1d5b379131ffa4a7269996b45e952f943dc71696766b25e8e8b029f7dd5a56",
+    "source_content_digest": "37aef9d22232106311310ab044e9872fd63c549fb958dc52bf9bfc917876915c",
+    "source_manifest_digest_pre": "e9bdc0bed5eede246aef51b611b990e5c9fc20ff5e7cd7047bb646ad2d6f3228",
+    "source_manifest_digest_post": "e9bdc0bed5eede246aef51b611b990e5c9fc20ff5e7cd7047bb646ad2d6f3228",
+    "config_digest": "dde597c234dba4b45d0f42f26c8dd085b7fac67f51630f037322f619223b2eee",
+    "task_digest": "70c4454aa88a1126e32c740b5e402b055d253a8b0250e7f7428703a8f6a56cbd",
     "policy_digest": "1538da2eda1b73b5cb9920bf77e5d1489e2f218f29d366d2e34c1c00cf573159",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 338,
+    "included_files_count": 339,
     "vcs": {
       "type": "git",
-      "head": "65d657e",
-      "commit": "65d657e",
-      "is_dirty": false
+      "head": "3722117",
+      "commit": "3722117",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-11-21T17:05:56Z",
-    "finished_at": "2026-11-21T17:06:56Z",
-    "total_duration_seconds": 60.560561144,
+    "started_at": "2026-11-21T17:27:00Z",
+    "finished_at": "2026-11-21T17:28:12Z",
+    "total_duration_seconds": 72.185679794,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -48,16 +48,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.077353919,
+      "duration_seconds": 1.267218715,
       "optional": false,
       "passed": true,
-      "log_digest": "049a15bf10af3ed032bb101c51d09b0b2544c4b7695fc29b745f9bf61b1621ca"
+      "log_digest": "738b710cd7207c3614fdb3b5ef8da1529f3716a4307409d626c0d35464cd57a2"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.283844653,
+      "duration_seconds": 0.281173559,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -66,43 +66,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.113599293,
+      "duration_seconds": 1.211828183,
       "optional": false,
       "passed": true,
-      "log_digest": "59639588a6f1826f129cbcd121edc07279dab94786f5fa5bde6b3439b2e845cc"
+      "log_digest": "36d4914714e1695284eed521b083f2469eaa52a53576801d91d0e193e711c14f"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 56.393073803,
+      "duration_seconds": 65.4037659,
       "optional": false,
       "passed": true,
-      "log_digest": "66fe48dcba09acd8ab96751d628ec4a3c272f8446361b2fdaa05c59c8b6a1c78"
+      "log_digest": "640af87b4d83c03123e7c26d1229209f1996c5378b8163d11737a05fbdaa6261"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 3.47499041,
+      "duration_seconds": 3.659521906,
       "optional": false,
       "passed": true,
-      "log_digest": "7c517ceee87738826229c082bf98e0aa772627085f328b663d98caad14b408c4"
+      "log_digest": "2e4dda19fea54127b903a5fa4f791b1500a2e174dd0b43efaec660f39d1f27a0"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.065518628,
+      "duration_seconds": 0.154679117,
       "optional": false,
       "passed": true,
-      "log_digest": "9aca9d4ba33e20f00efb906f4abcee5035cd959b946daedd59d17d8ac0e2e049"
+      "log_digest": "a021771d8e55fce655d6f1d745218c8222f2ff78ecc8d24a837da1019ba0a8f2"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.012517112,
+      "duration_seconds": 0.02628871,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2169,10 +2169,46 @@
         "commit_oid": "d0ea67f172ae798dcee874e3799b71bd80f535f6",
         "timestamp": "2026-11-21T17:22:24Z",
         "digest": "a96063d0c781c3d9ca32e818a5734356c836256172453d18100368323a292cb2"
+      },
+      {
+        "session_nonce": "sess-37221177",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "3722117790bcd71413272134bc010a0744e34ed8",
+        "timestamp": "2026-11-21T17:23:04Z",
+        "digest": "b3c332382a36a08fbf2c06afd6bf03844767d217af49b0d405856c98d9afc626"
       }
     ]
   },
   "test_provenance": [
+    {
+      "test_identifier": "test_extract_declared_versions_includes_plugin_and_policy",
+      "failure_output": "Verified in RED checkpoint commit 3722117",
+      "failure_digest": "4afb85f52ebae4a769b978e501bc2fa0cdc37afb5d803f65f05e15202161a721",
+      "verified_at": "2026-11-21T18:23:04+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_update_manifest_versions_bumps_plugin_and_policy",
+      "failure_output": "Verified in RED checkpoint commit 3722117",
+      "failure_digest": "4afb85f52ebae4a769b978e501bc2fa0cdc37afb5d803f65f05e15202161a721",
+      "verified_at": "2026-11-21T18:23:04+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_workspace_manifests_synchronized_to_version_0_16_3",
+      "failure_output": "Verified in RED checkpoint commit 3722117",
+      "failure_digest": "4afb85f52ebae4a769b978e501bc2fa0cdc37afb5d803f65f05e15202161a721",
+      "verified_at": "2026-11-21T18:23:04+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_npm_cli_readme_identical_to_root_readme",
+      "failure_output": "Verified in RED checkpoint commit 3722117",
+      "failure_digest": "4afb85f52ebae4a769b978e501bc2fa0cdc37afb5d803f65f05e15202161a721",
+      "verified_at": "2026-11-21T18:23:04+01:00",
+      "status": "red_checkpoint_verified"
+    },
     {
       "test_identifier": "test_ac1_extended_read_only_allowlist_under_task_none",
       "failure_output": "Verified in RED checkpoint commit 11e89a0",
@@ -2244,28 +2280,7 @@
       "status": "red_checkpoint_verified"
     },
     {
-      "test_identifier": "test_extract_declared_versions_includes_plugin_and_policy",
-      "failure_output": "Verified in RED checkpoint commit 5d74d22",
-      "failure_digest": "e74b5761be9dab92d8de879f24ece918fb03d5cd8b265b4661402424a5b0422f",
-      "verified_at": "2026-11-16T07:47:04+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_update_manifest_versions_bumps_plugin_and_policy",
-      "failure_output": "Verified in RED checkpoint commit 5d74d22",
-      "failure_digest": "e74b5761be9dab92d8de879f24ece918fb03d5cd8b265b4661402424a5b0422f",
-      "verified_at": "2026-11-16T07:47:04+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
       "test_identifier": "test_workspace_manifests_synchronized_to_version_0_16_2",
-      "failure_output": "Verified in RED checkpoint commit 5d74d22",
-      "failure_digest": "e74b5761be9dab92d8de879f24ece918fb03d5cd8b265b4661402424a5b0422f",
-      "verified_at": "2026-11-16T07:47:04+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_npm_cli_readme_identical_to_root_readme",
       "failure_output": "Verified in RED checkpoint commit 5d74d22",
       "failure_digest": "e74b5761be9dab92d8de879f24ece918fb03d5cd8b265b4661402424a5b0422f",
       "verified_at": "2026-11-16T07:47:04+01:00",

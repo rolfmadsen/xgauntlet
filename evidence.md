@@ -1,20 +1,20 @@
 # Verification Report
 
-**Task ID**: `104-antigravity-subagent-read-only-policy`  
-**Task Title**: Task 104: Ergonomisk read-only policy for subagenter og Task: NONE i Antigravity PreToolUse-hook  
+**Task ID**: `105-prepare-v0-16-3-release`  
+**Task Title**: Task 105: Prepare Patch Release v0.16.3 (Ergonomic Read-Only Policy & CI Storage/Compute Optimization)  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `ce2c375280d93e20b8dc7c40d96949ec2a1fcadb6daa2099ee617459e66a0ff4`  
-**Timestamp**: `2026-11-21T17:06:56Z`  
-**Head**: `65d657e`  
-**Commit**: `65d657e`  
+**Source Manifest Digest**: `e9bdc0bed5eede246aef51b611b990e5c9fc20ff5e7cd7047bb646ad2d6f3228`  
+**Timestamp**: `2026-11-21T17:28:12Z`  
+**Head**: `3722117`  
+**Commit**: `3722117`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 - Udvidet read-only allowlist under `Task: NONE`:**
-- [x] **AC2 - Kompositionsvalidering af pipelines (`|`) og kæder (`&&`, `;`) i read-only mode:**
-- [x] **AC3 - Præcise, handlingsorienterede `Reason` + `Recovery` fejlbeskeder:**
-- [x] **AC4 - Verifikation af Antigravity subagent-payload:**
+- [x] **AC1 — Manifest-paritetstest opdateret til `0.16.3` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_16_3` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.16.3` (bevist rød før version bump).
+- [x] **AC2 — Manifest-, WASM- & Changelog-synkronisering til `0.16.3`**: Alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`), `gauntlet_policy.wasm` og `CHANGELOG.md` (`[0.16.3] - 2026-11-21` med Task 103 og Task 104) er synkroniserede, og afsluttede Tasks `101`–`104` er arkiveret i `tasks/archive/`.
+- [x] **AC3 — Release Gatekeeper & Gauntlet Grøn**: `cargo test --workspace`, `cargo run -p xgauntlet-cli -- check-release --strict` og `checkpoint --phase done` passerer uden fejl eller drift.
+- [x] **AC4 — Lokal Tag & Lokal Aktivering uden Remote Push**: Lokal annoteret tag `v0.16.3` oprettet på clean `main`, og release-binæren `xgauntlet 0.16.3` er installeret/linket lokalt i `~/.local/bin/xgauntlet` uden `git push` eller `npm publish`.
 
 ---
 
@@ -22,13 +22,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.077s` |
-| `format` | `PASSED` | `0` | `0.284s` |
-| `lint` | `PASSED` | `0` | `0.114s` |
-| `unit` | `PASSED` | `0` | `56.393s` |
-| `npm` | `PASSED` | `0` | `3.475s` |
-| `invariants` | `PASSED` | `0` | `0.066s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.013s` |
+| `architecture` | `PASSED` | `0` | `1.267s` |
+| `format` | `PASSED` | `0` | `0.281s` |
+| `lint` | `PASSED` | `0` | `1.212s` |
+| `unit` | `PASSED` | `0` | `65.404s` |
+| `npm` | `PASSED` | `0` | `3.660s` |
+| `invariants` | `PASSED` | `0` | `0.155s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.026s` |
 
 ---
 
@@ -292,6 +292,7 @@
 | `sess-e3fea99c` | `TDD Craftsman` | `GREEN` | `e3fea99` | `2026-11-21T17:03:05Z` | `VALID` |
 | `sess-65d657ed` | `Software Engineer` | `DONE` | `65d657e` | `2026-11-21T17:06:56Z` | `VALID` |
 | `sess-d0ea67f1` | `System Architect` | `SPEC` | `d0ea67f` | `2026-11-21T17:22:24Z` | `VALID` |
+| `sess-37221177` | `TDD Craftsman` | `RED` | `3722117` | `2026-11-21T17:23:04Z` | `VALID` |
 
 ---
 
@@ -299,6 +300,10 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
+| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
+| `test_workspace_manifests_synchronized_to_version_0_16_3` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
+| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
 | `test_ac1_extended_read_only_allowlist_under_task_none` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
 | `test_ac2_composable_pipelines_and_chains_under_task_none` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
 | `test_ac3_actionable_reason_and_recovery_messages` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
@@ -309,10 +314,7 @@
 | `AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
 | `AC4: ci.yml restricts PR runs to Linux runners while keeping 4-OS on main/tags` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
 | `test_done_checkpoint_refreshes_evidence_digests_without_drift` | `RedCheckpointVerified` | `fe29378ad620b5af...` | `2026-11-16T08:23:50+01:00` |
-| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `e74b5761be9dab92...` | `2026-11-16T07:47:04+01:00` |
-| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `e74b5761be9dab92...` | `2026-11-16T07:47:04+01:00` |
 | `test_workspace_manifests_synchronized_to_version_0_16_2` | `RedCheckpointVerified` | `e74b5761be9dab92...` | `2026-11-16T07:47:04+01:00` |
-| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `e74b5761be9dab92...` | `2026-11-16T07:47:04+01:00` |
 | `test_models_and_conventions` | `RedCheckpointVerified` | `1e90fafc723d3019...` | `2026-11-16T07:34:14+01:00` |
 | `test_compose_commit_message_variations` | `RedCheckpointVerified` | `1e90fafc723d3019...` | `2026-11-16T07:34:14+01:00` |
 | `test_checkpoint_fails_without_active_task` | `RedCheckpointVerified` | `1e90fafc723d3019...` | `2026-11-16T07:34:14+01:00` |

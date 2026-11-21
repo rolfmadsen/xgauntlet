@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.3] - 2026-11-21
+
+### 🚀 Added & Enhanced
+- **Ergonomic Read-Only Policy for Subagents & `Task: NONE` (`Task 104`, `ADR 0014`, `crates/gauntlet-policy-engine`, `crates/xgauntlet-core`)**:
+  - Expanded the `Task: NONE` read-only command allowlist with `wc`, `head`, `tail`, `stat`, `file`, `cut`, `tr`, `jq`, safe `find` (blocking `-delete`, `-exec*`, `-ok*`, `-fprint*`, `-fls`), safe `sort` (blocking `-o`/`--output`/`--compress-program`), safe `tree` (blocking `-o`/`--output`), safe `uniq` (blocking 2nd positional output file), read-only `git` (`ls-files`, `rev-parse`, read-only `branch`/`branch --list`, blocking `--output`/`--ext-diff`), and `xgauntlet --version`/`-V`/`--help`/`-h`.
+  - Enabled fail-closed composition of read-only pipelines (`|`) and chains (`&&`, `;`) when every segment passes the read-only allowlist while continuing to reject redirections (`>`, `<`, `tee`), command substitution (`$(...)`/backticks), `||`, single `&`, wrappers (`xargs`, `env`, `eval`, `sh -c`, `bash -c`), and mutating commands.
+  - Replaced generic `4033`/`4038`/`4039` denial messages with exact command/construct reasons and actionable `Recovery` hints (concrete single-line hint for newline injection, wrapper guidance for `xargs`/`env`/`bash -c`, and allowed read-only alternatives for `Task: NONE`), and added tolerant `#[serde(default)]` subagent metadata deserialization in `AntigravityAdapter`.
+- **GitHub Actions Storage & Compute Optimization (`Task 103`, `.github/workflows/`, `Cargo.toml`)**:
+  - Added `retention-days: 1` and an automatic `cleanup-artifacts` job to `.github/workflows/release.yml`, `[profile.release]` binary size optimization (`strip = "symbols"`, `lto = "thin"`, `codegen-units = 1`) in `Cargo.toml`, SHA-pinned `Swatinem/rust-cache` across CI/release workflows, Linux-only PR matrix runs (preserving full 4-OS matrix on `main`/tags), and grouped Dependabot schedules.
+
+### 🔒 Security
+- **Closed `git diff --output=...` Prefix Bypass (`Task 104`, `crates/gauntlet-policy-engine/src/lib.rs`)**:
+  - Removed the redundant legacy `safe_prefixes` fallback so all commands are validated strictly through structured tokenization and per-flag checks in `is_safe_command_segment`.
+
 ## [0.16.2] - 2026-11-16
 
 ### 🐛 Fixed
