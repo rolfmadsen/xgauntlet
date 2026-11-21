@@ -4,36 +4,39 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "102-refresh-post-done-evidence-digests",
-    "task_title": "Task 102: Refresh verification-report.json digests after mark_task_done in DONE checkpoint",
-    "task_digest": "bf487c4a22066b5c7a7db01af25ca5e4af2faf5bcd77cdbd8c8ca9f6e018b5af",
+    "task_id": "103-reduce-github-actions-storage-and-compute",
+    "task_title": "Task 103: Reduce GitHub Actions Storage and Compute Usage",
+    "task_digest": "8093779a69d1968d53df4da2bdbbe955945791f76b61ee6ef055633e9bc296fd",
     "acceptance_criteria": [
-      "**AC1 — Zero-drift post-DONE `verification-report.json`**: Når `run_checkpoint` gennemfører `CheckpointPhase::Done` med preflight (`!skip_verify`), opdateres `verification-report.json` (og `evidence.md`) før `seal_tracked_evidence_files`, så `verify_workspace_state_match(&report, &compute_workspace_manifest(...))` passerer uden `source_drift` eller `task_drift`.",
-      "**AC2 — Strict Release Gatekeeper Grøn**: `cargo run -p xgauntlet-cli -- check-release --strict` og `cargo test --workspace` passerer med exit code `0`."
+      "**AC1 — Umiddelbar artifact-oprydning & `retention-days: 1` (`release.yml`)**: Alle `actions/upload-artifact`-trin i `.github/workflows/release.yml` har `retention-days: 1` og er SHA-pinned (`@[0-9a-f]{40}`), og et afsluttende `cleanup-artifacts`-job (`needs: [build-binaries, attest-binaries, create-github-release]`, `if: always()`, `permissions: { actions: write }`) sletter workflow-run'ets midlertidige artifacts straks via GitHub REST API.",
+      "**AC2 — Mindre native release-binære filer (`Cargo.toml`)**: `Cargo.toml` indeholder `[profile.release]` med `strip = \"symbols\"`, `lto = \"thin\"` og `codegen-units = 1`, så de 5 cross-platform release-arkiver bliver mindre uden at forringe koldstartshastigheden.",
+      "**AC3 — SHA-pinned Rust build-caching (`ci.yml`, `release.yml`)**: Rust-jobs i `.github/workflows/ci.yml` og `.github/workflows/release.yml` bruger SHA-pinned `Swatinem/rust-cache` (separat cache-pulje adskilt fra Actions Artifact Storage) for at undgå gentagen from-scratch kompilering af `wasmtime` (`cranelift`) og `tokio`.",
+      "**AC4 — Matrix- & Dependabot-optimering (`ci.yml`, `dependabot.yml`)**: `.github/workflows/ci.yml` kører fuld 4-OS-matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`) på `push` til `main`, tags (`v*.*.*`) og `workflow_call`, mens `pull_request` nøjes med Linux-runners (`ubuntu-latest`, `ubuntu-24.04-arm`). `.github/dependabot.yml` bruger `groups:` pr. økosystem (`cargo`, `npm`, `github-actions`) for at bundte ugentlige opdateringer.",
+      "**AC5 — Kontrakt- og regressionsverifikation**: `crates/xgauntlet-core/tests/workflow_billing_test.rs` og `packages/cli/test/workflow_billing.test.js` verificerer AC1–AC4, og `npm test --workspaces`, `cargo test --workspace` samt `cargo run -p xgauntlet-cli -- check-spec -t 103` passerer."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "2a4e1451250a2dcfcbe5536193d1ff7c72261642f873e772e753448f1cc5c6b1",
-    "source_manifest_digest_pre": "64aef19f485b85748e8a125a716e96333962c0d1def5e931f819d89c2ec97143",
-    "source_manifest_digest_post": "22d49447bd3d973c44f5f43239aab85ffacd2ccf9e279bd4e05bc703ca8f083e",
-    "config_digest": "7e0b46f5e31c7789a80e9169264de5964b23abdc36c1df218eb6805d5a076e6f",
-    "task_digest": "bf487c4a22066b5c7a7db01af25ca5e4af2faf5bcd77cdbd8c8ca9f6e018b5af",
-    "policy_digest": "ee5dd372caf0dcddb566e02533a23316b876681da866bf3d4a20f32af57012ef",
+    "source_content_digest": "274d08e511d5cc61a02ad1b5e14b6ec5109eea767a4a9b5566a77825691389c5",
+    "source_manifest_digest_pre": "94e0425af1a41be15b4a0e2f28163c03c8e03a4555dd04b65ac28231207cc242",
+    "source_manifest_digest_post": "94e0425af1a41be15b4a0e2f28163c03c8e03a4555dd04b65ac28231207cc242",
+    "config_digest": "e13a897143a3581756315a61a2559ded6ab3e0577b299245971d189f5158be10",
+    "task_digest": "8093779a69d1968d53df4da2bdbbe955945791f76b61ee6ef055633e9bc296fd",
+    "policy_digest": "e2b4845a2d7b8dd22d7b741508bd698b67f35ad4ebefe9837d04c9538eeda8e5",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 333,
+    "included_files_count": 336,
     "vcs": {
       "type": "git",
-      "head": "1cae38b",
-      "commit": "1cae38b",
-      "is_dirty": false
+      "head": "39ba95b",
+      "commit": "39ba95b",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-11-16T07:25:08Z",
-    "finished_at": "2026-11-16T07:26:04Z",
-    "total_duration_seconds": 56.493279247,
+    "started_at": "2026-11-21T15:29:37Z",
+    "finished_at": "2026-11-21T15:30:30Z",
+    "total_duration_seconds": 53.265048809,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -46,16 +49,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.073363302,
+      "duration_seconds": 0.076226508,
       "optional": false,
       "passed": true,
-      "log_digest": "ff1a4172ee69adee946c884f0b4e86428fa1055f3abbb95021d04d86df58d4ef"
+      "log_digest": "38d5e94ecf86e88e5c4e47daeb4705648b903e6311355d645773c09a6c947948"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.276863223,
+      "duration_seconds": 0.284788686,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -64,43 +67,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.094580157,
+      "duration_seconds": 0.128610171,
       "optional": false,
       "passed": true,
-      "log_digest": "99f71393b9903dca098310bb446022a4bdee195ea9996f351a787195555210a6"
+      "log_digest": "a5f4c585ee974ca44916ac30a98bbc189e067a7e0a6bc6d2e8d6bc525be724af"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 52.430069556,
+      "duration_seconds": 49.09988544,
       "optional": false,
       "passed": true,
-      "log_digest": "ad49d9d78b342f72fbcae90fb3b59f9b5c4e594506f4f4aba984b55cc849333a"
+      "log_digest": "9972e730423798ef36f265993c526be1598bac7cab6fb5daaffe172ea9512fdb"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 3.404150344,
+      "duration_seconds": 3.436059375,
       "optional": false,
       "passed": true,
-      "log_digest": "3d620c3d9e220105a1cd13fc0e48c566477db62cdaff0cb0746ecc000975553c"
+      "log_digest": "595a72b0c46e4786d9ab7ae4ed4df37d80c62754da90e5a9db3a93baf1d229b1"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.05873848,
+      "duration_seconds": 0.06339583,
       "optional": false,
       "passed": true,
-      "log_digest": "203bde870ea4b9daf69d34fa82647124a823052a836afb826a3b9b64ef4538b5"
+      "log_digest": "626ca3723d3675d64db37d6919ec7d151426e50a34201bf03ea87048859d0498"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.013628434,
+      "duration_seconds": 0.01577952,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2111,10 +2114,53 @@
         "commit_oid": "f0acef03e1d07a5121fab3ea3803b3a457d1e47b",
         "timestamp": "2026-11-21T15:24:54Z",
         "digest": "1b2a4903f2255aa31c5dd80eae8ed04671537997b30c5e24d55057c6598a5f4a"
+      },
+      {
+        "session_nonce": "sess-39ba95bc",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "39ba95bca763454417251f11440d3ac9fd28522e",
+        "timestamp": "2026-11-21T15:26:08Z",
+        "digest": "70325ad8de758ef8047c1dfc1cdcc185444e0deb25dfe033e89085ce5cdbf301"
       }
     ]
   },
   "test_provenance": [
+    {
+      "test_identifier": "test_cargo_toml_defines_size_optimized_release_profile",
+      "failure_output": "Verified in RED checkpoint commit f0acef0",
+      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
+      "verified_at": "2026-11-21T16:24:54+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_dependabot_groups_weekly_updates_by_ecosystem",
+      "failure_output": "Verified in RED checkpoint commit f0acef0",
+      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
+      "verified_at": "2026-11-21T16:24:54+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job",
+      "failure_output": "Verified in RED checkpoint commit f0acef0",
+      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
+      "verified_at": "2026-11-21T16:24:54+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache",
+      "failure_output": "Verified in RED checkpoint commit f0acef0",
+      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
+      "verified_at": "2026-11-21T16:24:54+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "AC4: ci.yml restricts PR runs to Linux runners while keeping 4-OS on main/tags",
+      "failure_output": "Verified in RED checkpoint commit f0acef0",
+      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
+      "verified_at": "2026-11-21T16:24:54+01:00",
+      "status": "red_checkpoint_verified"
+    },
     {
       "test_identifier": "test_done_checkpoint_refreshes_evidence_digests_without_drift",
       "failure_output": "Verified in RED checkpoint commit aa8d968",
@@ -4039,42 +4085,6 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
-    },
-    {
-      "test_identifier": "test_cargo_toml_defines_size_optimized_release_profile",
-      "failure_output": "Verified in RED checkpoint commit f0acef0",
-      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
-      "verified_at": "2026-11-21T16:24:54+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_dependabot_groups_weekly_updates_by_ecosystem",
-      "failure_output": "Verified in RED checkpoint commit f0acef0",
-      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
-      "verified_at": "2026-11-21T16:24:54+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job",
-      "failure_output": "Verified in RED checkpoint commit f0acef0",
-      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
-      "verified_at": "2026-11-21T16:24:54+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache",
-      "failure_output": "Verified in RED checkpoint commit f0acef0",
-      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
-      "verified_at": "2026-11-21T16:24:54+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "AC4: ci.yml restricts PR runs to Linux runners while keeping 4-OS on main/tags",
-      "failure_output": "Verified in RED checkpoint commit f0acef0",
-      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
-      "verified_at": "2026-11-21T16:24:54+01:00",
-      "status": "red_checkpoint_verified"
     }
-  ],
-  "proof_mode": "fast_track_red_to_done"
+  ]
 }

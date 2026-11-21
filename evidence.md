@@ -1,18 +1,21 @@
 # Verification Report
 
-**Task ID**: `102-refresh-post-done-evidence-digests`  
-**Task Title**: Task 102: Refresh verification-report.json digests after mark_task_done in DONE checkpoint  
+**Task ID**: `103-reduce-github-actions-storage-and-compute`  
+**Task Title**: Task 103: Reduce GitHub Actions Storage and Compute Usage  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `22d49447bd3d973c44f5f43239aab85ffacd2ccf9e279bd4e05bc703ca8f083e`  
-**Timestamp**: `2026-11-16T07:26:04Z`  
-**Head**: `1cae38b`  
-**Commit**: `1cae38b`  
+**Source Manifest Digest**: `94e0425af1a41be15b4a0e2f28163c03c8e03a4555dd04b65ac28231207cc242`  
+**Timestamp**: `2026-11-21T15:30:30Z`  
+**Head**: `39ba95b`  
+**Commit**: `39ba95b`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 — Zero-drift post-DONE `verification-report.json`**: Når `run_checkpoint` gennemfører `CheckpointPhase::Done` med preflight (`!skip_verify`), opdateres `verification-report.json` (og `evidence.md`) før `seal_tracked_evidence_files`, så `verify_workspace_state_match(&report, &compute_workspace_manifest(...))` passerer uden `source_drift` eller `task_drift`.
-- [x] **AC2 — Strict Release Gatekeeper Grøn**: `cargo run -p xgauntlet-cli -- check-release --strict` og `cargo test --workspace` passerer med exit code `0`.
+- [x] **AC1 — Umiddelbar artifact-oprydning & `retention-days: 1` (`release.yml`)**: Alle `actions/upload-artifact`-trin i `.github/workflows/release.yml` har `retention-days: 1` og er SHA-pinned (`@[0-9a-f]{40}`), og et afsluttende `cleanup-artifacts`-job (`needs: [build-binaries, attest-binaries, create-github-release]`, `if: always()`, `permissions: { actions: write }`) sletter workflow-run'ets midlertidige artifacts straks via GitHub REST API.
+- [x] **AC2 — Mindre native release-binære filer (`Cargo.toml`)**: `Cargo.toml` indeholder `[profile.release]` med `strip = "symbols"`, `lto = "thin"` og `codegen-units = 1`, så de 5 cross-platform release-arkiver bliver mindre uden at forringe koldstartshastigheden.
+- [x] **AC3 — SHA-pinned Rust build-caching (`ci.yml`, `release.yml`)**: Rust-jobs i `.github/workflows/ci.yml` og `.github/workflows/release.yml` bruger SHA-pinned `Swatinem/rust-cache` (separat cache-pulje adskilt fra Actions Artifact Storage) for at undgå gentagen from-scratch kompilering af `wasmtime` (`cranelift`) og `tokio`.
+- [x] **AC4 — Matrix- & Dependabot-optimering (`ci.yml`, `dependabot.yml`)**: `.github/workflows/ci.yml` kører fuld 4-OS-matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`) på `push` til `main`, tags (`v*.*.*`) og `workflow_call`, mens `pull_request` nøjes med Linux-runners (`ubuntu-latest`, `ubuntu-24.04-arm`). `.github/dependabot.yml` bruger `groups:` pr. økosystem (`cargo`, `npm`, `github-actions`) for at bundte ugentlige opdateringer.
+- [x] **AC5 — Kontrakt- og regressionsverifikation**: `crates/xgauntlet-core/tests/workflow_billing_test.rs` og `packages/cli/test/workflow_billing.test.js` verificerer AC1–AC4, og `npm test --workspaces`, `cargo test --workspace` samt `cargo run -p xgauntlet-cli -- check-spec -t 103` passerer.
 
 ---
 
@@ -20,13 +23,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.073s` |
-| `format` | `PASSED` | `0` | `0.277s` |
-| `lint` | `PASSED` | `0` | `0.095s` |
-| `unit` | `PASSED` | `0` | `52.430s` |
-| `npm` | `PASSED` | `0` | `3.404s` |
-| `invariants` | `PASSED` | `0` | `0.059s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.014s` |
+| `architecture` | `PASSED` | `0` | `0.076s` |
+| `format` | `PASSED` | `0` | `0.285s` |
+| `lint` | `PASSED` | `0` | `0.129s` |
+| `unit` | `PASSED` | `0` | `49.100s` |
+| `npm` | `PASSED` | `0` | `3.436s` |
+| `invariants` | `PASSED` | `0` | `0.063s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.016s` |
 
 ---
 
@@ -283,6 +286,7 @@
 | `sess-1cae38bb` | `Software Engineer` | `DONE` | `1cae38b` | `2026-11-16T07:26:05Z` | `VALID` |
 | `sess-73fe2778` | `System Architect` | `SPEC` | `73fe277` | `2026-11-21T15:22:47Z` | `VALID` |
 | `sess-f0acef03` | `TDD Craftsman` | `RED` | `f0acef0` | `2026-11-21T15:24:54Z` | `VALID` |
+| `sess-39ba95bc` | `TDD Craftsman` | `GREEN` | `39ba95b` | `2026-11-21T15:26:08Z` | `VALID` |
 
 ---
 
@@ -290,6 +294,11 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_cargo_toml_defines_size_optimized_release_profile` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
+| `test_dependabot_groups_weekly_updates_by_ecosystem` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
+| `AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
+| `AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
+| `AC4: ci.yml restricts PR runs to Linux runners while keeping 4-OS on main/tags` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
 | `test_done_checkpoint_refreshes_evidence_digests_without_drift` | `RedCheckpointVerified` | `fe29378ad620b5af...` | `2026-11-16T08:23:50+01:00` |
 | `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `e74b5761be9dab92...` | `2026-11-16T07:47:04+01:00` |
 | `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `e74b5761be9dab92...` | `2026-11-16T07:47:04+01:00` |
@@ -565,10 +574,5 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
-| `test_cargo_toml_defines_size_optimized_release_profile` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
-| `test_dependabot_groups_weekly_updates_by_ecosystem` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
-| `AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
-| `AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
-| `AC4: ci.yml restricts PR runs to Linux runners while keeping 4-OS on main/tags` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
 
 ---
