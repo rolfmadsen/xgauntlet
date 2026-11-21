@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 104: Ergonomisk read-only policy for subagenter og Task: NONE i Antigravity PreToolUse-hook"
 description: "Udvider xgauntlet hook antigravity med en sikker, komponerbar read-only allowlist (find uden -exec/-delete, wc, head, tail, git ls-files/log/diff/status, jq, xgauntlet --version/check-*), præcise Recovery-beskeder og verifikation af Antigravitys subagent-payload, så research-subagenter og discovery-sessioner ikke lammes under Task: NONE."
-status: active
+status: done
 intent: enhancement
 feature: adapters
 spec_ref: "specs/adapters.md"
@@ -22,7 +22,7 @@ test_refs:
 
 # Task 104: Ergonomisk read-only policy for subagenter og Task: NONE i Antigravity PreToolUse-hook
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-21`
 
@@ -52,19 +52,19 @@ Observerede blokeringer i rigtig session (`kant`-repo, 2026-11-21):
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 - Udvidet read-only allowlist under `Task: NONE`:**
+- [x] **AC1 - Udvidet read-only allowlist under `Task: NONE`:**
   - `xgauntlet hook antigravity` tillader følgende sikre read-only kommandoer under `Task: NONE`:
     - Fil-/tekstinspektion: `ls`, `grep`, `rg`, `wc`, `head`, `tail`, `stat`, `file`, `sort`, `uniq`, `cut`, `tr`, `tree`, `jq` (forudsat ingen in-place/write-flag som `sort -o` / `--output`).
     - Sikker `find`: tilladt når argumentlisten **ikke** indeholder muterende/eksekverende flag (`-delete`, `-exec`, `-execdir`, `-ok`, `-okdir`, `-fprint`, `-fprint0`, `-fprintf`, `-fls`).
     - Read-only `git`: `git status`, `git diff` (uden `--output`), `git log`, `git show`, `git ls-files`, `git rev-parse`, `git branch --list` / `git branch` (uden oprettelses-/sletteflag).
     - Read-only `xgauntlet`: `xgauntlet --version`, `xgauntlet -V`, `xgauntlet status`, `xgauntlet telemetry`, `xgauntlet check-architecture`, `xgauntlet check-spec`, `xgauntlet check-release`.
-- [ ] **AC2 - Kompositionsvalidering af pipelines (`|`) og kæder (`&&`, `;`) i read-only mode:**
+- [x] **AC2 - Kompositionsvalidering af pipelines (`|`) og kæder (`&&`, `;`) i read-only mode:**
   - En sammensat kommando som `find src -name '*.rs' -type f | sort` eller `ls -la dir && grep -n foo bar` godkendes under `Task: NONE`, hvis og **kun** hvis *samtlige* delkommandoer enkeltvis består read-only allowlisten.
   - Enhver redirection (`>`, `>>`, `1>`, `2>`, `&>`, `tee`), command substitution (`$(...)`, backticks), execution wrapper (`xargs`, `eval`, `env`, `sh -c`, `bash -c`) eller ukendt/muterende delkommando (f.eks. `ls && rm foo` eller `find . -delete`) afvises fortsat **fail-closed**.
-- [ ] **AC3 - Præcise, handlingsorienterede `Reason` + `Recovery` fejlbeskeder:**
+- [x] **AC3 - Præcise, handlingsorienterede `Reason` + `Recovery` fejlbeskeder:**
   - Ved blokering i `Task: NONE` oplyser stderr eksakt *hvilken* kommando eller konstruktion der blev afvist (f.eks. `Command 'python3' is not allowed during Task: NONE (Read-Only)`), samt en kort liste over tilladte read-only alternativer (`read_file, ls, find (read-only), grep, rg, wc, head, tail, jq, git status/diff/log/ls-files`).
   - `Newline injection` og wrapper-blokeringer giver en konkret Recovery-besked (f.eks. `"Pass a single-line command without embedded newlines"`), ikke en generisk `"remote push"`-besked.
-- [ ] **AC4 - Verifikation af Antigravity subagent-payload:**
+- [x] **AC4 - Verifikation af Antigravity subagent-payload:**
   - Dokumenter empirisk hvilke felter Antigravity faktisk sender på stdin til `PreToolUse` for både hovedagent og `research`-subagent.
   - Hvis et subagent-felt findes, skal hook-parseren deserialisere det (tolerant med `#[serde(default)]`) og inkludere det i diagnostik/policy. Hvis feltet ikke findes i Antigravity, dokumenteres det i ADR/docs, så AC1–AC3 udgør den garanterede løsning.
 

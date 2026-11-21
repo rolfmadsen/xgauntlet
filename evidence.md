@@ -1,21 +1,20 @@
 # Verification Report
 
-**Task ID**: `103-reduce-github-actions-storage-and-compute`  
-**Task Title**: Task 103: Reduce GitHub Actions Storage and Compute Usage  
+**Task ID**: `104-antigravity-subagent-read-only-policy`  
+**Task Title**: Task 104: Ergonomisk read-only policy for subagenter og Task: NONE i Antigravity PreToolUse-hook  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `0d55f636a7715eff55e1efe449006653371d9a2d369dae238c6cff671559b2b2`  
-**Timestamp**: `2026-11-21T15:30:30Z`  
-**Head**: `a2078d1`  
-**Commit**: `a2078d1`  
+**Source Manifest Digest**: `3a926a42acaba37aa51706c4b36a30e61275826209634d7bc1d5ae588b95373e`  
+**Timestamp**: `2026-11-21T17:06:56Z`  
+**Head**: `e3fea99`  
+**Commit**: `e3fea99`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 — Umiddelbar artifact-oprydning & `retention-days: 1` (`release.yml`)**: Alle `actions/upload-artifact`-trin i `.github/workflows/release.yml` har `retention-days: 1` og er SHA-pinned (`@[0-9a-f]{40}`), og et afsluttende `cleanup-artifacts`-job (`needs: [build-binaries, attest-binaries, create-github-release]`, `if: always()`, `permissions: { actions: write }`) sletter workflow-run'ets midlertidige artifacts straks via GitHub REST API.
-- [x] **AC2 — Mindre native release-binære filer (`Cargo.toml`)**: `Cargo.toml` indeholder `[profile.release]` med `strip = "symbols"`, `lto = "thin"` og `codegen-units = 1`, så de 5 cross-platform release-arkiver bliver mindre uden at forringe koldstartshastigheden.
-- [x] **AC3 — SHA-pinned Rust build-caching (`ci.yml`, `release.yml`)**: Rust-jobs i `.github/workflows/ci.yml` og `.github/workflows/release.yml` bruger SHA-pinned `Swatinem/rust-cache` (separat cache-pulje adskilt fra Actions Artifact Storage) for at undgå gentagen from-scratch kompilering af `wasmtime` (`cranelift`) og `tokio`.
-- [x] **AC4 — Matrix- & Dependabot-optimering (`ci.yml`, `dependabot.yml`)**: `.github/workflows/ci.yml` kører fuld 4-OS-matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`) på `push` til `main`, tags (`v*.*.*`) og `workflow_call`, mens `pull_request` nøjes med Linux-runners (`ubuntu-latest`, `ubuntu-24.04-arm`). `.github/dependabot.yml` bruger `groups:` pr. økosystem (`cargo`, `npm`, `github-actions`) for at bundte ugentlige opdateringer.
-- [x] **AC5 — Kontrakt- og regressionsverifikation**: `crates/xgauntlet-core/tests/workflow_billing_test.rs` og `packages/cli/test/workflow_billing.test.js` verificerer AC1–AC4, og `npm test --workspaces`, `cargo test --workspace` samt `cargo run -p xgauntlet-cli -- check-spec -t 103` passerer.
+- [x] **AC1 - Udvidet read-only allowlist under `Task: NONE`:**
+- [x] **AC2 - Kompositionsvalidering af pipelines (`|`) og kæder (`&&`, `;`) i read-only mode:**
+- [x] **AC3 - Præcise, handlingsorienterede `Reason` + `Recovery` fejlbeskeder:**
+- [x] **AC4 - Verifikation af Antigravity subagent-payload:**
 
 ---
 
@@ -23,13 +22,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.076s` |
-| `format` | `PASSED` | `0` | `0.285s` |
-| `lint` | `PASSED` | `0` | `0.129s` |
-| `unit` | `PASSED` | `0` | `49.100s` |
-| `npm` | `PASSED` | `0` | `3.436s` |
-| `invariants` | `PASSED` | `0` | `0.063s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.016s` |
+| `architecture` | `PASSED` | `0` | `0.077s` |
+| `format` | `PASSED` | `0` | `0.284s` |
+| `lint` | `PASSED` | `0` | `0.114s` |
+| `unit` | `PASSED` | `0` | `56.393s` |
+| `npm` | `PASSED` | `0` | `3.475s` |
+| `invariants` | `PASSED` | `0` | `0.066s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.013s` |
 
 ---
 
@@ -290,6 +289,7 @@
 | `sess-a2078d12` | `Software Engineer` | `DONE` | `a2078d1` | `2026-11-21T15:30:30Z` | `VALID` |
 | `sess-b5a1eee9` | `System Architect` | `SPEC` | `b5a1eee` | `2026-11-21T16:56:13Z` | `VALID` |
 | `sess-11e89a0a` | `TDD Craftsman` | `RED` | `11e89a0` | `2026-11-21T16:57:41Z` | `VALID` |
+| `sess-e3fea99c` | `TDD Craftsman` | `GREEN` | `e3fea99` | `2026-11-21T17:03:05Z` | `VALID` |
 
 ---
 
@@ -297,6 +297,10 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_ac1_extended_read_only_allowlist_under_task_none` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
+| `test_ac2_composable_pipelines_and_chains_under_task_none` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
+| `test_ac3_actionable_reason_and_recovery_messages` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
+| `test_ac4_tolerant_subagent_payload_parsing_and_diagnostics` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
 | `test_cargo_toml_defines_size_optimized_release_profile` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
 | `test_dependabot_groups_weekly_updates_by_ecosystem` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
 | `AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
@@ -577,9 +581,5 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
-| `test_ac1_extended_read_only_allowlist_under_task_none` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
-| `test_ac2_composable_pipelines_and_chains_under_task_none` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
-| `test_ac3_actionable_reason_and_recovery_messages` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
-| `test_ac4_tolerant_subagent_payload_parsing_and_diagnostics` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
 
 ---
