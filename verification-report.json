@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "105-prepare-v0-16-3-release",
     "task_title": "Task 105: Prepare Patch Release v0.16.3 (Ergonomic Read-Only Policy & CI Storage/Compute Optimization)",
-    "task_digest": "70c4454aa88a1126e32c740b5e402b055d253a8b0250e7f7428703a8f6a56cbd",
+    "task_digest": "6e0d765cdbd5102f6b06b119768e342e8b6a8c6ce25be64184b6128e09ce5960",
     "acceptance_criteria": [
       "**AC1 — Manifest-paritetstest opdateret til `0.16.3` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_16_3` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.16.3` (bevist rød før version bump).",
       "**AC2 — Manifest-, WASM- & Changelog-synkronisering til `0.16.3`**: Alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`), `gauntlet_policy.wasm` og `CHANGELOG.md` (`[0.16.3] - 2026-11-21` med Task 103 og Task 104) er synkroniserede, og afsluttede Tasks `101`–`104` er arkiveret i `tasks/archive/`.",
@@ -17,19 +17,19 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "37aef9d22232106311310ab044e9872fd63c549fb958dc52bf9bfc917876915c",
+    "source_content_digest": "57ef1a2f0d2886b25ecb8c65d15ccbaae92b842238cc4ea6adf66c2ecc42c0ae",
     "source_manifest_digest_pre": "e9bdc0bed5eede246aef51b611b990e5c9fc20ff5e7cd7047bb646ad2d6f3228",
-    "source_manifest_digest_post": "e9bdc0bed5eede246aef51b611b990e5c9fc20ff5e7cd7047bb646ad2d6f3228",
+    "source_manifest_digest_post": "5515d3d01784dda4c30d3be2c1f8c523010bf28692784d2a637408e1a424c2a6",
     "config_digest": "dde597c234dba4b45d0f42f26c8dd085b7fac67f51630f037322f619223b2eee",
-    "task_digest": "70c4454aa88a1126e32c740b5e402b055d253a8b0250e7f7428703a8f6a56cbd",
+    "task_digest": "6e0d765cdbd5102f6b06b119768e342e8b6a8c6ce25be64184b6128e09ce5960",
     "policy_digest": "1538da2eda1b73b5cb9920bf77e5d1489e2f218f29d366d2e34c1c00cf573159",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 339,
     "vcs": {
       "type": "git",
-      "head": "32be1d8",
-      "commit": "32be1d8",
-      "is_dirty": true
+      "head": "1ce0e7c",
+      "commit": "1ce0e7c",
+      "is_dirty": false
     }
   },
   "execution_metadata": {
@@ -84,7 +84,7 @@
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 3.4698760269999998,
+      "duration_seconds": 3.469876027,
       "optional": false,
       "passed": true,
       "log_digest": "a959a963e976567e935b3b0029001952f2cb57d7f8a3a3f9550e50b00f8a8703"
@@ -2185,6 +2185,14 @@
         "commit_oid": "32be1d8c120a6a8f296bd94536e26336176a5a5a",
         "timestamp": "2026-11-21T17:28:42Z",
         "digest": "fda9c3230c15d1a7a8ffb4bc1c335d455b64abd471de6967944b928b88cdea32"
+      },
+      {
+        "session_nonce": "sess-1ce0e7c1",
+        "role": "Software Engineer",
+        "phase": "DONE",
+        "commit_oid": "1ce0e7c18659bca47724d1e5e5c1fd7f26ee259a",
+        "timestamp": "2026-11-21T17:30:05Z",
+        "digest": "deb4422a6e558caffe7a542bc5a935ddcc5ef285c5d28994e7fa4b96025725f5"
       }
     ]
   },

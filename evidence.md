@@ -4,10 +4,10 @@
 **Task Title**: Task 105: Prepare Patch Release v0.16.3 (Ergonomic Read-Only Policy & CI Storage/Compute Optimization)  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `e9bdc0bed5eede246aef51b611b990e5c9fc20ff5e7cd7047bb646ad2d6f3228`  
+**Source Manifest Digest**: `5515d3d01784dda4c30d3be2c1f8c523010bf28692784d2a637408e1a424c2a6`  
 **Timestamp**: `2026-11-21T17:30:05Z`  
-**Head**: `32be1d8`  
-**Commit**: `32be1d8`  
+**Head**: `1ce0e7c`  
+**Commit**: `1ce0e7c`  
 
 ## Acceptance Criteria
 
@@ -294,6 +294,7 @@
 | `sess-d0ea67f1` | `System Architect` | `SPEC` | `d0ea67f` | `2026-11-21T17:22:24Z` | `VALID` |
 | `sess-37221177` | `TDD Craftsman` | `RED` | `3722117` | `2026-11-21T17:23:04Z` | `VALID` |
 | `sess-32be1d8c` | `TDD Craftsman` | `GREEN` | `32be1d8` | `2026-11-21T17:28:42Z` | `VALID` |
+| `sess-1ce0e7c1` | `Software Engineer` | `DONE` | `1ce0e7c` | `2026-11-21T17:30:05Z` | `VALID` |
 
 ---
 
