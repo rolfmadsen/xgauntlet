@@ -188,15 +188,31 @@ pub fn format_recovery_hint(task_id: &str, verdict: &AdapterHookVerdict) -> Stri
         format!(
             "Add target path to 'scope: [...]' in tasks/{task_id}.md or restrict modifications to declared scope"
         )
-    } else if verdict.reason.contains("push")
-        || verdict.reason.contains("hard")
-        || verdict.reason_code == Some(4038)
-        || verdict.reason_code == Some(4039)
-    {
+    } else if verdict.reason_code == Some(4039) {
+        if verdict.reason.contains("Newline injection") {
+            "Pass a single-line command without embedded newlines".to_string()
+        } else if verdict.reason.contains("wrapper") {
+            "Invoke the target command directly without shell or execution wrappers (env, sudo, eval, xargs, sh -c, bash -c)".to_string()
+        } else if verdict.reason.contains("Unclosed quotes") {
+            "Close all single/double quotes in the command line and retry".to_string()
+        } else if verdict.reason.contains("Empty command")
+            || verdict.reason.contains("No valid command tokens")
+        {
+            "Provide a non-empty command line".to_string()
+        } else if verdict.reason.contains("Unsafe chained") {
+            "Remove unsafe chained commands (rm, curl, wget, or shell invocations) and use allowed read-only commands".to_string()
+        } else {
+            "Destructive operations and remote push are strictly prohibited by ADR 0003".to_string()
+        }
+    } else if verdict.reason_code == Some(4038) {
+        "Use a supported read-only or task-scoped tool".to_string()
+    } else if verdict.reason.contains("push") || verdict.reason.contains("hard") {
         "Destructive operations and remote push are strictly prohibited by ADR 0003".to_string()
-    } else if verdict.reason.contains("read-only") {
+    } else if verdict.reason.contains("read-only mode") {
         "Mutations are prohibited during read-only phase".to_string()
-    } else if matches!(verdict.reason_code, Some(4031..=4033)) {
+    } else if verdict.reason_code == Some(4033) {
+        "Use allowed read-only tools/commands (read_file, ls, find (read-only), grep, rg, wc, head, tail, stat, sort, uniq, cut, tr, tree, jq, git status/diff/log/show/ls-files/rev-parse/branch --list, xgauntlet --version/status/check-*), or create/activate a task in tasks/ for mutating commands".to_string()
+    } else if matches!(verdict.reason_code, Some(4031..=4032)) {
         "Create or activate a task in tasks/ (or run 'xgauntlet task bind --task <id>') before modifying files".to_string()
     } else {
         "Adhere to active task scope and invariants in CONTEXT.md and spec.md".to_string()

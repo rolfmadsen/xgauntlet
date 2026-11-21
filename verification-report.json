@@ -2138,6 +2138,14 @@
         "commit_oid": "b5a1eee9aab30fe7974087f7ff2701b9148b90cc",
         "timestamp": "2026-11-21T16:56:13Z",
         "digest": "296a0c5c4be8fce89b31b9b4fcccb1d17294d9dd3ccc520a85e945774fded0a6"
+      },
+      {
+        "session_nonce": "sess-11e89a0a",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "11e89a0af33fb5af98a8cca1787781fd2a3eafb6",
+        "timestamp": "2026-11-21T16:57:41Z",
+        "digest": "d3bfe8337ce1e94d45021fed0d6968abfc84b599901ed8c94028f8bd0c16ef52"
       }
     ]
   },
@@ -4101,6 +4109,34 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
+    },
+    {
+      "test_identifier": "test_ac1_extended_read_only_allowlist_under_task_none",
+      "failure_output": "Verified in RED checkpoint commit 11e89a0",
+      "failure_digest": "32e5c9c16ff3a9f6b3153e2ee74c5059da9dac7e3136a2f10b346ffc4367af2a",
+      "verified_at": "2026-11-21T17:57:41+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac2_composable_pipelines_and_chains_under_task_none",
+      "failure_output": "Verified in RED checkpoint commit 11e89a0",
+      "failure_digest": "32e5c9c16ff3a9f6b3153e2ee74c5059da9dac7e3136a2f10b346ffc4367af2a",
+      "verified_at": "2026-11-21T17:57:41+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac3_actionable_reason_and_recovery_messages",
+      "failure_output": "Verified in RED checkpoint commit 11e89a0",
+      "failure_digest": "32e5c9c16ff3a9f6b3153e2ee74c5059da9dac7e3136a2f10b346ffc4367af2a",
+      "verified_at": "2026-11-21T17:57:41+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac4_tolerant_subagent_payload_parsing_and_diagnostics",
+      "failure_output": "Verified in RED checkpoint commit 11e89a0",
+      "failure_digest": "32e5c9c16ff3a9f6b3153e2ee74c5059da9dac7e3136a2f10b346ffc4367af2a",
+      "verified_at": "2026-11-21T17:57:41+01:00",
+      "status": "red_checkpoint_verified"
     }
   ]
 }

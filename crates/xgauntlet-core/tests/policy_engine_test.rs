@@ -536,6 +536,7 @@ fn test_task_084_ac1_readonly_inspection_and_chains_without_active_task() {
         "git show --stat HEAD",
         "git status -sb && git log -n 5 --oneline",
         "git show --stat HEAD && cargo fmt --check",
+        "git log | head -n 5",
         "cargo run -p xgauntlet-cli -- verify",
         "cargo run -p xgauntlet-cli -- check-spec -t 084",
         "cargo run --package xgauntlet-cli -- checkpoint --phase done",
@@ -568,9 +569,9 @@ fn test_task_084_ac1_readonly_inspection_and_chains_without_active_task() {
         "cargo run -- verify",
         "git status && rm -rf /tmp/x",
         "git status > out.txt",
-        "git status; echo pwned",
+        "git status; rm -rf /tmp/x",
         "git status || echo fallback",
-        "git log | head -n 5",
+        "git log | tee out.txt",
         "rg foo $(cat secret)",
     ];
 

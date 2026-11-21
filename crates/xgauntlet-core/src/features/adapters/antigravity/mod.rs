@@ -3,6 +3,7 @@
 //! Translates Google Antigravity IDE tool calls and lifecycle hooks into
 //! canonical gauntlet operations and enforces fail-closed policy gates.
 
+use serde::Deserialize;
 use serde_json::Value;
 use std::fs;
 use std::path::Path;
@@ -29,6 +30,60 @@ pub const CANONICAL_PRE_INVOCATION_CMD: &str = "xgauntlet telemetry --format ant
 
 /// Alias for the canonical Antigravity PreInvocation command.
 pub const ANTIGRAVITY_PRE_INVOCATION_CMD: &str = CANONICAL_PRE_INVOCATION_CMD;
+
+/// Tolerant optional subagent metadata extracted from Antigravity hook stdin payloads.
+///
+/// Antigravity's documented `PreToolUse` protojson schema currently emits only common fields
+/// (`conversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`,
+/// `lastUserInput`, `hookEventName`, `cwd`), `toolCall`, and `stepIdx`. This struct deserializes
+/// optional subagent discriminator fields tolerantly so diagnostics and policy hooks automatically
+/// surface subagent identity if Antigravity emits them now or in future releases.
+#[derive(Debug, Default, Clone, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+struct AntigravitySubagentMetadata {
+    #[serde(alias = "agentType", alias = "agent_type")]
+    agent_type: Option<String>,
+    #[serde(alias = "subagentRole", alias = "subagent_role")]
+    subagent_role: Option<String>,
+    #[serde(alias = "isSubagent", alias = "is_subagent")]
+    is_subagent: Option<bool>,
+    #[serde(alias = "parentConversationId", alias = "parent_conversation_id")]
+    parent_conversation_id: Option<String>,
+}
+
+impl AntigravitySubagentMetadata {
+    fn from_payload(payload: &Value) -> Option<Self> {
+        let parsed: Self = serde_json::from_value(payload.clone()).ok()?;
+        let has_signal = parsed.is_subagent == Some(true)
+            || parsed
+                .agent_type
+                .as_deref()
+                .is_some_and(|s| !s.trim().is_empty())
+            || parsed
+                .subagent_role
+                .as_deref()
+                .is_some_and(|s| !s.trim().is_empty())
+            || parsed
+                .parent_conversation_id
+                .as_deref()
+                .is_some_and(|s| !s.trim().is_empty());
+        has_signal.then_some(parsed)
+    }
+
+    fn diagnostic_label(&self) -> String {
+        if let Some(kind) = self
+            .agent_type
+            .as_deref()
+            .or(self.subagent_role.as_deref())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            kind.to_string()
+        } else {
+            "subagent".to_string()
+        }
+    }
+}
 
 #[derive(Debug, Default, Clone)]
 pub struct AntigravityAdapter;
@@ -562,6 +617,14 @@ impl HarnessAdapter for AntigravityAdapter {
                 .and_then(|t| t.phase.as_deref())
                 .unwrap_or("SPEC");
 
+            let subagent_meta = AntigravitySubagentMetadata::from_payload(&payload);
+            let reason_with_context = match subagent_meta {
+                Some(ref meta) => {
+                    format!("{} [Subagent: {}]", verdict.reason, meta.diagnostic_label())
+                }
+                None => verdict.reason.clone(),
+            };
+
             let recovery = crate::features::adapters::format_recovery_hint_for_workspace(
                 &effective_ws,
                 task_id,
@@ -572,7 +635,7 @@ impl HarnessAdapter for AntigravityAdapter {
                 tool_name,
                 task_id,
                 phase,
-                &verdict.reason,
+                &reason_with_context,
                 &recovery,
             );
 

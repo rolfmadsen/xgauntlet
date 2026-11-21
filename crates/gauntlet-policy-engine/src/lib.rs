@@ -233,12 +233,6 @@ pub fn evaluate(req: &CapabilityRequest, ctx: &EnforcementContext) -> PolicyDeci
                 };
             }
 
-            let has_chaining = segments.len() > 1
-                || cmd.contains("&&")
-                || cmd.contains(';')
-                || cmd.contains("||")
-                || cmd.contains('|');
-
             // Evaluate every command segment in the chain/pipeline
             for seg in &segments {
                 if seg.is_empty() {
@@ -372,7 +366,7 @@ pub fn evaluate(req: &CapabilityRequest, ctx: &EnforcementContext) -> PolicyDeci
                 };
             }
 
-            // Safe verification and inspection commands (single or &&-chained safe segments without unsafe shell metachars)
+            // Safe verification and inspection commands (single, piped `|`, or `&&`/`;`-chained safe segments without unsafe shell metachars)
             if !has_unsafe_shell_metachars(cmd)
                 && !segments.is_empty()
                 && segments.iter().all(|seg| is_safe_command_segment(seg))
@@ -384,45 +378,10 @@ pub fn evaluate(req: &CapabilityRequest, ctx: &EnforcementContext) -> PolicyDeci
                 };
             }
 
-            // Backward compatibility with safe_prefixes strings (single unchained commands only)
-            let safe_prefixes = [
-                "git status",
-                "git diff",
-                "git log",
-                "git show",
-                "ls",
-                "pwd",
-                "echo",
-                "which",
-                "pytest",
-                "cargo check",
-                "cargo test",
-                "cargo clippy",
-                "cargo fmt",
-                "npm test",
-                "npm run test",
-                "npx xgauntlet verify",
-                "xgauntlet verify",
-                "xgauntlet doctor",
-                "xgauntlet check-evidence",
-                "xgauntlet check-spec",
-            ];
-            if !has_chaining
-                && !has_unsafe_shell_metachars(cmd)
-                && safe_prefixes.iter().any(|prefix| cmd.starts_with(prefix))
-            {
-                return PolicyDecision {
-                    verdict: DecisionVerdict::Allow,
-                    reason: "Read-only or verification command is permitted.".into(),
-                    reason_code: 2004,
-                };
-            }
-
             if !ctx.has_active_task {
                 PolicyDecision {
                     verdict: DecisionVerdict::Deny,
-                    reason: "Executing modifying commands without an active task is prohibited."
-                        .into(),
+                    reason: explain_read_only_command_denial(cmd, &segments),
                     reason_code: 4033,
                 }
             } else {

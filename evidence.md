@@ -289,6 +289,7 @@
 | `sess-39ba95bc` | `TDD Craftsman` | `GREEN` | `39ba95b` | `2026-11-21T15:26:08Z` | `VALID` |
 | `sess-a2078d12` | `Software Engineer` | `DONE` | `a2078d1` | `2026-11-21T15:30:30Z` | `VALID` |
 | `sess-b5a1eee9` | `System Architect` | `SPEC` | `b5a1eee` | `2026-11-21T16:56:13Z` | `VALID` |
+| `sess-11e89a0a` | `TDD Craftsman` | `RED` | `11e89a0` | `2026-11-21T16:57:41Z` | `VALID` |
 
 ---
 
@@ -576,5 +577,9 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_ac1_extended_read_only_allowlist_under_task_none` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
+| `test_ac2_composable_pipelines_and_chains_under_task_none` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
+| `test_ac3_actionable_reason_and_recovery_messages` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
+| `test_ac4_tolerant_subagent_payload_parsing_and_diagnostics` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
 
 ---

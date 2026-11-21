@@ -14,6 +14,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde_json::json;
 use xgauntlet_core::features::adapters::antigravity::AntigravityAdapter;
 use xgauntlet_core::features::adapters::models::HarnessAdapter;
+use xgauntlet_core::features::policy::{
+    CapabilityRequest, DecisionVerdict, EnforcementContext, PolicyEvaluator, ToolActionType,
+    WasmPolicyEngine,
+};
 
 static TEST_COUNTER: AtomicU64 = AtomicU64::new(1);
 
@@ -68,10 +72,58 @@ fn run_antigravity_cmd(ws: &Path, cmd: &str) -> (i32, String) {
     adapter.handle_hook(ws, &payload.to_string())
 }
 
+fn eval_cmd_task_none(engine: &mut WasmPolicyEngine, cmd: &str) -> DecisionVerdict {
+    let req = CapabilityRequest {
+        action_type: ToolActionType::ExecuteCommand,
+        raw_tool_name: "run_command".into(),
+        target_resource: cmd.into(),
+        payload_json: "{}".into(),
+    };
+    let ctx = EnforcementContext {
+        workspace_id: "ws-104".into(),
+        has_active_task: false,
+        active_task_id: String::new(),
+        read_only: false,
+        ..Default::default()
+    };
+    engine.evaluate(&req, &ctx).unwrap().verdict
+}
+
 #[test]
 fn test_ac1_extended_read_only_allowlist_under_task_none() {
     let ws = TempWorkspace::new("ac1_allowlist");
+    let mut engine = WasmPolicyEngine::new().expect("WasmPolicyEngine should initialize");
 
+    // End-to-end Antigravity PreToolUse hook smoke checks for key AC1 allow/deny commands
+    for cmd in [
+        "find src -name '*.rs' -type f",
+        "wc -l Cargo.toml",
+        "git ls-files src/",
+        "xgauntlet --version",
+    ] {
+        let (code, output) = run_antigravity_cmd(ws.path(), cmd);
+        assert_eq!(
+            code, 0,
+            "AC1 (hook): Read-only command '{cmd}' must be ALLOWED under Task: NONE, got exit {code}: {output}"
+        );
+        assert!(
+            output.contains("\"decision\":\"allow\""),
+            "AC1 (hook): Expected allow decision for '{cmd}', got: {output}"
+        );
+    }
+    for cmd in ["find src -exec rm {} +", "sort -o out.txt Cargo.toml"] {
+        let (code, output) = run_antigravity_cmd(ws.path(), cmd);
+        assert_ne!(
+            code, 0,
+            "AC1 (hook): Unsafe command '{cmd}' must be DENIED under Task: NONE, got: {output}"
+        );
+        assert!(
+            output.contains("\"decision\":\"deny\""),
+            "AC1 (hook): Expected deny decision for '{cmd}', got: {output}"
+        );
+    }
+
+    // Full AC1 matrix evaluated through the embedded WASM policy engine
     let allowed = [
         "ls -la",
         "grep -rn demo src/",
@@ -112,14 +164,10 @@ fn test_ac1_extended_read_only_allowlist_under_task_none() {
     ];
 
     for cmd in allowed {
-        let (code, output) = run_antigravity_cmd(ws.path(), cmd);
         assert_eq!(
-            code, 0,
-            "AC1: Read-only command '{cmd}' must be ALLOWED under Task: NONE, got exit {code}: {output}"
-        );
-        assert!(
-            output.contains("\"decision\":\"allow\""),
-            "AC1: Expected allow decision for '{cmd}', got: {output}"
+            eval_cmd_task_none(&mut engine, cmd),
+            DecisionVerdict::Allow,
+            "AC1: Read-only command '{cmd}' must be ALLOWED under Task: NONE"
         );
     }
 
@@ -166,14 +214,10 @@ fn test_ac1_extended_read_only_allowlist_under_task_none() {
     ];
 
     for cmd in denied {
-        let (code, output) = run_antigravity_cmd(ws.path(), cmd);
-        assert_ne!(
-            code, 0,
-            "AC1/MustNOT: Mutating or unsafe command '{cmd}' must be DENIED under Task: NONE, got: {output}"
-        );
-        assert!(
-            output.contains("\"decision\":\"deny\""),
-            "AC1/MustNOT: Expected deny decision for '{cmd}', got: {output}"
+        assert_eq!(
+            eval_cmd_task_none(&mut engine, cmd),
+            DecisionVerdict::Deny,
+            "AC1/MustNOT: Mutating or unsafe command '{cmd}' must be DENIED under Task: NONE"
         );
     }
 }
@@ -181,6 +225,22 @@ fn test_ac1_extended_read_only_allowlist_under_task_none() {
 #[test]
 fn test_ac2_composable_pipelines_and_chains_under_task_none() {
     let ws = TempWorkspace::new("ac2_composition");
+    let mut engine = WasmPolicyEngine::new().expect("WasmPolicyEngine should initialize");
+
+    // End-to-end Antigravity PreToolUse hook smoke checks for AC2
+    let (code_ok, out_ok) = run_antigravity_cmd(
+        ws.path(),
+        "find src -name '*.rs' -type f | sort | head -n 20",
+    );
+    assert_eq!(
+        code_ok, 0,
+        "AC2 (hook): Piped read-only command must be ALLOWED: {out_ok}"
+    );
+    let (code_bad, out_bad) = run_antigravity_cmd(ws.path(), "git ls-files > out.txt");
+    assert_ne!(
+        code_bad, 0,
+        "AC2 (hook): Redirection must be DENIED: {out_bad}"
+    );
 
     let allowed = [
         "find src -name '*.rs' -type f | sort",
@@ -193,10 +253,10 @@ fn test_ac2_composable_pipelines_and_chains_under_task_none() {
     ];
 
     for cmd in allowed {
-        let (code, output) = run_antigravity_cmd(ws.path(), cmd);
         assert_eq!(
-            code, 0,
-            "AC2: Composed read-only command '{cmd}' must be ALLOWED under Task: NONE, got exit {code}: {output}"
+            eval_cmd_task_none(&mut engine, cmd),
+            DecisionVerdict::Allow,
+            "AC2: Composed read-only command '{cmd}' must be ALLOWED under Task: NONE"
         );
     }
 
@@ -227,10 +287,10 @@ fn test_ac2_composable_pipelines_and_chains_under_task_none() {
     ];
 
     for cmd in denied {
-        let (code, output) = run_antigravity_cmd(ws.path(), cmd);
-        assert_ne!(
-            code, 0,
-            "AC2: Unsafe composed command '{cmd}' must be DENIED fail-closed under Task: NONE, got: {output}"
+        assert_eq!(
+            eval_cmd_task_none(&mut engine, cmd),
+            DecisionVerdict::Deny,
+            "AC2: Unsafe composed command '{cmd}' must be DENIED fail-closed under Task: NONE"
         );
     }
 }
