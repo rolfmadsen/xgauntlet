@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "104-antigravity-subagent-read-only-policy",
     "task_title": "Task 104: Ergonomisk read-only policy for subagenter og Task: NONE i Antigravity PreToolUse-hook",
-    "task_digest": "01052e1d1e28668a3c61bf85a8b20a666992f21a7e8c54330debcb7368291aed",
+    "task_digest": "7b1d5b379131ffa4a7269996b45e952f943dc71696766b25e8e8b029f7dd5a56",
     "acceptance_criteria": [
       "**AC1 - Udvidet read-only allowlist under `Task: NONE`:**",
       "**AC2 - Kompositionsvalidering af pipelines (`|`) og kæder (`&&`, `;`) i read-only mode:**",
@@ -17,19 +17,19 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "efaeacc448d22318bb2cb9139d8189ed0816e7e1f14c77320abb0ba0186b027c",
+    "source_content_digest": "2adae70f7bb2f7e1b5a5cc5f1c255321e889d0e67e6cf60e2c06e8ebc0214630",
     "source_manifest_digest_pre": "3a926a42acaba37aa51706c4b36a30e61275826209634d7bc1d5ae588b95373e",
-    "source_manifest_digest_post": "3a926a42acaba37aa51706c4b36a30e61275826209634d7bc1d5ae588b95373e",
+    "source_manifest_digest_post": "ce2c375280d93e20b8dc7c40d96949ec2a1fcadb6daa2099ee617459e66a0ff4",
     "config_digest": "e13a897143a3581756315a61a2559ded6ab3e0577b299245971d189f5158be10",
-    "task_digest": "01052e1d1e28668a3c61bf85a8b20a666992f21a7e8c54330debcb7368291aed",
+    "task_digest": "7b1d5b379131ffa4a7269996b45e952f943dc71696766b25e8e8b029f7dd5a56",
     "policy_digest": "1538da2eda1b73b5cb9920bf77e5d1489e2f218f29d366d2e34c1c00cf573159",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 338,
     "vcs": {
       "type": "git",
-      "head": "e3fea99",
-      "commit": "e3fea99",
-      "is_dirty": true
+      "head": "65d657e",
+      "commit": "65d657e",
+      "is_dirty": false
     }
   },
   "execution_metadata": {
@@ -2153,6 +2153,14 @@
         "commit_oid": "e3fea99cefa2cadf3eb42c1a2ca67b543b65b343",
         "timestamp": "2026-11-21T17:03:05Z",
         "digest": "8e93f493f579c137a5fb0eb54b210f56706a2514f07c6062048a39253dced659"
+      },
+      {
+        "session_nonce": "sess-65d657ed",
+        "role": "Software Engineer",
+        "phase": "DONE",
+        "commit_oid": "65d657ed78d774b4e11aece2b4868583824a737d",
+        "timestamp": "2026-11-21T17:06:56Z",
+        "digest": "de83c508b2d22c1d81bdc18231f011bd21f797362961ae7c380591a5c4dfb160"
       }
     ]
   },
