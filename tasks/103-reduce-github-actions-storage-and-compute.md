@@ -13,9 +13,11 @@ scope:
   - ".github/dependabot.yml"
   - "Cargo.toml"
   - "packages/cli/test/workflow_billing.test.js"
+  - "crates/xgauntlet-core/tests/workflow_billing_test.rs"
   - "verification-report.json"
   - "evidence.md"
 test_refs:
+  - "crates/xgauntlet-core/tests/workflow_billing_test.rs"
   - "packages/cli/test/workflow_billing.test.js"
   - "packages/cli/test/attestation.test.js"
   - "packages/cli/test/launcher.test.js"
@@ -35,7 +37,7 @@ Nedbringe `xgauntlet`-repositoriets forbrug af **GitHub Actions Storage** (500 M
 - [ ] **AC2 — Mindre native release-binære filer (`Cargo.toml`)**: `Cargo.toml` indeholder `[profile.release]` med `strip = "symbols"`, `lto = "thin"` og `codegen-units = 1`, så de 5 cross-platform release-arkiver bliver mindre uden at forringe koldstartshastigheden.
 - [ ] **AC3 — SHA-pinned Rust build-caching (`ci.yml`, `release.yml`)**: Rust-jobs i `.github/workflows/ci.yml` og `.github/workflows/release.yml` bruger SHA-pinned `Swatinem/rust-cache` (separat cache-pulje adskilt fra Actions Artifact Storage) for at undgå gentagen from-scratch kompilering af `wasmtime` (`cranelift`) og `tokio`.
 - [ ] **AC4 — Matrix- & Dependabot-optimering (`ci.yml`, `dependabot.yml`)**: `.github/workflows/ci.yml` kører fuld 4-OS-matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`) på `push` til `main`, tags (`v*.*.*`) og `workflow_call`, mens `pull_request` nøjes med Linux-runners (`ubuntu-latest`, `ubuntu-24.04-arm`). `.github/dependabot.yml` bruger `groups:` pr. økosystem (`cargo`, `npm`, `github-actions`) for at bundte ugentlige opdateringer.
-- [ ] **AC5 — Kontrakt- og regressionsverifikation**: `packages/cli/test/workflow_billing.test.js` verificerer AC1–AC4, og `npm test --workspaces`, `cargo test --workspace` samt `cargo run -p xgauntlet-cli -- check-spec -t 103` passerer.
+- [ ] **AC5 — Kontrakt- og regressionsverifikation**: `crates/xgauntlet-core/tests/workflow_billing_test.rs` og `packages/cli/test/workflow_billing.test.js` verificerer AC1–AC4, og `npm test --workspaces`, `cargo test --workspace` samt `cargo run -p xgauntlet-cli -- check-spec -t 103` passerer.
 
 ## 🚫 Must NOT
 - Må IKKE svække eller omgå Sigstore OIDC-attestering (`actions/attest`, `attest-binaries` permissions, `attestation.bundle`/`attestation.json` eller `EXPECTED_WORKFLOW` i `packages/cli/bin/xgauntlet.js`).
