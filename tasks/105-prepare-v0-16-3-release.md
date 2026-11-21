@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 105: Prepare Patch Release v0.16.3 (Ergonomic Read-Only Policy & CI Storage/Compute Optimization)"
 description: "Klargør patch release v0.16.3 med Task 103 (CI artifact cleanup, release profile, rust-cache) og Task 104 (ergonomisk komponerbar read-only policy for subagenter og Task: NONE), synkroniserede manifester, CHANGELOG.md, arkivering af afsluttede tasks, WASM-policy, lokal tag v0.16.3 og lokal binær installation."
-status: active
+status: done
 intent: enhancement
 feature: release
 spec_ref: "specs/release.md"
@@ -33,7 +33,7 @@ test_refs:
 
 # Task 105: Prepare Patch Release v0.16.3 (Ergonomic Read-Only Policy & CI Storage/Compute Optimization)
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-21`
 

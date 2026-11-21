@@ -27,20 +27,20 @@
     "included_files_count": 339,
     "vcs": {
       "type": "git",
-      "head": "3722117",
-      "commit": "3722117",
+      "head": "32be1d8",
+      "commit": "32be1d8",
       "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-11-21T17:27:00Z",
-    "finished_at": "2026-11-21T17:28:12Z",
-    "total_duration_seconds": 72.185679794,
+    "started_at": "2026-11-21T17:29:04Z",
+    "finished_at": "2026-11-21T17:30:05Z",
+    "total_duration_seconds": 61.006431543,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
       "platform": "linux",
-      "version": "0.16.2"
+      "version": "0.16.3"
     }
   },
   "checks": [
@@ -48,16 +48,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.267218715,
+      "duration_seconds": 0.074105761,
       "optional": false,
       "passed": true,
-      "log_digest": "738b710cd7207c3614fdb3b5ef8da1529f3716a4307409d626c0d35464cd57a2"
+      "log_digest": "049a15bf10af3ed032bb101c51d09b0b2544c4b7695fc29b745f9bf61b1621ca"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.281173559,
+      "duration_seconds": 0.272344554,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -66,43 +66,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.211828183,
+      "duration_seconds": 0.095135585,
       "optional": false,
       "passed": true,
-      "log_digest": "36d4914714e1695284eed521b083f2469eaa52a53576801d91d0e193e711c14f"
+      "log_digest": "99f71393b9903dca098310bb446022a4bdee195ea9996f351a787195555210a6"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 65.4037659,
+      "duration_seconds": 56.876816612,
       "optional": false,
       "passed": true,
-      "log_digest": "640af87b4d83c03123e7c26d1229209f1996c5378b8163d11737a05fbdaa6261"
+      "log_digest": "bfd39be2b2800c718deb35157f9333a1fedd1839084c21816c0c3fdb818fc3ab"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 3.659521906,
+      "duration_seconds": 3.4698760269999998,
       "optional": false,
       "passed": true,
-      "log_digest": "2e4dda19fea54127b903a5fa4f791b1500a2e174dd0b43efaec660f39d1f27a0"
+      "log_digest": "a959a963e976567e935b3b0029001952f2cb57d7f8a3a3f9550e50b00f8a8703"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.154679117,
+      "duration_seconds": 0.058797231,
       "optional": false,
       "passed": true,
-      "log_digest": "a021771d8e55fce655d6f1d745218c8222f2ff78ecc8d24a837da1019ba0a8f2"
+      "log_digest": "51448506cb58aea387e63714ab0ecceb80d3b2efa691130cdd20a2f479b3be05"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.02628871,
+      "duration_seconds": 0.014409016,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2177,6 +2177,14 @@
         "commit_oid": "3722117790bcd71413272134bc010a0744e34ed8",
         "timestamp": "2026-11-21T17:23:04Z",
         "digest": "b3c332382a36a08fbf2c06afd6bf03844767d217af49b0d405856c98d9afc626"
+      },
+      {
+        "session_nonce": "sess-32be1d8c",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "32be1d8c120a6a8f296bd94536e26336176a5a5a",
+        "timestamp": "2026-11-21T17:28:42Z",
+        "digest": "fda9c3230c15d1a7a8ffb4bc1c335d455b64abd471de6967944b928b88cdea32"
       }
     ]
   },
