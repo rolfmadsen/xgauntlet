@@ -282,6 +282,7 @@
 | `sess-aa8d9683` | `TDD Craftsman` | `RED` | `aa8d968` | `2026-11-16T07:23:50Z` | `VALID` |
 | `sess-1cae38bb` | `Software Engineer` | `DONE` | `1cae38b` | `2026-11-16T07:26:05Z` | `VALID` |
 | `sess-73fe2778` | `System Architect` | `SPEC` | `73fe277` | `2026-11-21T15:22:47Z` | `VALID` |
+| `sess-f0acef03` | `TDD Craftsman` | `RED` | `f0acef0` | `2026-11-21T15:24:54Z` | `VALID` |
 
 ---
 
@@ -564,5 +565,10 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_cargo_toml_defines_size_optimized_release_profile` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
+| `test_dependabot_groups_weekly_updates_by_ecosystem` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
+| `AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
+| `AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
+| `AC4: ci.yml restricts PR runs to Linux runners while keeping 4-OS on main/tags` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
 
 ---

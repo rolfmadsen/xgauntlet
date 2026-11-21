@@ -15,8 +15,8 @@ fn repo_root() -> PathBuf {
 
 #[test]
 fn test_cargo_toml_defines_size_optimized_release_profile() {
-    let cargo_toml = fs::read_to_string(repo_root().join("Cargo.toml"))
-        .expect("Failed to read root Cargo.toml");
+    let cargo_toml =
+        fs::read_to_string(repo_root().join("Cargo.toml")).expect("Failed to read root Cargo.toml");
 
     let profile_idx = cargo_toml
         .find("[profile.release]")

@@ -2103,6 +2103,14 @@
         "commit_oid": "73fe2778ae1af849ffb4bc41eff9a4adaca2f1da",
         "timestamp": "2026-11-21T15:22:47Z",
         "digest": "c8f23542fa1b9ffb7d4860072135a46675cbc4739f06e8972db0d8abf3a9693f"
+      },
+      {
+        "session_nonce": "sess-f0acef03",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "f0acef03e1d07a5121fab3ea3803b3a457d1e47b",
+        "timestamp": "2026-11-21T15:24:54Z",
+        "digest": "1b2a4903f2255aa31c5dd80eae8ed04671537997b30c5e24d55057c6598a5f4a"
       }
     ]
   },
@@ -4031,6 +4039,41 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
+    },
+    {
+      "test_identifier": "test_cargo_toml_defines_size_optimized_release_profile",
+      "failure_output": "Verified in RED checkpoint commit f0acef0",
+      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
+      "verified_at": "2026-11-21T16:24:54+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_dependabot_groups_weekly_updates_by_ecosystem",
+      "failure_output": "Verified in RED checkpoint commit f0acef0",
+      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
+      "verified_at": "2026-11-21T16:24:54+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job",
+      "failure_output": "Verified in RED checkpoint commit f0acef0",
+      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
+      "verified_at": "2026-11-21T16:24:54+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache",
+      "failure_output": "Verified in RED checkpoint commit f0acef0",
+      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
+      "verified_at": "2026-11-21T16:24:54+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "AC4: ci.yml restricts PR runs to Linux runners while keeping 4-OS on main/tags",
+      "failure_output": "Verified in RED checkpoint commit f0acef0",
+      "failure_digest": "99d9eb10c6327049aaa2fe38aa78dd6ff89b878c6bd423c1b4443407b6557b8a",
+      "verified_at": "2026-11-21T16:24:54+01:00",
+      "status": "red_checkpoint_verified"
     }
   ],
   "proof_mode": "fast_track_red_to_done"
