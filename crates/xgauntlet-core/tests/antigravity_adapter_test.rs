@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use xgauntlet_core::features::adapters::antigravity::AntigravityAdapter;
 use xgauntlet_core::features::adapters::get_adapter;
-use xgauntlet_core::features::policy::ToolActionType;
+use xgauntlet_core::features::policy::{EnforcementContext, ToolActionType};
 
 static TEST_COUNTER: AtomicU64 = AtomicU64::new(1);
 
@@ -330,4 +330,108 @@ fn test_antigravity_exit_plan_mode_whitelist_and_fail_closed_other() {
             || bad_output.contains("\"decision\": \"deny\""),
         "Expected deny decision for unknown tool, got: {bad_output}"
     );
+}
+
+#[test]
+fn test_antigravity_enter_plan_mode_whitelist_and_fail_closed_other() {
+    let adapter = get_adapter("antigravity").expect("antigravity adapter");
+
+    let temp_none = TempDir::new("enter_plan_mode_none");
+    let ws_none = &temp_none.path;
+    assert!(
+        !EnforcementContext::from_workspace(ws_none, false).has_active_task,
+        "temp_none fixture must represent Task: NONE"
+    );
+
+    let temp_active = TempDir::new("enter_plan_mode_active");
+    let ws_active = &temp_active.path;
+    fs::create_dir_all(ws_active.join("tasks")).unwrap();
+    fs::write(
+        ws_active.join("tasks/001-active-task.md"),
+        r#"---
+type: Task Package
+title: "Task 001: Active Task"
+description: "Active task fixture"
+status: active
+scope:
+  - "src/lib.rs"
+test_refs:
+  - "tests/lib_test.rs"
+---
+
+# Task 001: Active Task
+
+**Status**: `ACTIVE`
+
+## Acceptance Criteria
+- [ ] Active task criterion
+"#,
+    )
+    .unwrap();
+    assert!(
+        EnforcementContext::from_workspace(ws_active, false).has_active_task,
+        "temp_active fixture must resolve an active task"
+    );
+
+    // 1. enter_plan_mode normalizes to ReadFile with empty target_resource and is allowed
+    for tool_name in ["enter_plan_mode", "Enter_Plan_Mode"] {
+        let payload = serde_json::json!({
+            "toolCall": {
+                "name": tool_name,
+                "args": {}
+            }
+        });
+        let normalized = adapter.normalize_tool_call(&payload);
+        assert_eq!(
+            normalized.action_type,
+            ToolActionType::ReadFile,
+            "{tool_name} must normalize to ToolActionType::ReadFile"
+        );
+        assert_eq!(normalized.target_resource, "");
+
+        let hook_payload = payload.to_string();
+        for (label, ws) in [("Task: NONE", ws_none), ("active task", ws_active)] {
+            let (code, output) = adapter.handle_hook(ws, &hook_payload);
+            assert_eq!(
+                code, 0,
+                "{tool_name} must be allowed under {label}, got: {output}"
+            );
+            assert!(
+                output.contains("\"decision\":\"allow\"")
+                    || output.contains("\"decision\": \"allow\""),
+                "Expected allow decision for {tool_name} under {label}, got: {output}"
+            );
+        }
+    }
+
+    // 2. Unknown Other tools must still normalize to Other and remain blocked fail-closed (4038)
+    let unknown_payload = serde_json::json!({
+        "toolCall": {
+            "name": "unknown_control_tool",
+            "args": {}
+        }
+    });
+    let unknown_norm = adapter.normalize_tool_call(&unknown_payload);
+    assert_eq!(unknown_norm.action_type, ToolActionType::Other);
+
+    for (label, ws) in [("Task: NONE", ws_none), ("active task", ws_active)] {
+        let verdict = adapter.evaluate_invocation(ws, &unknown_payload);
+        assert!(!verdict.allowed, "Unknown tool must be denied under {label}");
+        assert_eq!(
+            verdict.reason_code,
+            Some(4038),
+            "Unknown tool must fail closed with 4038 under {label}"
+        );
+
+        let (bad_code, bad_output) = adapter.handle_hook(ws, &unknown_payload.to_string());
+        assert_eq!(
+            bad_code, 1,
+            "Unknown Other tools must remain denied under {label}"
+        );
+        assert!(
+            bad_output.contains("\"decision\":\"deny\"")
+                || bad_output.contains("\"decision\": \"deny\""),
+            "Expected deny decision for unknown tool under {label}, got: {bad_output}"
+        );
+    }
 }

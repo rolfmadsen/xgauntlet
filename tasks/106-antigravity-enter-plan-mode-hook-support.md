@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 106: Antigravity enter_plan_mode Hook Whitelist Support"
 description: "Klassificer Antigravitys plan-mode kontrolværktøj ('enter_plan_mode') som sikker ikke-muterende handling i AntigravityAdapter::normalize_tool_call og HarnessAdapter::evaluate_invocation (Fast-Track modstykke til Task 086 for exit_plan_mode)."
-status: draft
+status: active
 intent: bug
 generated: { by: process:antigravity-task-init, at: "2026-11-22T15:40:00Z" }
 tags: [antigravity, adapter, hooks, bugfix, fast-track]
@@ -15,7 +15,7 @@ test_refs:
 
 # Task 106: Antigravity `enter_plan_mode` Hook Whitelist Support
 
-**Status**: `DRAFT`
+**Status**: `ACTIVE`
 **Intent**: `🐛 BUG FIX`
 **Oprettet**: `2026-11-22`
 
@@ -50,6 +50,7 @@ Med 2 konkrete kildefiler i `scope` (`<= 3`, ingen wildcards) og `intent: bug` k
 ## 📝 Revisions
 
 - 2026-11-22: Oprettet draft-opgavepakke som Fast-Track bugfix modstykke til Task 086 (`exit_plan_mode`).
+- 2026-11-22: Aktiveret som ACTIVE (Fast-Track Bugfix Lane jf. ADR 0011).
 
 ---
 
