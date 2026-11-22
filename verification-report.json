@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "106-antigravity-enter-plan-mode-hook-support",
     "task_title": "Task 106: Antigravity `enter_plan_mode` Hook Whitelist Support",
-    "task_digest": "2a00d13c06122c083eb074b1a335de479d0c12be6f8afd9317ba427cdb8b02b3",
+    "task_digest": "66d89c9be042488ef25bb608bbb5ae59acd6f4408ad7666973b2db4bc12a7a5a",
     "acceptance_criteria": [
       "**AC1 — Whitelist `enter_plan_mode` i `AntigravityAdapter` & `HarnessAdapter`:**",
       "**AC2 — Regressionstest i `antigravity_adapter_test.rs`:**"
@@ -15,19 +15,19 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "4c0eb8cc2131df8497f404b7495e1ab40338ccb92dcc2757bc2b67a5d8667bf2",
+    "source_content_digest": "e4e3fe4d24a89390b0c5cce4dbedef21a8cf0c90e61e55ca9ca6abba1e5563b5",
     "source_manifest_digest_pre": "9802bfe8a88a9680fa45e61029f17f80743b544340bbb0e2a438c64277a22dd5",
-    "source_manifest_digest_post": "9802bfe8a88a9680fa45e61029f17f80743b544340bbb0e2a438c64277a22dd5",
+    "source_manifest_digest_post": "c390a67ebe102d0a004afb6117d5d2332270d05aa38b027bc49742bf1bd6ea67",
     "config_digest": "dde597c234dba4b45d0f42f26c8dd085b7fac67f51630f037322f619223b2eee",
-    "task_digest": "2a00d13c06122c083eb074b1a335de479d0c12be6f8afd9317ba427cdb8b02b3",
+    "task_digest": "66d89c9be042488ef25bb608bbb5ae59acd6f4408ad7666973b2db4bc12a7a5a",
     "policy_digest": "1538da2eda1b73b5cb9920bf77e5d1489e2f218f29d366d2e34c1c00cf573159",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 344,
     "vcs": {
       "type": "git",
-      "head": "6cfd29e",
-      "commit": "6cfd29e",
-      "is_dirty": true
+      "head": "db632fa",
+      "commit": "db632fa",
+      "is_dirty": false
     }
   },
   "execution_metadata": {
@@ -2199,6 +2199,14 @@
         "commit_oid": "6cfd29eb685cd9cb3edb6d1aed7bdad4487e683a",
         "timestamp": "2026-11-22T15:53:23Z",
         "digest": "31e2dac96a13ff0dd91d48a17f3809a946ea3acf293f5880f9d2e0147802fd49"
+      },
+      {
+        "session_nonce": "sess-db632fa6",
+        "role": "Software Engineer",
+        "phase": "DONE",
+        "commit_oid": "db632fa619a0a1d0e780cfbabe4c0b4dee1d6946",
+        "timestamp": "2026-11-22T15:56:34Z",
+        "digest": "7d6e0d5e7609c33503e951bbb41356638dc42ee1c046cba1c2e1d172fe540d47"
       }
     ]
   },
