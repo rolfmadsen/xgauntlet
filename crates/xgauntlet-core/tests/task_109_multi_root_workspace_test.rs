@@ -464,7 +464,13 @@ fn test_ac3_fail_closed_outside_paths_traversal_spoofing_symlinks_and_non_antigr
         repo_c.join("src/lib.rs"),
         repo_b_evil.join("tasks/001.md"),
     ] {
-        let p = ag_write_payload(&repo_a, &ws_ab, "write_to_file", "TargetFile", &outside_target);
+        let p = ag_write_payload(
+            &repo_a,
+            &ws_ab,
+            "write_to_file",
+            "TargetFile",
+            &outside_target,
+        );
         let v = ag.evaluate_invocation(&repo_a, &p);
         assert!(
             !v.allowed && v.reason_code == Some(4036),
@@ -575,10 +581,7 @@ fn test_ac3_fail_closed_outside_paths_traversal_spoofing_symlinks_and_non_antigr
         let escape_link = repo_b.join("escape_link");
         symlink(&outside_dir, &escape_link).unwrap();
 
-        for sym_target in [
-            escape_link.join("secret.txt"),
-            escape_link.join("new.txt"),
-        ] {
+        for sym_target in [escape_link.join("secret.txt"), escape_link.join("new.txt")] {
             let p = ag_write_payload(&repo_a, &ws_ab, "write_to_file", "TargetFile", &sym_target);
             assert_eq!(
                 AntigravityAdapter::resolve_effective_workspace(&repo_a, &p),

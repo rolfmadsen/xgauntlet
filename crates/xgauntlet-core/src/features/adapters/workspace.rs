@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 /// Checks if a directory represents a valid xGauntlet repository or linked git worktree root.
 pub fn is_valid_workspace(path: &Path) -> bool {
@@ -202,4 +202,176 @@ pub fn resolve_effective_workspace(workspace: &Path, payload: &Value) -> PathBuf
     }
 
     workspace.to_path_buf()
+}
+
+fn is_absolute_filesystem_path(raw: &str) -> bool {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || crate::features::policy::has_path_traversal(trimmed)
+        || Path::new(trimmed)
+            .components()
+            .any(|c| matches!(c, Component::ParentDir))
+    {
+        return false;
+    }
+
+    let norm = trimmed.replace('\\', "/");
+    let stripped = norm.strip_prefix("//?/").unwrap_or(&norm);
+    if stripped.starts_with("//") {
+        return false;
+    }
+    if stripped.starts_with('/') {
+        return true;
+    }
+
+    let bytes = stripped.as_bytes();
+    bytes.len() >= 3 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' && bytes[2] == b'/'
+}
+
+fn canonicalize_target_fail_closed(raw: &str) -> Option<PathBuf> {
+    let trimmed = raw.trim();
+    if !is_absolute_filesystem_path(trimmed) {
+        return None;
+    }
+
+    let mut tail: Vec<std::ffi::OsString> = Vec::new();
+    let mut cursor = Path::new(trimmed);
+    loop {
+        match fs::symlink_metadata(cursor) {
+            Ok(_) => {
+                let mut canon = fs::canonicalize(cursor).ok()?;
+                for part in tail.into_iter().rev() {
+                    canon.push(part);
+                }
+                return Some(canon);
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+                let file_name = cursor.file_name()?;
+                if file_name == ".." {
+                    return None;
+                }
+                tail.push(file_name.to_os_string());
+                cursor = cursor.parent()?;
+            }
+            Err(_) => return None,
+        }
+    }
+}
+
+fn is_strictly_inside(canon_target: &Path, canon_root: &Path) -> bool {
+    canon_target != canon_root && canon_target.starts_with(canon_root)
+}
+
+fn is_user_home_dir(canon_dir: &Path) -> bool {
+    for var in ["HOME", "USERPROFILE"] {
+        if let Some(val) = std::env::var_os(var) {
+            if !val.is_empty() {
+                if let Ok(canon_home) = PathBuf::from(val).canonicalize() {
+                    if canon_home == canon_dir {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
+fn is_safe_secondary_workspace_root(candidate: &Path) -> Option<PathBuf> {
+    let raw = candidate.to_str()?;
+    if !is_absolute_filesystem_path(raw) || !candidate.is_dir() {
+        return None;
+    }
+    if !(is_valid_workspace(candidate) || candidate.join(".git").exists()) {
+        return None;
+    }
+    let canon = candidate.canonicalize().ok()?;
+    if canon.parent().is_none() || is_user_home_dir(&canon) {
+        return None;
+    }
+    Some(canon)
+}
+
+fn collect_workspace_paths(payload: &Value) -> Vec<PathBuf> {
+    let Some(arr) = payload.get("workspacePaths").and_then(|v| v.as_array()) else {
+        return Vec::new();
+    };
+    arr.iter()
+        .filter_map(|item| item.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty() && is_absolute_filesystem_path(s))
+        .map(PathBuf::from)
+        .collect()
+}
+
+fn is_primary_anchored_in_workspace_paths(workspace: &Path, ws_paths: &[PathBuf]) -> bool {
+    let canon_primary = workspace.canonicalize().ok();
+    ws_paths.iter().any(|entry| {
+        if let (Some(ref cp), Ok(ce)) = (&canon_primary, entry.canonicalize()) {
+            if cp == &ce {
+                return true;
+            }
+        }
+        is_valid_workspace(entry) && is_same_git_repo_worktree(workspace, entry)
+    })
+}
+
+/// Resolves the effective workspace for a specific file target in multi-root `workspacePaths` (Antigravity).
+///
+/// Security contract (ADR 0006 + ADR 0014 Task 109 addendum):
+/// - Preserves primary `workspace` and its verified same-repo worktrees first.
+/// - Allows switching to a secondary root in `workspacePaths` only when `target_path` is an
+///   absolute filesystem path resolving strictly inside that root (via `symlink_metadata()`),
+///   the root is a valid workspace or `.git` repository (excluding `/` and `$HOME`/`%USERPROFILE%`),
+///   and `workspacePaths` anchors the session to primary when `workspace` is valid.
+pub fn resolve_effective_workspace_for_target(
+    workspace: &Path,
+    payload: &Value,
+    target_path: Option<&str>,
+) -> PathBuf {
+    let primary_is_valid = is_valid_workspace(workspace);
+    let baseline = resolve_effective_workspace(workspace, payload);
+
+    let Some(raw_target) = target_path.map(str::trim).filter(|s| !s.is_empty()) else {
+        return baseline;
+    };
+    let Some(canon_target) = canonicalize_target_fail_closed(raw_target) else {
+        return baseline;
+    };
+
+    let ws_paths = collect_workspace_paths(payload);
+    if ws_paths.is_empty() {
+        return baseline;
+    }
+
+    if primary_is_valid {
+        if let Ok(canon_ws) = workspace.canonicalize() {
+            if is_strictly_inside(&canon_target, &canon_ws) {
+                return baseline;
+            }
+        }
+        if let Ok(canon_base) = baseline.canonicalize() {
+            if is_strictly_inside(&canon_target, &canon_base) {
+                return baseline;
+            }
+        }
+        if !is_primary_anchored_in_workspace_paths(workspace, &ws_paths) {
+            return baseline;
+        }
+    }
+
+    let mut best: Option<(usize, PathBuf)> = None;
+    for cand in ws_paths {
+        let Some(canon_cand) = is_safe_secondary_workspace_root(&cand) else {
+            continue;
+        };
+        if is_strictly_inside(&canon_target, &canon_cand) {
+            let len = canon_cand.as_os_str().len();
+            if best.as_ref().is_none_or(|(best_len, _)| len > *best_len) {
+                best = Some((len, cand));
+            }
+        }
+    }
+
+    best.map(|(_, p)| p).unwrap_or(baseline)
 }

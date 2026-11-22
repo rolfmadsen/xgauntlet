@@ -306,6 +306,7 @@
 | `sess-8616fc04` | `TDD Craftsman` | `GREEN` | `8616fc0` | `2026-11-22T17:41:59Z` | `VALID` |
 | `sess-7c22bad0` | `Software Engineer` | `DONE` | `7c22bad` | `2026-11-22T19:10:36Z` | `VALID` |
 | `sess-84702066` | `System Architect` | `SPEC` | `8470206` | `2026-11-22T19:21:16Z` | `VALID` |
+| `sess-88cdd059` | `TDD Craftsman` | `RED` | `88cdd05` | `2026-11-22T19:22:32Z` | `VALID` |
 
 ---
 
@@ -613,5 +614,9 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_ac1_ac2_multi_root_read_and_task_write_allowed_while_source_denied_under_task_none` | `RedCheckpointVerified` | `1852717a038c033e...` | `2026-11-22T20:22:32+01:00` |
+| `test_ac2_secondary_repo_enforces_its_own_active_task_scope_without_cross_leakage` | `RedCheckpointVerified` | `1852717a038c033e...` | `2026-11-22T20:22:32+01:00` |
+| `test_ac1_primary_worktree_priority_nested_roots_and_unconfigured_cwd_fallback` | `RedCheckpointVerified` | `1852717a038c033e...` | `2026-11-22T20:22:32+01:00` |
+| `test_ac3_fail_closed_outside_paths_traversal_spoofing_symlinks_and_non_antigravity` | `RedCheckpointVerified` | `1852717a038c033e...` | `2026-11-22T20:22:32+01:00` |
 
 ---

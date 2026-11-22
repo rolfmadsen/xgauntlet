@@ -9,7 +9,8 @@ use std::fs;
 use std::path::Path;
 
 use crate::features::adapters::models::{
-    AdapterValidationResult, HarnessAdapter, NormalizedToolCall,
+    evaluate_invocation_in_workspace, AdapterHookVerdict, AdapterValidationResult, HarnessAdapter,
+    NormalizedToolCall,
 };
 use crate::features::policy::ToolActionType;
 
@@ -516,6 +517,11 @@ impl HarnessAdapter for AntigravityAdapter {
         }
     }
 
+    fn evaluate_invocation(&self, workspace: &Path, payload: &Value) -> AdapterHookVerdict {
+        let effective_ws = Self::resolve_effective_workspace(workspace, payload);
+        evaluate_invocation_in_workspace(self, &effective_ws, payload)
+    }
+
     fn validate_plugin(&self, plugin_dir: &Path) -> AdapterValidationResult {
         validation::validate_plugin(plugin_dir)
     }
@@ -593,7 +599,7 @@ impl HarnessAdapter for AntigravityAdapter {
             return (0, json_str);
         }
 
-        let verdict = self.evaluate_invocation(&effective_ws, &payload);
+        let verdict = evaluate_invocation_in_workspace(self, &effective_ws, &payload);
         if verdict.allowed {
             let res = serde_json::json!({
                 "decision": "allow"

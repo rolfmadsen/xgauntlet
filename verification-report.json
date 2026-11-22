@@ -2281,6 +2281,14 @@
         "commit_oid": "84702066475843decdea20b88b9dd9108c9e143f",
         "timestamp": "2026-11-22T19:21:16Z",
         "digest": "2eb8b450afbe9b3e80d782e01cfa4933c84c828920bf9a20d67417a8d03b5bea"
+      },
+      {
+        "session_nonce": "sess-88cdd059",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "88cdd0598b05a900f0ec45070e9a251bbd7f1245",
+        "timestamp": "2026-11-22T19:22:32Z",
+        "digest": "c10b5b3e518a9af3d234e3fefe5957c7e49cec2a7ccb50262031c7c7de272470"
       }
     ]
   },
@@ -4384,6 +4392,34 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
+    },
+    {
+      "test_identifier": "test_ac1_ac2_multi_root_read_and_task_write_allowed_while_source_denied_under_task_none",
+      "failure_output": "Verified in RED checkpoint commit 88cdd05",
+      "failure_digest": "1852717a038c033e6a65b229e55f48a25147e90dd3ae7cb9372c02bf1c3dfb25",
+      "verified_at": "2026-11-22T20:22:32+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac2_secondary_repo_enforces_its_own_active_task_scope_without_cross_leakage",
+      "failure_output": "Verified in RED checkpoint commit 88cdd05",
+      "failure_digest": "1852717a038c033e6a65b229e55f48a25147e90dd3ae7cb9372c02bf1c3dfb25",
+      "verified_at": "2026-11-22T20:22:32+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac1_primary_worktree_priority_nested_roots_and_unconfigured_cwd_fallback",
+      "failure_output": "Verified in RED checkpoint commit 88cdd05",
+      "failure_digest": "1852717a038c033e6a65b229e55f48a25147e90dd3ae7cb9372c02bf1c3dfb25",
+      "verified_at": "2026-11-22T20:22:32+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac3_fail_closed_outside_paths_traversal_spoofing_symlinks_and_non_antigravity",
+      "failure_output": "Verified in RED checkpoint commit 88cdd05",
+      "failure_digest": "1852717a038c033e6a65b229e55f48a25147e90dd3ae7cb9372c02bf1c3dfb25",
+      "verified_at": "2026-11-22T20:22:32+01:00",
+      "status": "red_checkpoint_verified"
     }
   ]
 }

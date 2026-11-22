@@ -108,169 +108,7 @@ pub trait HarnessAdapter: Send + Sync {
         workspace: &Path,
         payload: &serde_json::Value,
     ) -> AdapterHookVerdict {
-        let mut req = self.to_capability_request(payload);
-
-        // Command execution validation
-        if req.action_type == ToolActionType::ExecuteCommand
-            && req.target_resource.trim().is_empty()
-        {
-            return AdapterHookVerdict {
-                allowed: false,
-                decision: DecisionVerdict::Deny,
-                reason: "Empty command execution is prohibited".to_string(),
-                reason_code: Some(4001),
-            };
-        }
-
-        // Path authorization hardening: sanitize paths against workspace containment
-        if matches!(
-            req.action_type,
-            ToolActionType::WriteFile | ToolActionType::ReadFile
-        ) {
-            let target_path = Path::new(&req.target_resource);
-            if req.target_resource.trim().is_empty() {
-                if req.action_type == ToolActionType::WriteFile {
-                    return AdapterHookVerdict {
-                        allowed: false,
-                        decision: DecisionVerdict::Deny,
-                        reason: format!(
-                            "Empty target path provided for write operation '{}'",
-                            req.raw_tool_name
-                        ),
-                        reason_code: Some(4000),
-                    };
-                }
-                let raw_lower = req.raw_tool_name.to_ascii_lowercase();
-                let is_whitelisted_dialogue = matches!(
-                    raw_lower.as_str(),
-                    "ask_question"
-                        | "enter_plan_mode"
-                        | "exit_plan_mode"
-                        | "manage_task"
-                        | "search_web"
-                        | "search_marketplace"
-                        | "list_plugin_accounts"
-                );
-                if !is_whitelisted_dialogue {
-                    return AdapterHookVerdict {
-                        allowed: false,
-                        decision: DecisionVerdict::Deny,
-                        reason: format!(
-                            "Empty target path provided for read operation '{}'",
-                            req.raw_tool_name
-                        ),
-                        reason_code: Some(4000),
-                    };
-                }
-                // Non-filesystem read operations (such as interactive dialogues or metadata queries)
-            } else if target_path
-                .components()
-                .any(|c| matches!(c, std::path::Component::ParentDir))
-                || crate::features::policy::has_path_traversal(&req.target_resource)
-            {
-                return AdapterHookVerdict {
-                    allowed: false,
-                    decision: DecisionVerdict::Deny,
-                    reason: format!(
-                        "Path traversal with '..' is prohibited: '{}'",
-                        req.target_resource
-                    ),
-                    reason_code: Some(4031),
-                };
-            } else if req.action_type == ToolActionType::ReadFile
-                && (crate::features::policy::is_harness_whitelisted_path(target_path)
-                    || crate::features::policy::is_session_brain_artifact_path(target_path))
-            {
-                return AdapterHookVerdict {
-                    allowed: true,
-                    decision: DecisionVerdict::Allow,
-                    reason: "Whitelisted agent harness path".to_string(),
-                    reason_code: Some(2000),
-                };
-            } else if req.action_type == ToolActionType::WriteFile
-                && crate::features::policy::is_session_brain_artifact_path(target_path)
-            {
-                return AdapterHookVerdict {
-                    allowed: true,
-                    decision: DecisionVerdict::Allow,
-                    reason: "Session brain artifact path allowed".to_string(),
-                    reason_code: Some(2000),
-                };
-            } else {
-                match crate::features::policy::WorkspaceRelativePath::sanitize(
-                    workspace,
-                    &req.target_resource,
-                ) {
-                    Ok(clean) => {
-                        req.target_resource = clean.into_inner();
-                    }
-                    Err(err) => {
-                        return AdapterHookVerdict {
-                            allowed: false,
-                            decision: DecisionVerdict::Deny,
-                            reason: format!(
-                                "Path traversal or workspace escape attempt detected: {err}"
-                            ),
-                            reason_code: Some(4036),
-                        };
-                    }
-                }
-            }
-        }
-
-        if req.action_type == ToolActionType::Delegate && req.target_resource == "shared_inherit" {
-            if req.raw_tool_name.eq_ignore_ascii_case("invoke_subagent") {
-                if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&req.payload_json) {
-                    let type_name = parsed
-                        .get("TypeName")
-                        .or_else(|| parsed.get("type_name"))
-                        .or_else(|| parsed.get("type"))
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("");
-                    if super::delegation::is_custom_read_only_subagent(workspace, type_name) {
-                        req.target_resource = "read_only".to_string();
-                    }
-                }
-            }
-            if req.target_resource == "shared_inherit" {
-                let allow_inherit = crate::features::config::GauntletConfig::load(workspace)
-                    .map(|c| c.multi_agent.allow_coordinated_inherit)
-                    .unwrap_or(false);
-                if allow_inherit {
-                    req.target_resource = "coordinated_inherit".to_string();
-                }
-            }
-        }
-
-        let ctx = EnforcementContext::from_workspace(workspace, false);
-
-        // Execute deterministic WebAssembly policy engine in-memory (ADR 0007)
-        let decision = match crate::features::policy::WasmPolicyEngine::new() {
-            Ok(mut engine) => {
-                match crate::features::policy::PolicyEvaluator::evaluate(&mut engine, &req, &ctx) {
-                    Ok(d) => d,
-                    Err(e) => {
-                        return AdapterHookVerdict {
-                            allowed: false,
-                            decision: DecisionVerdict::Deny,
-                            reason: format!("Wasm policy evaluation failed (fail-closed): {e}"),
-                            reason_code: Some(5000),
-                        };
-                    }
-                }
-            }
-            Err(_) => {
-                // Fallback to reference evaluator if Wasm instantiation fails
-                evaluate_reference(&req, &ctx)
-            }
-        };
-
-        AdapterHookVerdict {
-            allowed: decision.verdict == DecisionVerdict::Allow,
-            decision: decision.verdict,
-            reason: decision.reason,
-            reason_code: Some(decision.reason_code),
-        }
+        evaluate_invocation_in_workspace(self, workspace, payload)
     }
 
     /// Mechanically validates plugin directory, manifest, skills, and hooks.
@@ -279,4 +117,173 @@ pub trait HarnessAdapter: Send + Sync {
     /// Evaluates raw stdin hook input according to platform protocol and returns
     /// `(exit_code, stdout_or_stderr_output)` adhering to fail-closed contract.
     fn handle_hook(&self, workspace: &Path, stdin_content: &str) -> (i32, String);
+}
+
+/// Evaluates a tool invocation against a pre-resolved trusted workspace directory (ADR 0006, ADR 0007).
+pub(crate) fn evaluate_invocation_in_workspace<A: HarnessAdapter + ?Sized>(
+    adapter: &A,
+    workspace: &Path,
+    payload: &serde_json::Value,
+) -> AdapterHookVerdict {
+    let mut req = adapter.to_capability_request(payload);
+
+    // Command execution validation
+    if req.action_type == ToolActionType::ExecuteCommand && req.target_resource.trim().is_empty() {
+        return AdapterHookVerdict {
+            allowed: false,
+            decision: DecisionVerdict::Deny,
+            reason: "Empty command execution is prohibited".to_string(),
+            reason_code: Some(4001),
+        };
+    }
+
+    // Path authorization hardening: sanitize paths against workspace containment
+    if matches!(
+        req.action_type,
+        ToolActionType::WriteFile | ToolActionType::ReadFile
+    ) {
+        let target_path = Path::new(&req.target_resource);
+        if req.target_resource.trim().is_empty() {
+            if req.action_type == ToolActionType::WriteFile {
+                return AdapterHookVerdict {
+                    allowed: false,
+                    decision: DecisionVerdict::Deny,
+                    reason: format!(
+                        "Empty target path provided for write operation '{}'",
+                        req.raw_tool_name
+                    ),
+                    reason_code: Some(4000),
+                };
+            }
+            let raw_lower = req.raw_tool_name.to_ascii_lowercase();
+            let is_whitelisted_dialogue = matches!(
+                raw_lower.as_str(),
+                "ask_question"
+                    | "enter_plan_mode"
+                    | "exit_plan_mode"
+                    | "manage_task"
+                    | "search_web"
+                    | "search_marketplace"
+                    | "list_plugin_accounts"
+            );
+            if !is_whitelisted_dialogue {
+                return AdapterHookVerdict {
+                    allowed: false,
+                    decision: DecisionVerdict::Deny,
+                    reason: format!(
+                        "Empty target path provided for read operation '{}'",
+                        req.raw_tool_name
+                    ),
+                    reason_code: Some(4000),
+                };
+            }
+            // Non-filesystem read operations (such as interactive dialogues or metadata queries)
+        } else if target_path
+            .components()
+            .any(|c| matches!(c, std::path::Component::ParentDir))
+            || crate::features::policy::has_path_traversal(&req.target_resource)
+        {
+            return AdapterHookVerdict {
+                allowed: false,
+                decision: DecisionVerdict::Deny,
+                reason: format!(
+                    "Path traversal with '..' is prohibited: '{}'",
+                    req.target_resource
+                ),
+                reason_code: Some(4031),
+            };
+        } else if req.action_type == ToolActionType::ReadFile
+            && (crate::features::policy::is_harness_whitelisted_path(target_path)
+                || crate::features::policy::is_session_brain_artifact_path(target_path))
+        {
+            return AdapterHookVerdict {
+                allowed: true,
+                decision: DecisionVerdict::Allow,
+                reason: "Whitelisted agent harness path".to_string(),
+                reason_code: Some(2000),
+            };
+        } else if req.action_type == ToolActionType::WriteFile
+            && crate::features::policy::is_session_brain_artifact_path(target_path)
+        {
+            return AdapterHookVerdict {
+                allowed: true,
+                decision: DecisionVerdict::Allow,
+                reason: "Session brain artifact path allowed".to_string(),
+                reason_code: Some(2000),
+            };
+        } else {
+            match crate::features::policy::WorkspaceRelativePath::sanitize(
+                workspace,
+                &req.target_resource,
+            ) {
+                Ok(clean) => {
+                    req.target_resource = clean.into_inner();
+                }
+                Err(err) => {
+                    return AdapterHookVerdict {
+                        allowed: false,
+                        decision: DecisionVerdict::Deny,
+                        reason: format!(
+                            "Path traversal or workspace escape attempt detected: {err}"
+                        ),
+                        reason_code: Some(4036),
+                    };
+                }
+            }
+        }
+    }
+
+    if req.action_type == ToolActionType::Delegate && req.target_resource == "shared_inherit" {
+        if req.raw_tool_name.eq_ignore_ascii_case("invoke_subagent") {
+            if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&req.payload_json) {
+                let type_name = parsed
+                    .get("TypeName")
+                    .or_else(|| parsed.get("type_name"))
+                    .or_else(|| parsed.get("type"))
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                if super::delegation::is_custom_read_only_subagent(workspace, type_name) {
+                    req.target_resource = "read_only".to_string();
+                }
+            }
+        }
+        if req.target_resource == "shared_inherit" {
+            let allow_inherit = crate::features::config::GauntletConfig::load(workspace)
+                .map(|c| c.multi_agent.allow_coordinated_inherit)
+                .unwrap_or(false);
+            if allow_inherit {
+                req.target_resource = "coordinated_inherit".to_string();
+            }
+        }
+    }
+
+    let ctx = EnforcementContext::from_workspace(workspace, false);
+
+    // Execute deterministic WebAssembly policy engine in-memory (ADR 0007)
+    let decision = match crate::features::policy::WasmPolicyEngine::new() {
+        Ok(mut engine) => {
+            match crate::features::policy::PolicyEvaluator::evaluate(&mut engine, &req, &ctx) {
+                Ok(d) => d,
+                Err(e) => {
+                    return AdapterHookVerdict {
+                        allowed: false,
+                        decision: DecisionVerdict::Deny,
+                        reason: format!("Wasm policy evaluation failed (fail-closed): {e}"),
+                        reason_code: Some(5000),
+                    };
+                }
+            }
+        }
+        Err(_) => {
+            // Fallback to reference evaluator if Wasm instantiation fails
+            evaluate_reference(&req, &ctx)
+        }
+    };
+
+    AdapterHookVerdict {
+        allowed: decision.verdict == DecisionVerdict::Allow,
+        decision: decision.verdict,
+        reason: decision.reason,
+        reason_code: Some(decision.reason_code),
+    }
 }
