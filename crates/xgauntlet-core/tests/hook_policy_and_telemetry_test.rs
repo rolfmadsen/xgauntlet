@@ -505,8 +505,6 @@ fn test_task_100_hook_allows_unbind_and_warns_on_stale_binding() {
         "xgauntlet telemetry",
         "xgauntlet task list",
         "xgauntlet task status",
-        "xgauntlet task unbind",
-        "xgauntlet task bind --task 158",
     ] {
         let payload = json!({
             "hookEventName": "PreToolUse",
@@ -517,6 +515,25 @@ fn test_task_100_hook_allows_unbind_and_warns_on_stale_binding() {
         assert_eq!(
             code, 0,
             "PreToolUse must not deadlock on '{safe_cmd}' with stale active_task: {output}"
+        );
+    }
+
+    for human_only_cmd in ["xgauntlet task unbind", "xgauntlet task bind --task 158"] {
+        let payload = json!({
+            "hookEventName": "PreToolUse",
+            "tool_name": "run_command",
+            "parameters": { "CommandLine": human_only_cmd }
+        });
+        let (code, output) = adapter.handle_hook(ws.path(), &payload.to_string());
+        assert_ne!(
+            code, 0,
+            "PreToolUse must deny human-only '{human_only_cmd}': {output}"
+        );
+        assert!(
+            output.contains("[XGAUNTLET POLICY BLOCKED]")
+                && output.contains("human-only")
+                && output.contains("terminal"),
+            "Denial for '{human_only_cmd}' must explain human-only terminal restriction: {output}"
         );
     }
 

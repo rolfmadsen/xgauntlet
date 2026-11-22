@@ -461,7 +461,11 @@ fn test_ac3_primary_checkout_fallback_terminal_and_fail_closed_boundaries() {
     write_task_with_status(ws_draft.path(), "157-draft", "DRAFT", "draft");
     write_task_with_status(ws_draft.path(), "158-only-active", "ACTIVE", "active");
     fs::create_dir_all(ws_draft.path().join(".xgauntlet")).unwrap();
-    fs::write(ws_draft.path().join(".xgauntlet/active_task"), "157-draft\n").unwrap();
+    fs::write(
+        ws_draft.path().join(".xgauntlet/active_task"),
+        "157-draft\n",
+    )
+    .unwrap();
     assert_eq!(resolve_active_task_id(ws_draft.path()), None);
 
     // 6. Linked git worktree + terminal binding + 1 ACTIVE task -> fail-closed None
@@ -493,7 +497,10 @@ fn test_ac3_primary_checkout_fallback_terminal_and_fail_closed_boundaries() {
         .success());
     fs::create_dir_all(wt.join(".xgauntlet")).unwrap();
     fs::write(wt.join(".xgauntlet/active_task"), "157-done\n").unwrap();
-    assert!(wt.join(".git").is_file(), "Linked worktree must have .git file");
+    assert!(
+        wt.join(".git").is_file(),
+        "Linked worktree must have .git file"
+    );
     assert_eq!(
         resolve_active_task_id(&wt),
         None,

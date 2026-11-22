@@ -179,7 +179,9 @@ pub fn format_policy_denial(
 
 /// Derives an actionable, policy-code-aware recovery instruction shared across all harness adapters.
 pub fn format_recovery_hint(task_id: &str, verdict: &AdapterHookVerdict) -> String {
-    if verdict.reason_code == Some(4040) {
+    if verdict.reason_code == Some(4041) {
+        "Task binding ('.xgauntlet/active_task') is human-only. Ask the user to run 'xgauntlet task unbind' or 'xgauntlet task bind --task <id>' in their own terminal".to_string()
+    } else if verdict.reason_code == Some(4040) {
         "Specify workspace: \"share\" or \"branch\" (or isolation: \"worktree\") to run mutating workers in isolated git worktrees".to_string()
     } else if verdict.reason_code == Some(4034) {
         "Create or bind an ACTIVE task before delegating mutating subagent or swarm work"
@@ -213,7 +215,7 @@ pub fn format_recovery_hint(task_id: &str, verdict: &AdapterHookVerdict) -> Stri
     } else if verdict.reason_code == Some(4033) {
         "Use allowed read-only tools/commands (read_file, ls, find (read-only), grep, rg, wc, head, tail, stat, sort, uniq, cut, tr, tree, jq, git status/diff/log/show/ls-files/rev-parse/branch --list, xgauntlet --version/status/check-*), or create/activate a task in tasks/ for mutating commands".to_string()
     } else if matches!(verdict.reason_code, Some(4031..=4032)) {
-        "Create or activate a task in tasks/ (or run 'xgauntlet task bind --task <id>') before modifying files".to_string()
+        "Create or activate a task in tasks/ (or ask the user to run 'xgauntlet task bind --task <id>' in their terminal) before modifying files".to_string()
     } else {
         "Adhere to active task scope and invariants in CONTEXT.md and spec.md".to_string()
     }
@@ -225,6 +227,9 @@ pub fn format_recovery_hint_for_workspace(
     task_id: &str,
     verdict: &AdapterHookVerdict,
 ) -> String {
+    if verdict.reason_code == Some(4041) {
+        return format_recovery_hint(task_id, verdict);
+    }
     if task_id == "NONE" || matches!(verdict.reason_code, Some(4031..=4034)) {
         if let Some(stale) = crate::features::tasks::parser::inspect_stale_task_binding(workspace) {
             return format!("⚠️ {}", stale.warning_message());

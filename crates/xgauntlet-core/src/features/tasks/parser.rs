@@ -294,9 +294,31 @@ pub fn unbind_active_task_if_matching(workspace: &Path, task_id: &str) -> Result
     }
 }
 
+fn is_linked_git_worktree(workspace: &Path) -> bool {
+    workspace.join(".git").is_file()
+}
+
+fn find_sole_active_task_path(workspace: &Path) -> Option<PathBuf> {
+    let tasks_dir = workspace.join("tasks");
+    let paths = collect_task_files(&tasks_dir);
+    let mut sole: Option<PathBuf> = None;
+    for path in paths {
+        if let Ok(content) = fs::read_to_string(&path) {
+            if is_task_active(&content) {
+                if sole.is_some() {
+                    return None;
+                }
+                sole = Some(path);
+            }
+        }
+    }
+    sole
+}
+
 /// Resolves the path of the worktree-bound active task (`.xgauntlet/active_task`) or falls back to the highest-numbered active task across `tasks/**`.
 ///
-/// Fail-closed: if `.xgauntlet/active_task` exists with a non-empty identifier that does not resolve to an `ACTIVE` task, returns `None` instead of falling back.
+/// Fail-closed: if `.xgauntlet/active_task` exists with a non-empty identifier that does not resolve to an `ACTIVE` task, returns `None` —
+/// except in primary checkout (`!workspace.join(".git").is_file()`) when the bound task exists with a terminal status and there is exactly 1 `ACTIVE` task in `tasks/**` (ADR 0014 addendum).
 pub fn resolve_active_task_path(workspace: &Path) -> Option<PathBuf> {
     let binding_path = workspace.join(ACTIVE_TASK_FILE);
     if binding_path.is_file() {
@@ -307,6 +329,11 @@ pub fn resolve_active_task_path(workspace: &Path) -> Option<PathBuf> {
                     if let Ok(content) = fs::read_to_string(&path) {
                         if is_task_active(&content) {
                             return Some(path);
+                        }
+                        if !is_linked_git_worktree(workspace)
+                            && parse_task_status(&content).is_terminal()
+                        {
+                            return find_sole_active_task_path(workspace);
                         }
                     }
                 }

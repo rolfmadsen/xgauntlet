@@ -398,16 +398,17 @@ fn test_task_100_ac2_stale_binding_diagnostics_and_recovery_hints() {
     fs::write(root.join("gauntlet.toml"), "stack = \"rust\"\n").unwrap();
     write_done_task(&root, "157-done-scaling");
     write_active_task(&root, "158-next-feature", "crates/**");
+    write_active_task(&root, "159-parallel-feature", "crates/**");
 
     // Verify bind_active_task fails closed for terminal/missing tasks
     assert!(bind_active_task(&root, "157-done-scaling").is_err());
     assert!(bind_active_task(&root, "999-missing").is_err());
 
-    // Simulate stale .xgauntlet/active_task pointing to DONE task 157
+    // Simulate stale .xgauntlet/active_task pointing to DONE task 157 with 2 active tasks (fail-closed)
     fs::create_dir_all(root.join(".xgauntlet")).unwrap();
     fs::write(root.join(".xgauntlet/active_task"), "157-done-scaling\n").unwrap();
 
-    // 1. Fail-closed ADR 0014 preservation
+    // 1. Fail-closed ADR 0014 preservation (2 active tasks => None)
     assert_eq!(resolve_active_task_id(&root), None);
 
     // 2. Task resolution error surfaces warning + recovery command
@@ -438,7 +439,7 @@ fn test_task_100_ac2_stale_binding_diagnostics_and_recovery_hints() {
     assert!(
         sys_msg.contains("157-done-scaling")
             && sys_msg.contains("xgauntlet task unbind")
-            && sys_msg.contains("xgauntlet task bind --task 158-next-feature"),
+            && sys_msg.contains("xgauntlet task bind --task 159-parallel-feature"),
         "PreInvocation systemMessage must expose stale binding warning and recovery commands, got:\n{sys_msg}"
     );
 

@@ -303,6 +303,7 @@
 | `sess-9aeb06e7` | `TDD Craftsman` | `GREEN` | `9aeb06e` | `2026-11-22T16:59:50Z` | `VALID` |
 | `sess-11133085` | `Software Engineer` | `DONE` | `1113308` | `2026-11-22T17:03:55Z` | `VALID` |
 | `sess-f88cebec` | `System Architect` | `SPEC` | `f88cebe` | `2026-11-22T17:38:16Z` | `VALID` |
+| `sess-1c477d85` | `TDD Craftsman` | `RED` | `1c477d8` | `2026-11-22T17:39:16Z` | `VALID` |
 
 ---
 
@@ -605,5 +606,10 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_ac1_human_only_task_bind_unbind_denied_with_4041` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
+| `test_ac1_direct_active_task_file_mutations_denied_with_4041` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
+| `test_ac1_adapter_hook_human_only_recovery_does_not_contradict_with_stale_binding` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
+| `test_ac2_read_only_task_list_and_status_remain_allowed` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
+| `test_ac3_primary_checkout_fallback_terminal_and_fail_closed_boundaries` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
 
 ---

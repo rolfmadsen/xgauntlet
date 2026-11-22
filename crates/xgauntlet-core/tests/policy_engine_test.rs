@@ -610,20 +610,14 @@ fn test_task_100_ac3_recovery_and_inspection_commands_allowed_without_active_tas
         "xgauntlet task list",
         "xgauntlet task status",
         "xgauntlet task status -t 100",
-        "xgauntlet task unbind",
-        "xgauntlet task bind --task 100",
         "npx xgauntlet status",
         "npx xgauntlet telemetry",
         "npx xgauntlet task list",
         "npx xgauntlet task status",
-        "npx xgauntlet task unbind",
-        "npx xgauntlet task bind --task 100",
         "cargo run -p xgauntlet-cli -- status",
         "cargo run -p xgauntlet-cli -- telemetry",
         "cargo run -p xgauntlet-cli -- task list",
         "cargo run -p xgauntlet-cli -- task status",
-        "cargo run -p xgauntlet-cli -- task unbind",
-        "cargo run -p xgauntlet-cli -- task bind --task 100",
     ];
 
     for cmd in allowed_cmds {
@@ -643,6 +637,44 @@ fn test_task_100_ac3_recovery_and_inspection_commands_allowed_without_active_tas
             decision.reason
         );
         assert_eq!(decision.reason_code, 2004);
+    }
+
+    let human_only_bind_cmds = [
+        "xgauntlet task unbind",
+        "xgauntlet task bind --task 100",
+        "npx xgauntlet task unbind",
+        "npx xgauntlet task bind --task 100",
+        "cargo run -p xgauntlet-cli -- task unbind",
+        "cargo run -p xgauntlet-cli -- task bind --task 100",
+    ];
+
+    let active_ctx = EnforcementContext {
+        workspace_id: "ws-100".into(),
+        has_active_task: true,
+        active_task_id: "108-test".into(),
+        read_only: false,
+        allowed_scopes: vec!["crates/**".into()],
+        ..Default::default()
+    };
+
+    for ctx in [&no_task_ctx, &active_ctx] {
+        for cmd in human_only_bind_cmds {
+            let req = CapabilityRequest {
+                action_type: ToolActionType::ExecuteCommand,
+                raw_tool_name: "run_command".into(),
+                target_resource: cmd.into(),
+                payload_json: "{}".into(),
+            };
+            let decision = engine.evaluate(&req, ctx).unwrap();
+            assert_eq!(
+                decision.verdict,
+                DecisionVerdict::Deny,
+                "Human-only binding command '{}' MUST be denied (has_active_task={})",
+                cmd,
+                ctx.has_active_task
+            );
+            assert_eq!(decision.reason_code, 4041);
+        }
     }
 
     let denied_cmds = [

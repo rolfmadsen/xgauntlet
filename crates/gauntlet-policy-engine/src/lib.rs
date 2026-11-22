@@ -89,6 +89,14 @@ pub fn evaluate(req: &CapabilityRequest, ctx: &EnforcementContext) -> PolicyDeci
                 };
             }
 
+            if is_active_task_file_path(target_str) {
+                return PolicyDecision {
+                    verdict: DecisionVerdict::Deny,
+                    reason: "Modifying '.xgauntlet/active_task' is human-only and strictly prohibited for agents (ADR 0014).".into(),
+                    reason_code: 4041,
+                };
+            }
+
             // Safe documentation & specification paths can be written/updated even during planning
             if target_str.starts_with("tasks/")
                 || target_str == "spec.md"
@@ -328,6 +336,23 @@ pub fn evaluate(req: &CapabilityRequest, ctx: &EnforcementContext) -> PolicyDeci
                         };
                     }
                 }
+
+                // 5. Prohibit human-only task bind / unbind invocations
+                if is_human_only_task_binding_segment(seg) {
+                    return PolicyDecision {
+                        verdict: DecisionVerdict::Deny,
+                        reason: "Task binding commands ('xgauntlet task bind' / 'task unbind') are human-only and prohibited for agents (ADR 0014).".into(),
+                        reason_code: 4041,
+                    };
+                }
+            }
+
+            if is_active_task_file_shell_mutation(cmd, &segments) {
+                return PolicyDecision {
+                    verdict: DecisionVerdict::Deny,
+                    reason: "Modifying '.xgauntlet/active_task' is human-only and strictly prohibited for agents (ADR 0014).".into(),
+                    reason_code: 4041,
+                };
             }
 
             // Explicitly block destructive literal patterns as defense-in-depth
