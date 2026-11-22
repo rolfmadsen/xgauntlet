@@ -2,10 +2,57 @@ use crate::features::config::{
     detect_composite_typescript, load_config, validate_config, ValidationSeverity,
 };
 use crate::features::doctor::models::{DoctorCategory, DoctorCheckItem, DoctorCheckStatus};
+use crate::features::tasks::parser::inspect_stale_task_binding;
 use crate::features::tasks::{resolve_active_task_id, validate_context_glossary};
 use std::fs;
 use std::path::Path;
 use std::time::Instant;
+
+fn has_local_hud_template(content: &str) -> bool {
+    let mut in_hud_section = false;
+    for line in content.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with('#') {
+            in_hud_section = trimmed
+                .to_ascii_lowercase()
+                .contains("standard response hud protocol");
+        }
+        let has_status_line = trimmed.contains("**Status**:")
+            && (trimmed.contains("Phase:") || trimmed.contains("Gauntlet:"));
+        let has_section_blockquote = in_hud_section
+            && trimmed.starts_with('>')
+            && (trimmed.contains("Phase:")
+                || trimmed.contains("Gauntlet:")
+                || trimmed.contains("**Status**"));
+        if has_status_line || has_section_blockquote {
+            return true;
+        }
+    }
+    false
+}
+
+fn hud_template_has_session_field(content: &str) -> bool {
+    let mut in_hud_section = false;
+    for line in content.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with('#') {
+            in_hud_section = trimmed
+                .to_ascii_lowercase()
+                .contains("standard response hud protocol");
+        }
+        let is_hud_status_line = trimmed.contains("**Status**:")
+            && (trimmed.contains("Phase:") || trimmed.contains("Gauntlet:"));
+        let is_hud_blockquote = in_hud_section && trimmed.starts_with('>');
+        if (is_hud_status_line || is_hud_blockquote) && trimmed.contains("Session:") {
+            return true;
+        }
+    }
+    false
+}
+
+fn has_outdated_local_hud_template(content: &str) -> bool {
+    has_local_hud_template(content) && !hud_template_has_session_field(content)
+}
 
 /// Inspects workspace governance artifacts: gauntlet.toml, spec.md, CONTEXT.md, tasks/, docs/adr/, and agent files.
 pub fn check_governance(workspace: &Path) -> Vec<DoctorCheckItem> {
@@ -295,6 +342,27 @@ pub fn check_governance(workspace: &Path) -> Vec<DoctorCheckItem> {
         });
     }
 
+    // 4b. Stale worktree-local .xgauntlet/active_task binding
+    let stale_start = Instant::now();
+    if let Some(stale) = inspect_stale_task_binding(workspace) {
+        checks.push(DoctorCheckItem {
+            name: "governance_active_task_binding".to_string(),
+            category: DoctorCategory::Governance,
+            status: DoctorCheckStatus::Warn,
+            message: stale.warning_message(),
+            detail: Some(format!(
+                "Binding file '.xgauntlet/active_task' references '{}' ({})",
+                stale.bound_id,
+                stale.status_label()
+            )),
+            remediation: Some(format!(
+                "Run 'xgauntlet task unbind' or 'xgauntlet task bind --task {}'",
+                stale.bind_target_hint()
+            )),
+            duration_ms: stale_start.elapsed().as_millis() as u64,
+        });
+    }
+
     // 5. Architecture Decision Records (docs/adr/)
     let start = Instant::now();
     let adr_dir = workspace.join("docs").join("adr");
@@ -439,6 +507,30 @@ pub fn check_governance(workspace: &Path) -> Vec<DoctorCheckItem> {
             ),
             duration_ms: duration,
         });
+    }
+
+    // 6b. Outdated local HUD template in .agents/AGENTS.md (missing Session: telemetry field)
+    if agents_md.is_file() {
+        let hud_start = Instant::now();
+        if let Ok(content) = fs::read_to_string(&agents_md) {
+            if has_outdated_local_hud_template(&content) {
+                checks.push(DoctorCheckItem {
+                    name: "governance_agents_hud_template".to_string(),
+                    category: DoctorCategory::Governance,
+                    status: DoctorCheckStatus::Warn,
+                    message: "Outdated local HUD template in .agents/AGENTS.md (missing 'Session:' telemetry field)".to_string(),
+                    detail: Some(format!(
+                        "'{}' defines a local Standard Response HUD template without 'Session:', which can cause agents to omit Session Health telemetry.",
+                        agents_md.display()
+                    )),
+                    remediation: Some(
+                        "Add 'Session: <Optimal|Aging|Saturated> (<N> turns • ~<tok>)' to the HUD **Status** line in .agents/AGENTS.md, or remove the duplicated local HUD template when using the global xGauntlet plugin."
+                            .to_string(),
+                    ),
+                    duration_ms: hud_start.elapsed().as_millis() as u64,
+                });
+            }
+        }
     }
 
     // 7. Rust Cargo.toml test harness consolidation check (AC5)

@@ -296,6 +296,7 @@
 | `sess-6cfd29eb` | `TDD Craftsman` | `RED` | `6cfd29e` | `2026-11-22T15:53:23Z` | `VALID` |
 | `sess-db632fa6` | `Software Engineer` | `DONE` | `db632fa` | `2026-11-22T15:56:34Z` | `VALID` |
 | `sess-817c323e` | `System Architect` | `SPEC` | `817c323` | `2026-11-22T16:18:41Z` | `VALID` |
+| `sess-b967db41` | `TDD Craftsman` | `RED` | `b967db4` | `2026-11-22T16:19:25Z` | `VALID` |
 
 ---
 
@@ -589,5 +590,14 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_ac1_plugin_install_unpins_versioned_cache_paths` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac1_plugin_install_preserves_explicit_non_cached_stable_binary_path` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac2_doctor_warns_on_global_plugin_version_drift_and_pinned_hooks` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac2_doctor_no_drift_warning_when_plugin_matches_version_and_unpinned` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac3_doctor_warns_on_duplicate_workspace_and_global_plugin_hooks` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac3_doctor_no_duplicate_warning_when_workspace_hooks_disabled_or_absent` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac4_doctor_warns_on_stale_active_task_binding_done_and_missing` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac4_doctor_warns_on_outdated_local_hud_template_without_session` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_end_to_end_run_doctor_detects_all_four_drift_conditions_side_effect_free` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
 
 ---

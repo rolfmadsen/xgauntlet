@@ -5,9 +5,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{atomic::AtomicU64, Mutex};
 
+use xgauntlet_core::features::doctor::checks::harnesses::check_harnesses_in_home;
 use xgauntlet_core::features::doctor::{
-    check_governance, check_harnesses_in_home, run_doctor, DoctorCategory, DoctorCheckStatus,
-    DoctorOptions, DoctorVerdict,
+    check_governance, run_doctor, DoctorCategory, DoctorCheckStatus, DoctorOptions, DoctorVerdict,
 };
 use xgauntlet_core::features::plugin::installer::{
     command_uses_version_pinned_cache_path, install_into_directory_with_exe,
@@ -515,7 +515,7 @@ fn test_ac4_doctor_warns_on_stale_active_task_binding_done_and_missing() {
     fs::create_dir_all(ws_active.join(".xgauntlet")).unwrap();
     fs::write(
         ws_active.join("tasks/051-current.md"),
-        "---\ntype: Task Package\ntitle: \"Task 051: Current\"\nstatus: active\n---\n# Active\n",
+        "---\ntype: Task Package\ntitle: \"Task 051: Current\"\nstatus: active\n---\n# Active\n\n**Status**: `ACTIVE`\n\n## Acceptance Criteria\n- [ ] Valid active task\n",
     )
     .unwrap();
     fs::write(ws_active.join(".xgauntlet/active_task"), "051-current\n").unwrap();
@@ -617,7 +617,8 @@ fn test_end_to_end_run_doctor_detects_all_four_drift_conditions_side_effect_free
     fs::create_dir_all(ws.join(".xgauntlet")).unwrap();
     fs::create_dir_all(ws.join(".agents")).unwrap();
 
-    let done_task = "---\ntype: Task Package\ntitle: \"Task 001: Done\"\nstatus: done\n---\n# Done\n";
+    let done_task =
+        "---\ntype: Task Package\ntitle: \"Task 001: Done\"\nstatus: done\n---\n# Done\n";
     let active_task_binding = "001-done\n";
     let ws_hooks = r#"{
   "xgauntlet": {

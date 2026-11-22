@@ -81,68 +81,138 @@ pub fn run_plugin_install(
     })
 }
 
+/// Returns `true` if `seg` is a SemVer directory segment such as `v0.16.3` or `0.16.3-rc.1`.
+fn is_semver_version_segment(seg: &str) -> bool {
+    let trimmed = seg.trim();
+    let without_v = trimmed
+        .strip_prefix('v')
+        .or_else(|| trimmed.strip_prefix('V'))
+        .unwrap_or(trimmed);
+    let core = without_v.split(['-', '+']).next().unwrap_or("");
+    let parts: Vec<&str> = core.split('.').collect();
+    parts.len() == 3
+        && parts
+            .iter()
+            .all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()))
+}
+
+/// Returns `true` when `path_str` points inside a version-pinned bootstrapper cache directory
+/// (e.g. `~/.cache/xgauntlet/vX.Y.Z/...`, `$XDG_CACHE_HOME/xgauntlet/vX.Y.Z/...`,
+/// or `%LOCALAPPDATA%\xgauntlet\vX.Y.Z\...`).
+pub fn is_version_pinned_cache_path(path_str: &str) -> bool {
+    let normalized = path_str
+        .trim()
+        .trim_matches(|c| c == '"' || c == '\'')
+        .replace('\\', "/");
+    let segments: Vec<&str> = normalized.split('/').filter(|s| !s.is_empty()).collect();
+    segments
+        .windows(2)
+        .any(|w| w[0].eq_ignore_ascii_case("xgauntlet") && is_semver_version_segment(w[1]))
+}
+
+/// Extracts the leading executable token from a hook command string, respecting quotes.
+pub fn extract_hook_command_binary(command: &str) -> &str {
+    let trimmed = command.trim_start();
+    if let Some(after_quote) = trimmed.strip_prefix('"') {
+        if let Some(end) = after_quote.find('"') {
+            return &after_quote[..end];
+        }
+    }
+    if let Some(after_quote) = trimmed.strip_prefix('\'') {
+        if let Some(end) = after_quote.find('\'') {
+            return &after_quote[..end];
+        }
+    }
+    trimmed.split_whitespace().next().unwrap_or("")
+}
+
+/// Returns `true` when a hook command's leading binary is a version-pinned cache path.
+pub fn command_uses_version_pinned_cache_path(command: &str) -> bool {
+    is_version_pinned_cache_path(extract_hook_command_binary(command))
+}
+
+/// Resolves the hook binary string for a given executable path, falling back to `"xgauntlet"`
+/// whenever the path points into a version-pinned cache directory.
+pub fn resolve_hook_binary_for_exe(exe: Option<&Path>) -> String {
+    if let Some(path) = exe {
+        let path_str = path.to_string_lossy();
+        if !path_str.trim().is_empty() && !is_version_pinned_cache_path(&path_str) {
+            return path_str.to_string();
+        }
+    }
+    "xgauntlet".to_string()
+}
+
+/// Renders `hooks.json` content using an explicit executable path or falling back to `"xgauntlet"`.
+pub fn render_hooks_manifest_for_exe(exe: Option<&Path>) -> String {
+    let binary_path = resolve_hook_binary_for_exe(exe);
+    if binary_path == "xgauntlet" {
+        return get_embedded_hooks_manifest().to_string();
+    }
+
+    let manifest_str = get_embedded_hooks_manifest();
+    if let Ok(mut val) = serde_json::from_str::<Value>(manifest_str) {
+        let quoted_bin = if binary_path.contains(char::is_whitespace) {
+            format!("\"{binary_path}\"")
+        } else {
+            binary_path
+        };
+        let hook_cmd = format!("{quoted_bin} hook antigravity");
+        let telem_cmd = format!("{quoted_bin} telemetry --format antigravity-hook");
+
+        if let Some(xgauntlet) = val.get_mut("xgauntlet").and_then(|v| v.as_object_mut()) {
+            if let Some(pre_tools) = xgauntlet
+                .get_mut("PreToolUse")
+                .and_then(|v| v.as_array_mut())
+            {
+                for item in pre_tools.iter_mut() {
+                    if let Some(hooks) = item.get_mut("hooks").and_then(|h| h.as_array_mut()) {
+                        for h in hooks.iter_mut() {
+                            if let Some(cmd) = h.get_mut("command") {
+                                *cmd = Value::String(hook_cmd.clone());
+                            }
+                        }
+                    }
+                }
+            }
+            if let Some(pre_invs) = xgauntlet
+                .get_mut("PreInvocation")
+                .and_then(|v| v.as_array_mut())
+            {
+                for item in pre_invs.iter_mut() {
+                    if let Some(cmd) = item.get_mut("command") {
+                        *cmd = Value::String(telem_cmd.clone());
+                    }
+                }
+            }
+        }
+        serde_json::to_string_pretty(&val).unwrap_or_else(|_| manifest_str.to_string())
+    } else {
+        manifest_str.to_string()
+    }
+}
+
 fn install_into_directory(
     harness: &str,
     target_dir: &Path,
     options: &PluginInstallOptions,
 ) -> Result<PluginTargetInstallReport, PluginError> {
+    let current_exe = std::env::current_exe().ok().filter(|p| p.is_file());
+    install_into_directory_with_exe(harness, target_dir, options, current_exe.as_deref())
+}
+
+/// Installs plugin assets into `target_dir`, resolving hook commands against `exe`
+/// while avoiding version-pinned bootstrapper cache paths.
+pub fn install_into_directory_with_exe(
+    harness: &str,
+    target_dir: &Path,
+    options: &PluginInstallOptions,
+    exe: Option<&Path>,
+) -> Result<PluginTargetInstallReport, PluginError> {
     let mut files_written = Vec::new();
     let mut files_skipped = Vec::new();
 
-    let binary_path = if let Ok(exe) = std::env::current_exe() {
-        if exe.is_file() {
-            exe.to_string_lossy().to_string()
-        } else {
-            "xgauntlet".to_string()
-        }
-    } else {
-        "xgauntlet".to_string()
-    };
-
-    let hooks_content = if binary_path != "xgauntlet" {
-        let manifest_str = get_embedded_hooks_manifest();
-        if let Ok(mut val) = serde_json::from_str::<Value>(manifest_str) {
-            let quoted_bin = if binary_path.contains(char::is_whitespace) {
-                format!("\"{binary_path}\"")
-            } else {
-                binary_path.clone()
-            };
-            let hook_cmd = format!("{quoted_bin} hook antigravity");
-            let telem_cmd = format!("{quoted_bin} telemetry --format antigravity-hook");
-
-            if let Some(xgauntlet) = val.get_mut("xgauntlet").and_then(|v| v.as_object_mut()) {
-                if let Some(pre_tools) = xgauntlet
-                    .get_mut("PreToolUse")
-                    .and_then(|v| v.as_array_mut())
-                {
-                    for item in pre_tools.iter_mut() {
-                        if let Some(hooks) = item.get_mut("hooks").and_then(|h| h.as_array_mut()) {
-                            for h in hooks.iter_mut() {
-                                if let Some(cmd) = h.get_mut("command") {
-                                    *cmd = Value::String(hook_cmd.clone());
-                                }
-                            }
-                        }
-                    }
-                }
-                if let Some(pre_invs) = xgauntlet
-                    .get_mut("PreInvocation")
-                    .and_then(|v| v.as_array_mut())
-                {
-                    for item in pre_invs.iter_mut() {
-                        if let Some(cmd) = item.get_mut("command") {
-                            *cmd = Value::String(telem_cmd.clone());
-                        }
-                    }
-                }
-            }
-            serde_json::to_string_pretty(&val).unwrap_or_else(|_| manifest_str.to_string())
-        } else {
-            manifest_str.to_string()
-        }
-    } else {
-        get_embedded_hooks_manifest().to_string()
-    };
+    let hooks_content = render_hooks_manifest_for_exe(exe);
 
     // Prepare list of relative paths and contents
     let mut assets: Vec<(PathBuf, String)> = Vec::new();
