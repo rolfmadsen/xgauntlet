@@ -4,38 +4,36 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "105-prepare-v0-16-3-release",
-    "task_title": "Task 105: Prepare Patch Release v0.16.3 (Ergonomic Read-Only Policy & CI Storage/Compute Optimization)",
-    "task_digest": "6e0d765cdbd5102f6b06b119768e342e8b6a8c6ce25be64184b6128e09ce5960",
+    "task_id": "106-antigravity-enter-plan-mode-hook-support",
+    "task_title": "Task 106: Antigravity `enter_plan_mode` Hook Whitelist Support",
+    "task_digest": "2a00d13c06122c083eb074b1a335de479d0c12be6f8afd9317ba427cdb8b02b3",
     "acceptance_criteria": [
-      "**AC1 — Manifest-paritetstest opdateret til `0.16.3` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_16_3` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.16.3` (bevist rød før version bump).",
-      "**AC2 — Manifest-, WASM- & Changelog-synkronisering til `0.16.3`**: Alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`), `gauntlet_policy.wasm` og `CHANGELOG.md` (`[0.16.3] - 2026-11-21` med Task 103 og Task 104) er synkroniserede, og afsluttede Tasks `101`–`104` er arkiveret i `tasks/archive/`.",
-      "**AC3 — Release Gatekeeper & Gauntlet Grøn**: `cargo test --workspace`, `cargo run -p xgauntlet-cli -- check-release --strict` og `checkpoint --phase done` passerer uden fejl eller drift.",
-      "**AC4 — Lokal Tag & Lokal Aktivering uden Remote Push**: Lokal annoteret tag `v0.16.3` oprettet på clean `main`, og release-binæren `xgauntlet 0.16.3` er installeret/linket lokalt i `~/.local/bin/xgauntlet` uden `git push` eller `npm publish`."
+      "**AC1 — Whitelist `enter_plan_mode` i `AntigravityAdapter` & `HarnessAdapter`:**",
+      "**AC2 — Regressionstest i `antigravity_adapter_test.rs`:**"
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "57ef1a2f0d2886b25ecb8c65d15ccbaae92b842238cc4ea6adf66c2ecc42c0ae",
-    "source_manifest_digest_pre": "e9bdc0bed5eede246aef51b611b990e5c9fc20ff5e7cd7047bb646ad2d6f3228",
-    "source_manifest_digest_post": "5515d3d01784dda4c30d3be2c1f8c523010bf28692784d2a637408e1a424c2a6",
+    "source_content_digest": "4c0eb8cc2131df8497f404b7495e1ab40338ccb92dcc2757bc2b67a5d8667bf2",
+    "source_manifest_digest_pre": "9802bfe8a88a9680fa45e61029f17f80743b544340bbb0e2a438c64277a22dd5",
+    "source_manifest_digest_post": "9802bfe8a88a9680fa45e61029f17f80743b544340bbb0e2a438c64277a22dd5",
     "config_digest": "dde597c234dba4b45d0f42f26c8dd085b7fac67f51630f037322f619223b2eee",
-    "task_digest": "6e0d765cdbd5102f6b06b119768e342e8b6a8c6ce25be64184b6128e09ce5960",
+    "task_digest": "2a00d13c06122c083eb074b1a335de479d0c12be6f8afd9317ba427cdb8b02b3",
     "policy_digest": "1538da2eda1b73b5cb9920bf77e5d1489e2f218f29d366d2e34c1c00cf573159",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 339,
+    "included_files_count": 344,
     "vcs": {
       "type": "git",
-      "head": "1ce0e7c",
-      "commit": "1ce0e7c",
-      "is_dirty": false
+      "head": "6cfd29e",
+      "commit": "6cfd29e",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-11-21T17:29:04Z",
-    "finished_at": "2026-11-21T17:30:05Z",
-    "total_duration_seconds": 61.006431543,
+    "started_at": "2026-11-22T15:55:32Z",
+    "finished_at": "2026-11-22T15:56:34Z",
+    "total_duration_seconds": 62.176004752,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -48,16 +46,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.074105761,
+      "duration_seconds": 0.131217767,
       "optional": false,
       "passed": true,
-      "log_digest": "049a15bf10af3ed032bb101c51d09b0b2544c4b7695fc29b745f9bf61b1621ca"
+      "log_digest": "d14e0dcf025c919ef2054589bb2b38d3dcf5095214fa53743b12b070094e705e"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.272344554,
+      "duration_seconds": 0.282375243,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -66,43 +64,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.095135585,
+      "duration_seconds": 0.1170681,
       "optional": false,
       "passed": true,
-      "log_digest": "99f71393b9903dca098310bb446022a4bdee195ea9996f351a787195555210a6"
+      "log_digest": "59639588a6f1826f129cbcd121edc07279dab94786f5fa5bde6b3439b2e845cc"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 56.876816612,
+      "duration_seconds": 60.688060328,
       "optional": false,
       "passed": true,
-      "log_digest": "bfd39be2b2800c718deb35157f9333a1fedd1839084c21816c0c3fdb818fc3ab"
+      "log_digest": "fab4e2f37ace381734d198564945743983a9d7a48ba13092cda5e66f9f8ceda8"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 3.469876027,
+      "duration_seconds": 0.836962292,
       "optional": false,
       "passed": true,
-      "log_digest": "a959a963e976567e935b3b0029001952f2cb57d7f8a3a3f9550e50b00f8a8703"
+      "log_digest": "c7a9bc9d7c885c3e56768d9ea6d7de7ef25864202bcde622391c823962c1b14b"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.058797231,
+      "duration_seconds": 0.063647287,
       "optional": false,
       "passed": true,
-      "log_digest": "51448506cb58aea387e63714ab0ecceb80d3b2efa691130cdd20a2f479b3be05"
+      "log_digest": "ec43cb8918b24e957016891f090cb7dd0ae6e348d606a84eb50fcae8c47dda17"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.014409016,
+      "duration_seconds": 0.015988793,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2193,10 +2191,60 @@
         "commit_oid": "1ce0e7c18659bca47724d1e5e5c1fd7f26ee259a",
         "timestamp": "2026-11-21T17:30:05Z",
         "digest": "deb4422a6e558caffe7a542bc5a935ddcc5ef285c5d28994e7fa4b96025725f5"
+      },
+      {
+        "session_nonce": "sess-6cfd29eb",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "6cfd29eb685cd9cb3edb6d1aed7bdad4487e683a",
+        "timestamp": "2026-11-22T15:53:23Z",
+        "digest": "31e2dac96a13ff0dd91d48a17f3809a946ea3acf293f5880f9d2e0147802fd49"
       }
     ]
   },
   "test_provenance": [
+    {
+      "test_identifier": "test_antigravity_2_6_tools_normalization",
+      "failure_output": "Verified in RED checkpoint commit 6cfd29e",
+      "failure_digest": "bf374de077e81729231e07d205180ee7bfe4f1796c0b7457f5ac64b51cc0e014",
+      "verified_at": "2026-11-22T16:53:23+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_antigravity_2_6_hook_handler_protocol",
+      "failure_output": "Verified in RED checkpoint commit 6cfd29e",
+      "failure_digest": "bf374de077e81729231e07d205180ee7bfe4f1796c0b7457f5ac64b51cc0e014",
+      "verified_at": "2026-11-22T16:53:23+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_antigravity_resolve_effective_workspace_and_containment",
+      "failure_output": "Verified in RED checkpoint commit 6cfd29e",
+      "failure_digest": "bf374de077e81729231e07d205180ee7bfe4f1796c0b7457f5ac64b51cc0e014",
+      "verified_at": "2026-11-22T16:53:23+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_antigravity_workspace_containment_denies_outside_repo",
+      "failure_output": "Verified in RED checkpoint commit 6cfd29e",
+      "failure_digest": "bf374de077e81729231e07d205180ee7bfe4f1796c0b7457f5ac64b51cc0e014",
+      "verified_at": "2026-11-22T16:53:23+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_antigravity_exit_plan_mode_whitelist_and_fail_closed_other",
+      "failure_output": "Verified in RED checkpoint commit 6cfd29e",
+      "failure_digest": "bf374de077e81729231e07d205180ee7bfe4f1796c0b7457f5ac64b51cc0e014",
+      "verified_at": "2026-11-22T16:53:23+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_antigravity_enter_plan_mode_whitelist_and_fail_closed_other",
+      "failure_output": "Verified in RED checkpoint commit 6cfd29e",
+      "failure_digest": "bf374de077e81729231e07d205180ee7bfe4f1796c0b7457f5ac64b51cc0e014",
+      "verified_at": "2026-11-22T16:53:23+01:00",
+      "status": "red_checkpoint_verified"
+    },
     {
       "test_identifier": "test_extract_declared_versions_includes_plugin_and_policy",
       "failure_output": "Verified in RED checkpoint commit 3722117",
@@ -2902,41 +2950,6 @@
       "failure_output": "Verified in RED checkpoint commit d2fc06a",
       "failure_digest": "661b6da179dff9b63fea9091c6492d3a41af4a5577fc38075b8ee598bdd4d6d8",
       "verified_at": "2026-11-14T22:11:35+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_antigravity_2_6_tools_normalization",
-      "failure_output": "Verified in RED checkpoint commit 771ea15",
-      "failure_digest": "771a8896bf67b41257cdaadcff7898356a1ec30216fcfcd07da25fa4ef4c01e4",
-      "verified_at": "2026-11-14T21:49:27+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_antigravity_2_6_hook_handler_protocol",
-      "failure_output": "Verified in RED checkpoint commit 771ea15",
-      "failure_digest": "771a8896bf67b41257cdaadcff7898356a1ec30216fcfcd07da25fa4ef4c01e4",
-      "verified_at": "2026-11-14T21:49:27+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_antigravity_resolve_effective_workspace_and_containment",
-      "failure_output": "Verified in RED checkpoint commit 771ea15",
-      "failure_digest": "771a8896bf67b41257cdaadcff7898356a1ec30216fcfcd07da25fa4ef4c01e4",
-      "verified_at": "2026-11-14T21:49:27+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_antigravity_workspace_containment_denies_outside_repo",
-      "failure_output": "Verified in RED checkpoint commit 771ea15",
-      "failure_digest": "771a8896bf67b41257cdaadcff7898356a1ec30216fcfcd07da25fa4ef4c01e4",
-      "verified_at": "2026-11-14T21:49:27+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_antigravity_exit_plan_mode_whitelist_and_fail_closed_other",
-      "failure_output": "Verified in RED checkpoint commit 771ea15",
-      "failure_digest": "771a8896bf67b41257cdaadcff7898356a1ec30216fcfcd07da25fa4ef4c01e4",
-      "verified_at": "2026-11-14T21:49:27+01:00",
       "status": "red_checkpoint_verified"
     },
     {
@@ -4192,5 +4205,6 @@
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
     }
-  ]
+  ],
+  "proof_mode": "fast_track_red_to_done"
 }

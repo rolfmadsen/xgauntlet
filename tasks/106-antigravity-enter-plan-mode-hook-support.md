@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 106: Antigravity enter_plan_mode Hook Whitelist Support"
 description: "Klassificer Antigravitys plan-mode kontrolværktøj ('enter_plan_mode') som sikker ikke-muterende handling i AntigravityAdapter::normalize_tool_call og HarnessAdapter::evaluate_invocation (Fast-Track modstykke til Task 086 for exit_plan_mode)."
-status: active
+status: done
 intent: bug
 generated: { by: process:antigravity-task-init, at: "2026-11-22T15:40:00Z" }
 tags: [antigravity, adapter, hooks, bugfix, fast-track]
@@ -15,7 +15,7 @@ test_refs:
 
 # Task 106: Antigravity `enter_plan_mode` Hook Whitelist Support
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🐛 BUG FIX`
 **Oprettet**: `2026-11-22`
 
@@ -31,10 +31,10 @@ Med 2 konkrete kildefiler i `scope` (`<= 3`, ingen wildcards) og `intent: bug` k
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 — Whitelist `enter_plan_mode` i `AntigravityAdapter` & `HarnessAdapter`:**
+- [x] **AC1 — Whitelist `enter_plan_mode` i `AntigravityAdapter` & `HarnessAdapter`:**
   - `AntigravityAdapter::normalize_tool_call` i `crates/xgauntlet-core/src/features/adapters/antigravity/mod.rs` klassificerer `"enter_plan_mode"` som `ToolActionType::ReadFile` med tom `target_resource` (på linje med `"exit_plan_mode"` og `"ask_question"`).
   - `HarnessAdapter::evaluate_invocation` (`is_whitelisted_dialogue`) i `crates/xgauntlet-core/src/features/adapters/models.rs` whitelister `"enter_plan_mode"` for ikke-filsystem kontrolhandlinger uden filsti.
-- [ ] **AC2 — Regressionstest i `antigravity_adapter_test.rs`:**
+- [x] **AC2 — Regressionstest i `antigravity_adapter_test.rs`:**
   - `crates/xgauntlet-core/tests/antigravity_adapter_test.rs` beviser, at `"enter_plan_mode"` normaliseres til `ToolActionType::ReadFile` og returnerer `decision: "allow"` (exit 0) både under `Task: NONE` og med aktiv task, mens ukendte værktøjer fortsat afvises fail-closed som `ToolActionType::Other` (`4038`).
 
 ---
@@ -51,6 +51,7 @@ Med 2 konkrete kildefiler i `scope` (`<= 3`, ingen wildcards) og `intent: bug` k
 
 - 2026-11-22: Oprettet draft-opgavepakke som Fast-Track bugfix modstykke til Task 086 (`exit_plan_mode`).
 - 2026-11-22: Aktiveret som ACTIVE (Fast-Track Bugfix Lane jf. ADR 0011).
+- 2026-11-22: Implementeret whitelisting af `enter_plan_mode` i `AntigravityAdapter::normalize_tool_call` og `HarnessAdapter::evaluate_invocation` samt regressionstest i `antigravity_adapter_test.rs`.
 
 ---
 

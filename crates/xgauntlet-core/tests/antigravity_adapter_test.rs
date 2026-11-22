@@ -416,7 +416,10 @@ test_refs:
 
     for (label, ws) in [("Task: NONE", ws_none), ("active task", ws_active)] {
         let verdict = adapter.evaluate_invocation(ws, &unknown_payload);
-        assert!(!verdict.allowed, "Unknown tool must be denied under {label}");
+        assert!(
+            !verdict.allowed,
+            "Unknown tool must be denied under {label}"
+        );
         assert_eq!(
             verdict.reason_code,
             Some(4038),

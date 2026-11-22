@@ -1,20 +1,18 @@
 # Verification Report
 
-**Task ID**: `105-prepare-v0-16-3-release`  
-**Task Title**: Task 105: Prepare Patch Release v0.16.3 (Ergonomic Read-Only Policy & CI Storage/Compute Optimization)  
+**Task ID**: `106-antigravity-enter-plan-mode-hook-support`  
+**Task Title**: Task 106: Antigravity `enter_plan_mode` Hook Whitelist Support  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `5515d3d01784dda4c30d3be2c1f8c523010bf28692784d2a637408e1a424c2a6`  
-**Timestamp**: `2026-11-21T17:30:05Z`  
-**Head**: `1ce0e7c`  
-**Commit**: `1ce0e7c`  
+**Source Manifest Digest**: `9802bfe8a88a9680fa45e61029f17f80743b544340bbb0e2a438c64277a22dd5`  
+**Timestamp**: `2026-11-22T15:56:34Z`  
+**Head**: `6cfd29e`  
+**Commit**: `6cfd29e`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 — Manifest-paritetstest opdateret til `0.16.3` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_16_3` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.16.3` (bevist rød før version bump).
-- [x] **AC2 — Manifest-, WASM- & Changelog-synkronisering til `0.16.3`**: Alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`), `gauntlet_policy.wasm` og `CHANGELOG.md` (`[0.16.3] - 2026-11-21` med Task 103 og Task 104) er synkroniserede, og afsluttede Tasks `101`–`104` er arkiveret i `tasks/archive/`.
-- [x] **AC3 — Release Gatekeeper & Gauntlet Grøn**: `cargo test --workspace`, `cargo run -p xgauntlet-cli -- check-release --strict` og `checkpoint --phase done` passerer uden fejl eller drift.
-- [x] **AC4 — Lokal Tag & Lokal Aktivering uden Remote Push**: Lokal annoteret tag `v0.16.3` oprettet på clean `main`, og release-binæren `xgauntlet 0.16.3` er installeret/linket lokalt i `~/.local/bin/xgauntlet` uden `git push` eller `npm publish`.
+- [x] **AC1 — Whitelist `enter_plan_mode` i `AntigravityAdapter` & `HarnessAdapter`:**
+- [x] **AC2 — Regressionstest i `antigravity_adapter_test.rs`:**
 
 ---
 
@@ -22,13 +20,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.074s` |
-| `format` | `PASSED` | `0` | `0.272s` |
-| `lint` | `PASSED` | `0` | `0.095s` |
-| `unit` | `PASSED` | `0` | `56.877s` |
-| `npm` | `PASSED` | `0` | `3.470s` |
-| `invariants` | `PASSED` | `0` | `0.059s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.014s` |
+| `architecture` | `PASSED` | `0` | `0.131s` |
+| `format` | `PASSED` | `0` | `0.282s` |
+| `lint` | `PASSED` | `0` | `0.117s` |
+| `unit` | `PASSED` | `0` | `60.688s` |
+| `npm` | `PASSED` | `0` | `0.837s` |
+| `invariants` | `PASSED` | `0` | `0.064s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.016s` |
 
 ---
 
@@ -295,6 +293,7 @@
 | `sess-37221177` | `TDD Craftsman` | `RED` | `3722117` | `2026-11-21T17:23:04Z` | `VALID` |
 | `sess-32be1d8c` | `TDD Craftsman` | `GREEN` | `32be1d8` | `2026-11-21T17:28:42Z` | `VALID` |
 | `sess-1ce0e7c1` | `Software Engineer` | `DONE` | `1ce0e7c` | `2026-11-21T17:30:05Z` | `VALID` |
+| `sess-6cfd29eb` | `TDD Craftsman` | `RED` | `6cfd29e` | `2026-11-22T15:53:23Z` | `VALID` |
 
 ---
 
@@ -302,6 +301,12 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_antigravity_2_6_tools_normalization` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
+| `test_antigravity_2_6_hook_handler_protocol` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
+| `test_antigravity_resolve_effective_workspace_and_containment` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
+| `test_antigravity_workspace_containment_denies_outside_repo` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
+| `test_antigravity_exit_plan_mode_whitelist_and_fail_closed_other` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
+| `test_antigravity_enter_plan_mode_whitelist_and_fail_closed_other` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
 | `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
 | `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
 | `test_workspace_manifests_synchronized_to_version_0_16_3` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
@@ -403,11 +408,6 @@
 | `test_isolated_mutating_delegation_requires_active_task_and_allows_when_active` | `RedCheckpointVerified` | `661b6da179dff9b6...` | `2026-11-14T22:11:35+01:00` |
 | `test_shared_inherit_mutating_delegation_denied_fail_closed` | `RedCheckpointVerified` | `661b6da179dff9b6...` | `2026-11-14T22:11:35+01:00` |
 | `test_read_only_context_blocks_isolated_mutating_delegation` | `RedCheckpointVerified` | `661b6da179dff9b6...` | `2026-11-14T22:11:35+01:00` |
-| `test_antigravity_2_6_tools_normalization` | `RedCheckpointVerified` | `771a8896bf67b412...` | `2026-11-14T21:49:27+01:00` |
-| `test_antigravity_2_6_hook_handler_protocol` | `RedCheckpointVerified` | `771a8896bf67b412...` | `2026-11-14T21:49:27+01:00` |
-| `test_antigravity_resolve_effective_workspace_and_containment` | `RedCheckpointVerified` | `771a8896bf67b412...` | `2026-11-14T21:49:27+01:00` |
-| `test_antigravity_workspace_containment_denies_outside_repo` | `RedCheckpointVerified` | `771a8896bf67b412...` | `2026-11-14T21:49:27+01:00` |
-| `test_antigravity_exit_plan_mode_whitelist_and_fail_closed_other` | `RedCheckpointVerified` | `771a8896bf67b412...` | `2026-11-14T21:49:27+01:00` |
 | `test_detect_next_task_number` | `RedCheckpointVerified` | `f1d6baab9f95ab4f...` | `2026-11-14T21:34:36+01:00` |
 | `test_slugify_and_formatting` | `RedCheckpointVerified` | `f1d6baab9f95ab4f...` | `2026-11-14T21:34:36+01:00` |
 | `test_scaffold_task_package_creates_valid_spec` | `RedCheckpointVerified` | `f1d6baab9f95ab4f...` | `2026-11-14T21:34:36+01:00` |

@@ -464,6 +464,7 @@ impl HarnessAdapter for AntigravityAdapter {
         if matches!(
             name_lower.as_str(),
             "ask_question"
+                | "enter_plan_mode"
                 | "exit_plan_mode"
                 | "list_plugin_accounts"
                 | "search_marketplace"
