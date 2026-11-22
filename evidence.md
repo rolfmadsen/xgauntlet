@@ -4,10 +4,10 @@
 **Task Title**: Task 110: Bundle Global Plugin `rules/AGENTS.md` & Slim Repo-Local `AGENTS.md`  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `d42d7499e4051a1fdecf25da1b6c64c6f6b98ff9430091be88567dbb3e18deda`  
+**Source Manifest Digest**: `9d0e9f3b6c129e834b3b9f55c4f53ac4dc1c84c67e9b6e81729f78932bb3a580`  
 **Timestamp**: `2026-11-22T19:46:36Z`  
-**Head**: `d5e0705`  
-**Commit**: `d5e0705`  
+**Head**: `30c444a`  
+**Commit**: `30c444a`  
 
 ## Acceptance Criteria
 
@@ -313,6 +313,7 @@
 | `sess-a1cc3a35` | `TDD Craftsman` | `RED` | `a1cc3a3` | `2026-11-22T19:37:39Z` | `VALID` |
 | `sess-51aa15fd` | `TDD Craftsman` | `GREEN` | `51aa15f` | `2026-11-22T19:40:56Z` | `VALID` |
 | `sess-d5e0705b` | `TDD Craftsman` | `REFACTOR` | `d5e0705` | `2026-11-22T19:41:15Z` | `VALID` |
+| `sess-30c444a8` | `Software Engineer` | `DONE` | `30c444a` | `2026-11-22T19:46:36Z` | `VALID` |
 
 ---
 

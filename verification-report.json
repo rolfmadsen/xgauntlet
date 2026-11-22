@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "110-bundle-global-plugin-rules-agents-md",
     "task_title": "Task 110: Bundle Global Plugin `rules/AGENTS.md` & Slim Repo-Local `AGENTS.md`",
-    "task_digest": "d6b362298453591a939c77d6c20c1caf04c3f05243545148a29f820e9060cc29",
+    "task_digest": "cd5d5677411d24d22b687a6f29c45b66190126b789c772a95ca53e1cf61abba9",
     "acceptance_criteria": [
       "**AC1 (Kanonisk Plugin-regel & Embedding i `bundle.rs`)**: Opret `.agents/plugins/xgauntlet/rules/AGENTS.md` i ren Markdown (uden YAML frontmatter, < 24.000 bytes, repo-agnostisk med generiske kommandoer som `xgauntlet verify` og uden døde relative links som `.agents/plugins/xgauntlet/skills/...` eller `docs/adr/0003-...`) med de komplette, opdaterede xGauntlet-procesregler inkl. aktuel 5-linjers HUD-skabelon (`Session:` + `🗺️ [Arch]`), og eksponér den via `include_str!` i `crates/xgauntlet-core/src/features/plugin/bundle.rs` (`get_embedded_rules_agents_md()`, re-eksporteret i `plugin/mod.rs` og `lib.rs`).",
       "**AC2 (Installation & Auto-Sync i `installer.rs` + Validering i `validation.rs`)**: `install_into_directory_with_exe` i `crates/xgauntlet-core/src/features/plugin/installer.rs` installerer `rules/AGENTS.md` i plugin-målmappen og auto-opdaterer den ved indholdsændring på linje med `plugin.json`/`hooks.json` (respekterer `dry_run`, mens `skills/` fortsat bevares uden `--force`), så opgraderinger automatisk ruller ud ved `xgauntlet plugin install`. `crates/xgauntlet-core/src/features/adapters/antigravity/validation.rs` validerer `rules/`, når `rules/` findes (kræver ikke-tom `rules/AGENTS.md` eller `rules/GEMINI.md`, fejler ved YAML frontmatter, og advarer hvis > 24.000 bytes).",
@@ -17,19 +17,19 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "b546894ee56d9a4daa14231509575140b3f787e1abbb574512d538fa3bb53c40",
+    "source_content_digest": "576eafcee58223fed41ed0bb5b8ca91a422d1265717dfd481763a08d6030b1ce",
     "source_manifest_digest_pre": "d42d7499e4051a1fdecf25da1b6c64c6f6b98ff9430091be88567dbb3e18deda",
-    "source_manifest_digest_post": "d42d7499e4051a1fdecf25da1b6c64c6f6b98ff9430091be88567dbb3e18deda",
+    "source_manifest_digest_post": "9d0e9f3b6c129e834b3b9f55c4f53ac4dc1c84c67e9b6e81729f78932bb3a580",
     "config_digest": "dde597c234dba4b45d0f42f26c8dd085b7fac67f51630f037322f619223b2eee",
-    "task_digest": "d6b362298453591a939c77d6c20c1caf04c3f05243545148a29f820e9060cc29",
+    "task_digest": "cd5d5677411d24d22b687a6f29c45b66190126b789c772a95ca53e1cf61abba9",
     "policy_digest": "228e31b1e6ebce541de3f0df9b09c0e2f15aad78d5e6009c8713db3394bccf01",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 351,
     "vcs": {
       "type": "git",
-      "head": "d5e0705",
-      "commit": "d5e0705",
-      "is_dirty": true
+      "head": "30c444a",
+      "commit": "30c444a",
+      "is_dirty": false
     }
   },
   "execution_metadata": {
@@ -2337,6 +2337,14 @@
         "commit_oid": "d5e0705b26813bac53dfc468f3fac18aa579cca8",
         "timestamp": "2026-11-22T19:41:15Z",
         "digest": "6aa4252b74b554924650c2f015d4b75c95abf37e15551cdb81d0ee09f1697975"
+      },
+      {
+        "session_nonce": "sess-30c444a8",
+        "role": "Software Engineer",
+        "phase": "DONE",
+        "commit_oid": "30c444a810e2fedfa625656477861e42a48e7280",
+        "timestamp": "2026-11-22T19:46:36Z",
+        "digest": "ac18da7d704bb8667003be9d74c29219a81fcc084bba6da39b3aad5710dafbaa"
       }
     ]
   },
