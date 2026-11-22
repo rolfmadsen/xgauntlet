@@ -2313,6 +2313,14 @@
         "commit_oid": "44adc03138d38c2460f5f38ac2e0be707d09b090",
         "timestamp": "2026-11-22T19:36:54Z",
         "digest": "080e1550e65d8b1821354be8f28c884b4b9a062d500150dfb9dc7d28299d1490"
+      },
+      {
+        "session_nonce": "sess-a1cc3a35",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "a1cc3a358e293353fbf241a2056f39b21ca0dddf",
+        "timestamp": "2026-11-22T19:37:39Z",
+        "digest": "af5d4d01d223d9cc8c2dc23ff03d0abd3a1290c6a71a7306c41502860ef1df8c"
       }
     ]
   },
@@ -4444,6 +4452,41 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
+    },
+    {
+      "test_identifier": "test_ac1_embedded_rules_agents_md_content_and_antigravity_constraints",
+      "failure_output": "Verified in RED checkpoint commit a1cc3a3",
+      "failure_digest": "db989727c6e454cabc42af4b86d3e674863de29abc0879b8960c1250901a0a29",
+      "verified_at": "2026-11-22T20:37:39+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac2_plugin_install_writes_and_auto_syncs_rules_agents_md_respecting_dry_run",
+      "failure_output": "Verified in RED checkpoint commit a1cc3a3",
+      "failure_digest": "db989727c6e454cabc42af4b86d3e674863de29abc0879b8960c1250901a0a29",
+      "verified_at": "2026-11-22T20:37:39+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac2_antigravity_validate_plugin_validates_rules_directory",
+      "failure_output": "Verified in RED checkpoint commit a1cc3a3",
+      "failure_digest": "db989727c6e454cabc42af4b86d3e674863de29abc0879b8960c1250901a0a29",
+      "verified_at": "2026-11-22T20:37:39+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac3_scaffold_default_slim_vs_standalone_and_non_destructive",
+      "failure_output": "Verified in RED checkpoint commit a1cc3a3",
+      "failure_digest": "db989727c6e454cabc42af4b86d3e674863de29abc0879b8960c1250901a0a29",
+      "verified_at": "2026-11-22T20:37:39+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac3_cli_init_standalone_flag_and_repo_dogfooding",
+      "failure_output": "Verified in RED checkpoint commit a1cc3a3",
+      "failure_digest": "db989727c6e454cabc42af4b86d3e674863de29abc0879b8960c1250901a0a29",
+      "verified_at": "2026-11-22T20:37:39+01:00",
+      "status": "red_checkpoint_verified"
     }
   ]
 }

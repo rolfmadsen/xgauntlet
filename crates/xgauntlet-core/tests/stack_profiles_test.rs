@@ -171,6 +171,7 @@ fn test_scaffold_init_composite_typescript_generates_tsc_b() {
         force: false,
         dry_run: false,
         project_name: Some("composite-vite-app".to_string()),
+        standalone: false,
     };
 
     let result = run_scaffold(&options).expect("Scaffold must succeed");
@@ -216,6 +217,7 @@ fn test_scaffold_init_standard_typescript_generates_tsc_no_emit() {
         force: false,
         dry_run: false,
         project_name: Some("standard-ts-app".to_string()),
+        standalone: false,
     };
 
     let result = run_scaffold(&options).expect("Scaffold must succeed");

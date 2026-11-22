@@ -11,4 +11,7 @@ pub use engine::run_scaffold;
 pub use models::{
     ScaffoldAction, ScaffoldError, ScaffoldFileReport, ScaffoldOptions, ScaffoldResult,
 };
-pub use templates::{generate_templates, generate_templates_for_workspace, ScaffoldTemplate};
+pub use templates::{
+    generate_templates, generate_templates_for_workspace,
+    generate_templates_for_workspace_with_options, ScaffoldTemplate,
+};

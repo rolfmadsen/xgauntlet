@@ -55,9 +55,10 @@ pub use features::migration::{
 };
 pub use features::plugin::{
     discover_harnesses_in, discover_installed_harnesses, get_embedded_hooks_manifest,
-    get_embedded_plugin_manifest, get_embedded_skill, list_embedded_skills, run_plugin_install,
-    DiscoveredHarness, PlatformTarget, PluginError, PluginInstallOptions, PluginInstallReport,
-    PluginInstallStatus, PluginTargetInstallReport, ALL_EMBEDDED_SKILLS,
+    get_embedded_plugin_manifest, get_embedded_rules_agents_md, get_embedded_skill,
+    list_embedded_skills, run_plugin_install, DiscoveredHarness, PlatformTarget, PluginError,
+    PluginInstallOptions, PluginInstallReport, PluginInstallStatus, PluginTargetInstallReport,
+    ALL_EMBEDDED_SKILLS,
 };
 pub use features::policy::{
     has_path_traversal, is_harness_whitelisted_path, is_harness_whitelisted_path_with_homes,
@@ -75,8 +76,9 @@ pub use features::release::{
     ReleaseReadinessOptions, ReleaseReadinessReport, SemverBump,
 };
 pub use features::scaffold::{
-    generate_templates, generate_templates_for_workspace, run_scaffold, ScaffoldAction,
-    ScaffoldError, ScaffoldFileReport, ScaffoldOptions, ScaffoldResult, ScaffoldTemplate,
+    generate_templates, generate_templates_for_workspace,
+    generate_templates_for_workspace_with_options, run_scaffold, ScaffoldAction, ScaffoldError,
+    ScaffoldFileReport, ScaffoldOptions, ScaffoldResult, ScaffoldTemplate,
 };
 pub use features::tasks::{
     check_adr_frontmatter, check_all_adrs, check_all_tasks, check_task_specification,

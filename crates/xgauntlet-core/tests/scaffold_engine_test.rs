@@ -60,6 +60,7 @@ fn test_safe_non_destructive_guarantee_preserves_existing_files() {
         force: false,
         dry_run: false,
         project_name: Some("test-project".to_string()),
+        standalone: false,
     };
 
     let result = run_scaffold(&options).expect("scaffold should succeed");
@@ -99,6 +100,7 @@ fn test_force_flag_overwrites_existing_files() {
         force: true,
         dry_run: false,
         project_name: Some("test-force".to_string()),
+        standalone: false,
     };
 
     let result = run_scaffold(&options).expect("scaffold should succeed with force");
@@ -122,6 +124,7 @@ fn test_dry_run_does_not_modify_disk() {
         force: false,
         dry_run: true,
         project_name: Some("test-dry-run".to_string()),
+        standalone: false,
     };
 
     let result = run_scaffold(&options).expect("scaffold dry-run should succeed");
@@ -156,6 +159,7 @@ fn test_stack_detection_and_custom_stacks() {
         force: false,
         dry_run: false,
         project_name: None,
+        standalone: false,
     };
 
     let result = run_scaffold(&options).expect("auto-detect scaffold should succeed");
@@ -179,6 +183,7 @@ fn test_invalid_stack_rejected() {
         force: false,
         dry_run: false,
         project_name: None,
+        standalone: false,
     };
 
     let err = run_scaffold(&options).unwrap_err();
@@ -201,6 +206,7 @@ fn test_generated_templates_pass_check_spec_and_config_validation() {
         force: false,
         dry_run: false,
         project_name: Some("my-verified-app".to_string()),
+        standalone: false,
     };
 
     let result = run_scaffold(&options).expect("scaffold should succeed");
@@ -257,6 +263,7 @@ fn test_all_supported_stacks_generate_valid_configs() {
             force: false,
             dry_run: false,
             project_name: Some(format!("test-{stack}")),
+            standalone: false,
         };
 
         let res =
@@ -391,6 +398,7 @@ fn test_scaffold_agents_md_contains_dynamic_cockpit_hud_and_checkpoint_protocol(
         force: false,
         dry_run: false,
         project_name: Some("test-cockpit".to_string()),
+        standalone: true,
     };
 
     let result = run_scaffold(&options).expect("scaffold should succeed");
@@ -484,19 +492,20 @@ fn test_task_085_ac1_ac3_agents_md_start_end_hud_and_session_metric() {
         force: false,
         dry_run: false,
         project_name: Some("test-hud-085".to_string()),
+        standalone: true,
     };
 
     let result = run_scaffold(&options).expect("scaffold should succeed");
     assert!(result.is_success);
 
     let scaffolded_agents = fs::read_to_string(ws.join(".agents/AGENTS.md")).unwrap();
-    let repo_agents_path =
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.agents/AGENTS.md");
-    let repo_agents = fs::read_to_string(&repo_agents_path).unwrap();
+    let repo_rules_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../.agents/plugins/xgauntlet/rules/AGENTS.md");
+    let repo_rules = fs::read_to_string(&repo_rules_path).unwrap();
 
     for (label, content) in [
-        ("scaffolded .agents/AGENTS.md", &scaffolded_agents),
-        ("repo .agents/AGENTS.md", &repo_agents),
+        ("standalone scaffolded .agents/AGENTS.md", &scaffolded_agents),
+        ("repo plugin rules/AGENTS.md", &repo_rules),
     ] {
         assert!(
             !content.contains("samtlige synlige agent-svar"),

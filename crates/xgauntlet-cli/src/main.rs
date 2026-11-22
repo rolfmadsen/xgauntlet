@@ -245,6 +245,10 @@ enum Commands {
         /// Target harness integration (e.g. 'claude_code', 'codex', 'antigravity', 'mistral')
         #[arg(long)]
         harness: Option<String>,
+
+        /// Generate full standalone .agents/AGENTS.md instead of slim plugin-backed guidelines
+        #[arg(long)]
+        standalone: bool,
     },
     /// Mechanical release readiness gatekeeper, manifest version harmony, and ADR documentation coverage
     CheckRelease {
@@ -1033,6 +1037,7 @@ fn dispatch_command(cli: &Cli) -> anyhow::Result<()> {
             name,
             json,
             harness,
+            standalone,
         }) => {
             let canonical_ws = if workspace.is_absolute() {
                 workspace.clone()
@@ -1046,6 +1051,7 @@ fn dispatch_command(cli: &Cli) -> anyhow::Result<()> {
                 force: *force,
                 dry_run: *dry_run,
                 project_name: name.clone(),
+                standalone: *standalone,
             };
 
             let mut result = xgauntlet_core::run_scaffold(&options)?;

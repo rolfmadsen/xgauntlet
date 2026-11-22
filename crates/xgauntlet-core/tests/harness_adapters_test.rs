@@ -697,6 +697,7 @@ fn test_antigravity_scaffold_init_integration() {
         force: false,
         dry_run: false,
         project_name: Some("antigravity-init-test".to_string()),
+        standalone: false,
     };
     let scaffold_res = xgauntlet_core::run_scaffold(&opts).expect("scaffold must succeed");
     assert!(scaffold_res.is_success);
@@ -1320,6 +1321,7 @@ fn test_codex_scaffold_init_integration() {
         force: false,
         dry_run: false,
         project_name: Some("codex-init-test".to_string()),
+        standalone: true,
     };
     let scaffold_res = xgauntlet_core::run_scaffold(&opts).expect("scaffold must succeed");
     assert!(scaffold_res.is_success);

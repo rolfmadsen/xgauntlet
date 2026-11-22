@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use super::bundle::{
     get_embedded_companion_files, get_embedded_hooks_manifest, get_embedded_plugin_manifest,
-    get_embedded_skill, ALL_EMBEDDED_SKILLS,
+    get_embedded_rules_agents_md, get_embedded_skill, ALL_EMBEDDED_SKILLS,
 };
 use super::discovery::discover_installed_harnesses;
 use super::models::{
@@ -221,6 +221,10 @@ pub fn install_into_directory_with_exe(
         get_embedded_plugin_manifest().to_string(),
     ));
     assets.push((PathBuf::from("hooks.json"), hooks_content));
+    assets.push((
+        PathBuf::from("rules/AGENTS.md"),
+        get_embedded_rules_agents_md().to_string(),
+    ));
 
     for skill in ALL_EMBEDDED_SKILLS {
         if let Some(skill_content) = get_embedded_skill(skill) {
@@ -239,10 +243,11 @@ pub fn install_into_directory_with_exe(
         let exists = dest_path.is_file();
 
         if exists && !options.force {
-            let is_manifest =
-                rel_path == Path::new("plugin.json") || rel_path == Path::new("hooks.json");
+            let is_managed_asset = rel_path == Path::new("plugin.json")
+                || rel_path == Path::new("hooks.json")
+                || rel_path == Path::new("rules/AGENTS.md");
             let differs = fs::read_to_string(&dest_path).map_or(true, |c| c != content);
-            if is_manifest && differs {
+            if is_managed_asset && differs {
                 if !options.dry_run {
                     fs::write(&dest_path, content)?;
                 }

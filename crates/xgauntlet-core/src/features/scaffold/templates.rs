@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use crate::features::config::default_config_for_stack_and_workspace;
+use crate::features::plugin::get_embedded_rules_agents_md;
 
 /// Pair of relative file path and rendered text content for a scaffolded governance file.
 pub struct ScaffoldTemplate {
@@ -19,6 +20,17 @@ pub fn generate_templates_for_workspace(
     workspace: Option<&Path>,
     stack: &str,
     project_name: &str,
+) -> Vec<ScaffoldTemplate> {
+    generate_templates_for_workspace_with_options(workspace, stack, project_name, false)
+}
+
+/// Generates all 9 canonical in-repo governance files for the target stack, project name,
+/// optional workspace context, and `standalone` mode for `.agents/AGENTS.md`.
+pub fn generate_templates_for_workspace_with_options(
+    workspace: Option<&Path>,
+    stack: &str,
+    project_name: &str,
+    standalone: bool,
 ) -> Vec<ScaffoldTemplate> {
     let now = "2026-09-06T18:00:00Z";
     let today = "2026-09-06";
@@ -50,7 +62,7 @@ pub fn generate_templates_for_workspace(
         },
         ScaffoldTemplate {
             relative_path: ".agents/AGENTS.md",
-            content: render_agents_md(project_name),
+            content: render_agents_md(project_name, standalone),
         },
         ScaffoldTemplate {
             relative_path: ".agents/hooks.json",
@@ -267,108 +279,33 @@ Beskriv de positive og negative konsekvenser, trade-offs og eventuel teknisk gæ
 "#.to_string()
 }
 
-fn render_agents_md(project_name: &str) -> String {
-    format!(
-        r#"# Agent Guidelines: {project_name}
+fn render_agents_md(project_name: &str, standalone: bool) -> String {
+    if !standalone {
+        return format!(
+            r#"# Agent Guidelines: {project_name}
 
-Dette repository følger **Evidence-First Development & Clean Craftsmanship** metodikken.
+Dette repository anvender **xGauntlet** til specifikation, TDD-verifikation og evidensforsegling.
 
----
+- **Globale xGauntlet-regler**: Standard Response HUD Protocol, de 6 suveræne skills (`discover`, `spec`, `tdd`, `review`, `diagnose`, `release`), OKF v0.2 task-struktur, 4-trins Intent-to-Task sparring, Core Development Loop og Lokal TDD Phase Checkpoint Protokol leveres af den globale xGauntlet-plugin i `rules/AGENTS.md` (installeret via `xgauntlet plugin install`).
+- **Standalone / Andre Harnesses**: Brug `xgauntlet init --standalone` for at generere en fuld selvstændig `.agents/AGENTS.md` uden global Antigravity-plugin.
 
-## 📊 Standard Response HUD Protocol
-Start-HUD leveres automatisk straks efter brugerprompten via `PreInvocation` (`systemMessage` + `metadata.user_markdown` med **Smart Kadence**: fuld Start-HUD ved ny session/state-skifte, 1-linjes chip ved uændret prompt, undertrykt i interne tool-loops, og Read-Only banner ved `Task: NONE`). Agenten gengiver derfor **kun** det 5-linjers Cockpit Task HUD kort i sit eget svar ved **faseskift / state-delta**, ved **eskalering / bruger-gate** og ved **afslutning (`DONE` / `SESSION HANDOFF`)** — udelad det på uændrede svar uden brugerbeslutning (f.eks. *"afventer baggrundsopgave"* eller rent interne statustrin):
-> ### 🛡️ [Task: <Task Title / ID>] `[<Task Type>: <Phase>]`
-> **Status**: `Phase: <SPEC | RED | GREEN | REFACTOR | GAUNTLET | DONE>` | `Gauntlet: <PASS | FAIL | STALE | NONE>` | `Session: <Optimal|Aging|Saturated> (<N> turns • ~<tok>)` | `Git: <branch>@<oid> (+N) [wt] • <clean | dirty: N files>`
-> **Progress**: `Criteria: X/Y [■■□□□]` | `Scope: <affected paths>` `(evt. ⚠️ M OOS)`
-> **Links**: 📋 [Task](tasks/) • 📄 [Spec](spec.md) • 🗺️ [Arch](architecture.md) • 📖 [Glossary](CONTEXT.md) • 🏛️ [ADR](docs/adr/README.md) • 🧪 [Evidence](evidence.md)
-> 💡 **Next Action:** <kort beskrivelse af næste umiddelbare handling>
-
----
-
-## 💡 Intent-to-Task Sparringsprocedure (Idéfase)
-Når en bruger henvender sig med et ustruktureret eller uformelt ønske, fungerer agenten som proaktiv sparringspartner gennem en 4-trins model før en formel opgavefil oprettes i `tasks/`:
-1. **Formål & Afgrænsning**: Afdæk det reelle behov, kerneegenskaber og operationelle grænser (hvad skal løses, og hvad skal eksplicit udelades?).
-2. **Invarianter & Must NOT**: Fastlæg negative begrænsninger og arkitektoniske barrierer, der under ingen omstændigheder må brydes (f.eks. Zero-Daemon, Zero Ambient Authority, ingen eksterne sockets eller utilsigtede afhængigheder).
-3. **RED Test-hypotese**: Formuler en præcis hypotese om den observerbare fejl, regressionsrisiko eller manglende adfærd, som en fejlet accepttest skal påvise.
-4. **ADR-triggere**: Vurder om ændringen introducerer irreversible trade-offs eller bryder eksisterende beslutninger i `docs/adr/`. Hvis en beslutning udfordres, skal en ny ADR formuleres.
-
----
-
-## 🗂️ Task Management Protocol (`tasks/`)
-1. **Curated Scope:** Hvert ikke-trivielt arbejdsstykke spores som en præcis markdown-fil i `tasks/<number>-<slug>.md`.
-2. **Standard Task Structure (OKF v0.2 Compliant):**
-   Alle opgaver i `tasks/` SKAL starte med Open Knowledge Format (OKF v0.2) YAML frontmatter for at overholde `check-spec` og `verify`:
-   ```markdown
-   ---
-   type: Task Package
-   title: "Task <number>: <Title>"
-   description: "<Kort formålsbeskrivelse>"
-   status: active
-   generated: {{ by: process:antigravity-task-init, at: "<YYYY-MM-DDTHH:MM:SSZ>" }}
-   tags: [<feature-tags>]
-   ---
-
-   # Task <number>: <Title>
-
-   **Status**: `ACTIVE`
-   **Intent**: `🚀 NEW FEATURE` | `🐛 BUG FIX` | `🔄 REFACTOR` | `🔄 ENHANCEMENT`
-   **Oprettet**: `YYYY-MM-DD`
-
-   ## 🎯 Formål
-   Konkret målsætning og afgrænsning.
-
-   ## 📋 Acceptance Criteria
-   - [ ] Eksekverbare kriterier med klare forventede inputs og outputs.
-
-   ## 🚫 Must NOT
-   - Negative begrænsninger og arkitektur-invarianter, der under ingen omstændigheder må brydes.
-
-   ## 📝 Revisions
-   - YYYY-MM-DD: Oprettet opgavepakke.
-
-   ## 🧪 Verifikation
-   - Konkrete testkommandoer til afprøvning og validering.
-   ```
-3. **Clean Session Handoffs:** En ny chat-session starter ved at læse den udpegede `tasks/<task>.md` og `CONTEXT.md`.
-4. **No Memory Rot:** Afsluttede opgaver markeres `DONE` (i både frontmatter `status: done` og body `**Status**: DONE`) og forbliver frosne.
-
----
-
-## 🔄 Core Development Loop
-```text
-SPEC / GRILL → (Human Approval) → [RED → GREEN → REFACTOR (Autonomous)] → GAUNTLET → (Human Audit) → EVIDENCE / DONE
-```
-
-1. **SPEC / GRILL**: Konkrete eksekverbare kriterier i `tasks/<task>.md` og `spec.md`, afstemt med `CONTEXT.md`.
-2. **RED**: Skriv fejlede accepttests først, og bevis at de fejler med den forventede årsag (`xgauntlet checkpoint --phase red`). Når en rød accepttest fejler som forventet og `checkpoint --phase red` er udført, må agenten IKKE standse eller afvente brugerbekræftelse; agenten skal umiddelbart overgå til GREEN fasen.
-3. **GREEN**: Minimal implementation for at få testene til at passere.
-4. **REFACTOR**: Oprydning i kode og modularitet, mens assertionerne forbliver frosne.
-5. **GAUNTLET**: Kør multi-layer verifikation via `xgauntlet verify`:
-   - Linters & Static Analysis
-   - Type Checks & Kompilering
-   - Acceptance & Unit Tests
-   - Invariant & Spec Tests (`xgauntlet check-spec`)
-   - Mutation Testing Gauntlet
-6. **EVIDENCE**: Forsegl verifikationsrapport og evidens i `verification-report.json` og `evidence.md`.
-7. **SESSION HANDOFF**: Vis `🏁 SESSION HANDOFF` kortet med starter-prompt til næste session.
-
----
-
-## 🔒 Lokal TDD Phase Checkpoint Protokol
-For at sikre sporbarhed, atomiske tilbagerulningspunkter og beskytte mod context rot, skal agenten udføre lokale checkpoints via `xgauntlet checkpoint --phase <fase>` (der automatisk resolver den aktive opgave og udfører standardiseret git commit):
-- `SPEC`: `xgauntlet checkpoint --phase spec` (genererer `task(<id>): initialize task specification and criteria`)
-- `RED`: `xgauntlet checkpoint --phase red` (genererer `test(<id>): add failing acceptance test for <feature> [RED]`)
-- `GREEN`: `xgauntlet checkpoint --phase green` (genererer `feat(<id>): implement minimal logic to satisfy test [GREEN]`)
-- `REFACTOR`: `xgauntlet checkpoint --phase refactor` (genererer `refactor(<id>): clean up module boundaries and types [REFACTOR]`)
-- `DONE`: `xgauntlet checkpoint --phase done` (genererer `chore(<id>): seal evidence and mark task DONE`)
-
-**Kritiske Invarianter:**
-- Foretag ALDRIG remote publication handlinger (`git push`).
-- Foretag ALDRIG destruktive reset handlinger (`git reset --hard` eller `git clean -f`).
-- Alle commits forbliver strengt lokale checkpoints på udviklerens maskine.
-- Nye tests må ALDRIG fødes grønne. Hvis et nyt kriterie eller kant-case opdages under GREEN, skal testen bevises rød via en ny RED-cyklus eller verificeres via xGauntlets inverse preflight.
+## Projektkontekst & Lokale Konventioner
+- **Arkitektur & Specifikation**: Se `spec.md`, `CONTEXT.md`, `CODING_STANDARDS.md` og `docs/adr/README.md`.
+- **Verifikation**: Kør `xgauntlet verify` før afslutning af opgaver.
 "#
-    )
+        );
+    }
+
+    let global_rules = get_embedded_rules_agents_md().trim_start();
+    let body = global_rules
+        .strip_prefix("# ")
+        .and_then(|rest| {
+            rest.split_once('\n')
+                .map(|(_, after_h1)| after_h1.trim_start_matches(['\r', '\n']))
+        })
+        .unwrap_or(global_rules);
+
+    format!("# Agent Guidelines: {project_name}\n\n{body}")
 }
 
 fn render_hooks_json() -> String {

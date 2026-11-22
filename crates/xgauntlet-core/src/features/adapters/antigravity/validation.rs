@@ -8,6 +8,8 @@ use crate::features::adapters::models::{
     AdapterValidationResult, ValidationIssue, ValidationSeverity,
 };
 
+pub const MAX_ANTIGRAVITY_RULE_BYTES: usize = 24_000;
+
 pub const VALID_ANTIGRAVITY_EVENTS: &[&str] = &[
     "SessionStart",
     "PreToolUse",
@@ -216,11 +218,80 @@ pub fn validate_plugin(plugin_dir: &Path) -> AdapterValidationResult {
         }
     }
 
+    // 4. Validate rules/ directory if present (Antigravity plugin specification)
+    let rules_dir = plugin_dir.join("rules");
+    if rules_dir.is_dir() {
+        validate_plugin_rules_dir(&rules_dir, &mut issues);
+    }
+
     let has_errors = issues
         .iter()
         .any(|i| i.severity == ValidationSeverity::Error);
     AdapterValidationResult {
         valid: !has_errors,
         issues,
+    }
+}
+
+fn validate_plugin_rules_dir(rules_dir: &Path, issues: &mut Vec<ValidationIssue>) {
+    let candidates = ["AGENTS.md", "GEMINI.md"];
+    let present: Vec<&str> = candidates
+        .iter()
+        .copied()
+        .filter(|name| rules_dir.join(name).is_file())
+        .collect();
+
+    if present.is_empty() {
+        issues.push(ValidationIssue {
+            severity: ValidationSeverity::Error,
+            path: "rules/AGENTS.md".to_string(),
+            message: "Plugin 'rules/' directory exists but is missing 'rules/AGENTS.md' (or 'rules/GEMINI.md').".to_string(),
+        });
+        return;
+    }
+
+    for name in present {
+        let rel = format!("rules/{name}");
+        let rule_path = rules_dir.join(name);
+        match fs::read_to_string(&rule_path) {
+            Ok(content) => {
+                if content.trim().is_empty() {
+                    issues.push(ValidationIssue {
+                        severity: ValidationSeverity::Error,
+                        path: rel.clone(),
+                        message: format!("Rule file '{rel}' cannot be empty."),
+                    });
+                } else if content.starts_with("---\n")
+                    || content.starts_with("---\r\n")
+                    || content.trim() == "---"
+                {
+                    issues.push(ValidationIssue {
+                        severity: ValidationSeverity::Error,
+                        path: rel.clone(),
+                        message: format!(
+                            "Rule file '{rel}' must be plain Markdown without YAML frontmatter."
+                        ),
+                    });
+                }
+
+                if content.len() > MAX_ANTIGRAVITY_RULE_BYTES {
+                    issues.push(ValidationIssue {
+                        severity: ValidationSeverity::Warning,
+                        path: rel,
+                        message: format!(
+                            "Rule file 'rules/{name}' is {} bytes, exceeding Antigravity's 24,000-byte per-file rule cap.",
+                            content.len()
+                        ),
+                    });
+                }
+            }
+            Err(e) => {
+                issues.push(ValidationIssue {
+                    severity: ValidationSeverity::Error,
+                    path: rel,
+                    message: format!("Failed to read 'rules/{name}': {e}"),
+                });
+            }
+        }
     }
 }

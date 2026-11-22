@@ -310,6 +310,7 @@
 | `sess-15507cc4` | `TDD Craftsman` | `GREEN` | `15507cc` | `2026-11-22T19:25:08Z` | `VALID` |
 | `sess-e4e8d95b` | `Software Engineer` | `DONE` | `e4e8d95` | `2026-11-22T19:29:14Z` | `VALID` |
 | `sess-44adc031` | `System Architect` | `SPEC` | `44adc03` | `2026-11-22T19:36:54Z` | `VALID` |
+| `sess-a1cc3a35` | `TDD Craftsman` | `RED` | `a1cc3a3` | `2026-11-22T19:37:39Z` | `VALID` |
 
 ---
 
@@ -621,5 +622,10 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_ac1_embedded_rules_agents_md_content_and_antigravity_constraints` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
+| `test_ac2_plugin_install_writes_and_auto_syncs_rules_agents_md_respecting_dry_run` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
+| `test_ac2_antigravity_validate_plugin_validates_rules_directory` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
+| `test_ac3_scaffold_default_slim_vs_standalone_and_non_destructive` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
+| `test_ac3_cli_init_standalone_flag_and_repo_dogfooding` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
 
 ---

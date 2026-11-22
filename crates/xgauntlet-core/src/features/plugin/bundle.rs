@@ -62,3 +62,8 @@ pub fn get_embedded_plugin_manifest() -> &'static str {
 pub fn get_embedded_hooks_manifest() -> &'static str {
     include_str!("../../../../../.agents/plugins/xgauntlet/hooks.json")
 }
+
+/// Returns embedded always-on plugin rules (`rules/AGENTS.md`).
+pub fn get_embedded_rules_agents_md() -> &'static str {
+    include_str!("../../../../../.agents/plugins/xgauntlet/rules/AGENTS.md")
+}

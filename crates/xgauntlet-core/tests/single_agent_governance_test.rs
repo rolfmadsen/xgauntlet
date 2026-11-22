@@ -11,16 +11,17 @@ fn workspace_root() -> PathBuf {
 #[test]
 fn test_agents_guidelines_review_skill_aligned() {
     let ws = workspace_root();
-    let agents_path = ws.join(".agents/AGENTS.md");
-    let content = fs::read_to_string(&agents_path).expect("read .agents/AGENTS.md");
+    let rules_path = ws.join(".agents/plugins/xgauntlet/rules/AGENTS.md");
+    let content =
+        fs::read_to_string(&rules_path).expect("read .agents/plugins/xgauntlet/rules/AGENTS.md");
 
     assert!(
         !content.contains("running independent parallel sub-agents"),
-        ".agents/AGENTS.md must not contain 'running independent parallel sub-agents'"
+        "rules/AGENTS.md must not contain 'running independent parallel sub-agents'"
     );
     assert!(
         content.contains("running as an independent code reviewer role in a fresh session with Fowler code smells baseline"),
-        ".agents/AGENTS.md must describe review skill running as an independent code reviewer role in a fresh session"
+        "rules/AGENTS.md must describe review skill running as an independent code reviewer role in a fresh session"
     );
 }
 

@@ -57,6 +57,8 @@ pub struct ScaffoldOptions {
     pub dry_run: bool,
     /// Optional project name used in documentation templates.
     pub project_name: Option<String>,
+    /// Generate full standalone `.agents/AGENTS.md` instead of slim plugin-backed version.
+    pub standalone: bool,
 }
 
 /// Aggregated outcome of a scaffolding execution run.

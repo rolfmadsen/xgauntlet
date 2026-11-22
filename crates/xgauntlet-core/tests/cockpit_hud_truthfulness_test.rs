@@ -8,7 +8,7 @@ use xgauntlet_core::features::adapters::AntigravityAdapter;
 use xgauntlet_core::features::evidence::{
     save_verification_report, CheckStatus, CheckSummary, VerificationReport, VerificationVerdict,
 };
-use xgauntlet_core::features::scaffold::generate_templates;
+use xgauntlet_core::features::scaffold::generate_templates_for_workspace_with_options;
 use xgauntlet_core::features::tasks::inspect_task_telemetry;
 use xgauntlet_core::features::telemetry::{SessionHealth, SessionHealthStatus};
 use xgauntlet_core::HarnessAdapter;
@@ -571,26 +571,26 @@ fn test_ac3_render_box_card_and_agents_md_cadence_truthfulness() {
         "render_box_card must not default to fake 'crates/*':\n{card}"
     );
 
-    // Check scaffolded AGENTS.md and repo .agents/AGENTS.md cadence documentation
-    let templates = generate_templates("rust", "hud-demo");
+    // Check standalone scaffolded AGENTS.md and plugin rules/AGENTS.md cadence documentation
+    let templates = generate_templates_for_workspace_with_options(None, "rust", "hud-demo", true);
     let scaffolded_agents = templates
         .into_iter()
         .find(|t| t.relative_path == ".agents/AGENTS.md")
         .map(|t| t.content)
         .expect("Scaffold templates must include AGENTS.md");
-    let repo_agents = fs::read_to_string(
+    let repo_rules = fs::read_to_string(
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .parent()
             .unwrap()
             .parent()
             .unwrap()
-            .join(".agents/AGENTS.md"),
+            .join(".agents/plugins/xgauntlet/rules/AGENTS.md"),
     )
     .unwrap();
 
     for (label, doc) in [
-        ("scaffolded AGENTS.md", scaffolded_agents),
-        (".agents/AGENTS.md", repo_agents),
+        ("standalone scaffolded AGENTS.md", scaffolded_agents),
+        (".agents/plugins/xgauntlet/rules/AGENTS.md", repo_rules),
     ] {
         assert!(
             doc.contains("STALE") && doc.contains("NONE"),
