@@ -2,12 +2,17 @@
 type: Task Package
 title: "Task 107: Unpinned Plugin Hook Paths & Extended Doctor Drift Diagnostics"
 description: "Undgå version-pinnede ~/.cache/xgauntlet/vX.Y.Z/-stier i plugin install (hooks.json), og udvid xgauntlet doctor til at opdage global plugin version-drift, dobbelt-hooks mellem .agents/hooks.json og global plugin, stale .xgauntlet/active_task samt forældet HUD-skabelon i .agents/AGENTS.md."
-status: draft
+status: active
 intent: enhancement
+feature: doctor
+spec_ref: "specs/doctor.md"
 generated: { by: process:antigravity-task-init, at: "2026-11-22T15:40:00Z" }
 tags: [plugin, doctor, hooks, diagnostics, hud, drift]
 scope:
   - "tasks/107-plugin-unpinned-hooks-and-doctor-drift-diagnostics.md"
+  - "specs/doctor.md"
+  - "specs/plugin.md"
+  - "spec.md"
   - "crates/xgauntlet-core/src/features/plugin/installer.rs"
   - "crates/xgauntlet-core/src/features/doctor/checks/harnesses.rs"
   - "crates/xgauntlet-core/src/features/doctor/checks/governance.rs"
@@ -19,7 +24,7 @@ test_refs:
 
 # Task 107: Unpinned Plugin Hook Paths & Extended Doctor Drift Diagnostics
 
-**Status**: `DRAFT`
+**Status**: `ACTIVE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-22`
 
@@ -60,6 +65,7 @@ Eliminer stille version-drift og dobbelte hook-udførelser i brugerens lokale mi
 ## 📝 Revisions
 
 - 2026-11-22: Oprettet draft-opgavepakke for unpinned plugin hook-stier og udvidet `xgauntlet doctor` drift-diagnostik (inkl. forældet lokal HUD-skabelon uden `Session:`). Living feature spec bindes ved aktivering.
+- 2026-11-22: Aktiveret som ACTIVE med OKF v0.2 living feature specs (specs/doctor.md og specs/plugin.md) jf. ADR 0013.
 
 ---
 
