@@ -1,20 +1,20 @@
 # Verification Report
 
-**Task ID**: `109-multi-root-workspace-resolution-for-antigravity`  
-**Task Title**: Task 109: Sikker Multi-Root Workspace-Opløsning for Antigravity `workspacePaths`  
+**Task ID**: `110-bundle-global-plugin-rules-agents-md`  
+**Task Title**: Task 110: Bundle Global Plugin `rules/AGENTS.md` & Slim Repo-Local `AGENTS.md`  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `d6f9b79e2315a636c3530e73ef91867761a21632e0379d476a0197f4a56b4db6`  
-**Timestamp**: `2026-11-22T19:29:14Z`  
-**Head**: `e4e8d95`  
-**Commit**: `e4e8d95`  
+**Source Manifest Digest**: `d42d7499e4051a1fdecf25da1b6c64c6f6b98ff9430091be88567dbb3e18deda`  
+**Timestamp**: `2026-11-22T19:46:36Z`  
+**Head**: `d5e0705`  
+**Commit**: `d5e0705`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 (Target-matchet Multi-Root Opløsning via `workspacePaths`)**: Når Antigravity `PreToolUse`-payloaden indeholder flere åbne rødder i `workspacePaths`, og en `ReadFile`/`WriteFile`-handlings (via `AntigravityAdapter::normalize_tool_call`, aldrig `ExecuteCommand`, `Delegate`, `Other`, relative stier eller URL'er) normaliserede absolutte målsti ligger strengt inden for en sekundær rod i `workspacePaths` (og uden for primary `workspace` og dets linked worktrees), opløser `resolve_effective_workspace` / `AntigravityAdapter` denne sekundære rod som `effective_ws` for den pågældende evaluering (længste kanoniske præfiks ved indlejrede rødder, mens primary og dets verificerede linked worktrees altid har førsteprioritet). En sekundær rod skal eksistere, være en absolut sti uden `..`/`\0`, må IKKE være filsystemroden (`parent().is_none()`) eller brugerens `$HOME`/`%USERPROFILE%`, og skal opfylde `is_valid_workspace(root) || root.join(".git").exists()`. Når primary `workspace` er et gyldigt workspace, skal `workspacePaths` forankre sessionen ved også at indeholde primary `workspace` (eller et same-git-repo linked worktree/lokal klon); når hook-CWD er en ukonfigureret mappe (`!is_valid_workspace`), køres target-matchet multi-root udvælgelse før fallback til `workspacePaths[0]`.
-- [x] **AC2 (Fuld Policy- & Task-Isolation i Sekundært Repo)**: Både `AntigravityAdapter::handle_hook` og direkte `AntigravityAdapter::evaluate_invocation` udleder `EnforcementContext::from_workspace(&secondary_ws, false)` udelukkende fra det sekundære repo (og denial-rapportering i `handle_hook` udleder task, phase og recovery fra `secondary_ws`):
-- [x] **AC3 (Fail-Closed mod Ikke-Tilknyttede Stier, Symlinks & Spoofing)**: Stier uden for samtlige entries i `workspacePaths` (f.eks. `/etc/passwd`, `~/.ssh/...`, et tredje ikke-åbent repo eller sibling-præfikset `repo_b_evil`), enhver `..`-traversal (`4031`), aktive symlinks ud af roden samt dangling symlinks (inspiceret via `symlink_metadata()`), uforankrede single-entry spoofede `workspacePaths: [evil_ws]`, filsystemrod/`$HOME`/non-repo mapper i `workspacePaths`, `PreInvocation` uden `toolCall`, samt ikke-Antigravity `cwd`-spoofing (`claude_code`, `codex`, `mistral`) forbliver strengt **fail-closed (`4036` / `4031`)**; eksisterende ADR 0006/0014 worktree-garantier bevares 100%.
-- [x] **AC4 (ADR 0014 Addendum, `specs/adapters.md` & Tests)**: Dokumentér multi-root tillidsgrænsen som et addendum i `docs/adr/0014-worktree-isolated-multi-agent-and-subagent-supervision.md`, opdatér `specs/adapters.md`, og tilføj dækkende testscenarier i `crates/xgauntlet-core/tests/task_109_multi_root_workspace_test.rs`.
+- [x] **AC1 (Kanonisk Plugin-regel & Embedding i `bundle.rs`)**: Opret `.agents/plugins/xgauntlet/rules/AGENTS.md` i ren Markdown (uden YAML frontmatter, < 24.000 bytes, repo-agnostisk med generiske kommandoer som `xgauntlet verify` og uden døde relative links som `.agents/plugins/xgauntlet/skills/...` eller `docs/adr/0003-...`) med de komplette, opdaterede xGauntlet-procesregler inkl. aktuel 5-linjers HUD-skabelon (`Session:` + `🗺️ [Arch]`), og eksponér den via `include_str!` i `crates/xgauntlet-core/src/features/plugin/bundle.rs` (`get_embedded_rules_agents_md()`, re-eksporteret i `plugin/mod.rs` og `lib.rs`).
+- [x] **AC2 (Installation & Auto-Sync i `installer.rs` + Validering i `validation.rs`)**: `install_into_directory_with_exe` i `crates/xgauntlet-core/src/features/plugin/installer.rs` installerer `rules/AGENTS.md` i plugin-målmappen og auto-opdaterer den ved indholdsændring på linje med `plugin.json`/`hooks.json` (respekterer `dry_run`, mens `skills/` fortsat bevares uden `--force`), så opgraderinger automatisk ruller ud ved `xgauntlet plugin install`. `crates/xgauntlet-core/src/features/adapters/antigravity/validation.rs` validerer `rules/`, når `rules/` findes (kræver ikke-tom `rules/AGENTS.md` eller `rules/GEMINI.md`, fejler ved YAML frontmatter, og advarer hvis > 24.000 bytes).
+- [x] **AC3 (Slank lokal `.agents/AGENTS.md` & `--standalone` i `xgauntlet init`)**: Udvid `ScaffoldOptions` (`standalone: bool` i `crates/xgauntlet-core/src/features/scaffold/models.rs`), `run_scaffold`/`templates.rs` (`generate_templates_for_workspace_with_options`) og `Commands::Init` (`--standalone` i `crates/xgauntlet-cli/src/main.rs`): standard-scaffoldet `.agents/AGENTS.md` er slank (~15–25 linjer med projekt-specifik kontekst uden lokal HUD-blockquote, så `doctor` giver nul advarsler) og henviser til global xGauntlet-plugin-regel, mens `--standalone` sammensætter den fulde selvstændige `.agents/AGENTS.md` direkte fra `get_embedded_rules_agents_md()` (Single Source of Truth), inkl. dogfooding af xGauntlets egen slanke `.agents/AGENTS.md` og opdatering af berørte tests.
+- [x] **AC4 (Isolerede tests & Living Spec ved aktivering)**: Dedikerede tests i `crates/xgauntlet-core/tests/task_110_plugin_rules_bundle_test.rs` verificerer embedded `rules/AGENTS.md`-indhold (inkl. `Session:`, `🗺️ [Arch]`, uden frontmatter, < 24.000 bytes), installation/opdatering i temp-target-dir, plugin-validering samt slank vs. `--standalone` scaffolding i `xgauntlet init`; ved aktivering bindes opgaven til `specs/plugin.md` (samt opdatering af `specs/plugin.md` og `specs/adapters.md`) jf. ADR 0013.
 
 ---
 
@@ -22,12 +22,12 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.117s` |
-| `format` | `PASSED` | `0` | `0.300s` |
-| `lint` | `PASSED` | `0` | `0.997s` |
-| `unit` | `PASSED` | `0` | `79.434s` |
-| `npm` | `PASSED` | `0` | `0.800s` |
-| `invariants` | `PASSED` | `0` | `0.110s` |
+| `architecture` | `PASSED` | `0` | `0.079s` |
+| `format` | `PASSED` | `0` | `0.295s` |
+| `lint` | `PASSED` | `0` | `0.892s` |
+| `unit` | `PASSED` | `0` | `79.404s` |
+| `npm` | `PASSED` | `0` | `0.858s` |
+| `invariants` | `PASSED` | `0` | `0.063s` |
 | `mutation-testing-gauntlet` | `FAILED` | `101` | `0.011s` |
 
 ---
@@ -312,6 +312,7 @@
 | `sess-44adc031` | `System Architect` | `SPEC` | `44adc03` | `2026-11-22T19:36:54Z` | `VALID` |
 | `sess-a1cc3a35` | `TDD Craftsman` | `RED` | `a1cc3a3` | `2026-11-22T19:37:39Z` | `VALID` |
 | `sess-51aa15fd` | `TDD Craftsman` | `GREEN` | `51aa15f` | `2026-11-22T19:40:56Z` | `VALID` |
+| `sess-d5e0705b` | `TDD Craftsman` | `REFACTOR` | `d5e0705` | `2026-11-22T19:41:15Z` | `VALID` |
 
 ---
 
@@ -319,6 +320,11 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_ac1_embedded_rules_agents_md_content_and_antigravity_constraints` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
+| `test_ac2_plugin_install_writes_and_auto_syncs_rules_agents_md_respecting_dry_run` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
+| `test_ac2_antigravity_validate_plugin_validates_rules_directory` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
+| `test_ac3_scaffold_default_slim_vs_standalone_and_non_destructive` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
+| `test_ac3_cli_init_standalone_flag_and_repo_dogfooding` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
 | `test_ac1_ac2_multi_root_read_and_task_write_allowed_while_source_denied_under_task_none` | `RedCheckpointVerified` | `1852717a038c033e...` | `2026-11-22T20:22:32+01:00` |
 | `test_ac2_secondary_repo_enforces_its_own_active_task_scope_without_cross_leakage` | `RedCheckpointVerified` | `1852717a038c033e...` | `2026-11-22T20:22:32+01:00` |
 | `test_ac1_primary_worktree_priority_nested_roots_and_unconfigured_cwd_fallback` | `RedCheckpointVerified` | `1852717a038c033e...` | `2026-11-22T20:22:32+01:00` |
@@ -623,10 +629,5 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
-| `test_ac1_embedded_rules_agents_md_content_and_antigravity_constraints` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
-| `test_ac2_plugin_install_writes_and_auto_syncs_rules_agents_md_respecting_dry_run` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
-| `test_ac2_antigravity_validate_plugin_validates_rules_directory` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
-| `test_ac3_scaffold_default_slim_vs_standalone_and_non_destructive` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
-| `test_ac3_cli_init_standalone_flag_and_repo_dogfooding` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
 
 ---
