@@ -504,7 +504,10 @@ fn test_task_085_ac1_ac3_agents_md_start_end_hud_and_session_metric() {
     let repo_rules = fs::read_to_string(&repo_rules_path).unwrap();
 
     for (label, content) in [
-        ("standalone scaffolded .agents/AGENTS.md", &scaffolded_agents),
+        (
+            "standalone scaffolded .agents/AGENTS.md",
+            &scaffolded_agents,
+        ),
         ("repo plugin rules/AGENTS.md", &repo_rules),
     ] {
         assert!(
