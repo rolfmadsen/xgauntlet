@@ -683,51 +683,18 @@ classDiagram
     AntigravityAdapter ..|> HarnessAdapter
     MistralAdapter ..|> HarnessAdapter
     CodexAdapter ..|> HarnessAdapter
+    DiagnosticFinding *-- FindingType : finding_type
     DoctorCheckItem *-- DoctorCategory : category
     DoctorCheckItem *-- DoctorCheckStatus : status
-    ScaffoldFileReport *-- ScaffoldAction : action
-    AdrReadinessReport *-- DiagnosticFinding : diagnostics
     ScaffoldResult *-- ScaffoldFileReport : files
-    WorkspaceState *-- VcsMetadata : vcs
-    TaskPackageInfo *-- TaskStatus : status
-    MigrationReport *-- MigrationItem : items
-    StackProfile *-- LayerConfig : default_layers
-    ArchitectureConfig *-- ArchitectureExemption : exemptions
-    GauntletConfig *-- PathsConfig : paths
-    GauntletConfig *-- ArchitectureConfig : architecture
-    GauntletConfig *-- CheckpointConfig : checkpoint
-    GauntletConfig *-- MultiAgentConfig : multi_agent
-    GauntletConfig *-- LayerConfig : layers
-    NormalizedToolCall *-- ToolActionType : action_type
-    ReleaseReadinessReport *-- ReleaseFinding : diagnostics
-    ValidationIssue *-- ValidationSeverity : severity
-    DiagnosticFinding *-- FindingType : finding_type
-    PluginTargetInstallReport *-- PluginInstallStatus : status
-    GlossaryDriftReport *-- DiagnosticFinding : avoid_violations
-    GlossaryDriftReport *-- DiagnosticFinding : diagnostics
-    TopologyNode *-- NodeType : node_type
-    ArchitectureReport *-- ArchitectureFinding : findings
-    LayerDefinition *-- LayerRequirement : requirement
-    CapabilityRequest *-- ToolActionType : action_type
-    TopologyGraph *-- TopologyEdge : edges
-    TopologyGraph *-- BlastRadiusReport : blast_radius
-    PolicyDecision *-- DecisionVerdict : verdict
-    AdapterValidationResult *-- ValidationIssue : issues
-    PluginInstallReport *-- PluginTargetInstallReport : targets
-    PluginInstallReport *-- DiscoveredHarness : discovered_harnesses
-    GauntletReport *-- LayerResult : layers
-    PolicyDecision *-- EnforcementContext : context
-    LayerResult *-- LayerExecutionStatus : status
-    LayerResult *-- LayerRequirement : requirement
-    ReleaseFinding *-- ReleaseFindingCategory : category
-    CheckpointResult *-- CheckpointPhase : phase
-    CheckpointResult *-- SessionHandoff : handoff
-    CheckSummary *-- CheckStatus : status
     ConfigValidationIssue *-- ValidationSeverity : severity
     SpecReadinessReport *-- DiagnosticFinding : diagnostics
+    ArchitectureConfig *-- ArchitectureExemption : exemptions
+    CapabilityRequest *-- ToolActionType : action_type
+    ArchitectureReport *-- ArchitectureFinding : findings
+    ConfigValidationReport *-- ConfigValidationIssue : issues
     AdapterHookVerdict *-- DecisionVerdict : decision
-    DiagnosticReport *-- DiagnosticFinding : findings
-    ArchitectureFinding *-- ArchitectureFindingCategory : category
+    TaskPackageInfo *-- TaskStatus : status
     VerificationReport *-- ExecutionOrigin : execution_origin
     VerificationReport *-- VerificationVerdict : verdict
     VerificationReport *-- TaskContract : task_contract
@@ -736,10 +703,43 @@ classDiagram
     VerificationReport *-- CheckSummary : checks
     VerificationReport *-- DiagnosticFinding : diagnostics
     VerificationReport *-- AttestationReport : attestation
+    LayerDefinition *-- LayerRequirement : requirement
+    GauntletReport *-- LayerResult : layers
+    AdrReadinessReport *-- DiagnosticFinding : diagnostics
+    TopologyEdge *-- EdgeType : edge_type
     AttestationReport *-- VerificationVerdict : verdict
     AttestationReport *-- AttestationStatus : attestation_status
     AttestationReport *-- TrustDecision : trust_decision
-    TopologyEdge *-- EdgeType : edge_type
-    ConfigValidationReport *-- ConfigValidationIssue : issues
+    ReleaseFinding *-- ReleaseFindingCategory : category
+    MigrationReport *-- MigrationItem : items
+    GauntletConfig *-- PathsConfig : paths
+    GauntletConfig *-- ArchitectureConfig : architecture
+    GauntletConfig *-- CheckpointConfig : checkpoint
+    GauntletConfig *-- MultiAgentConfig : multi_agent
+    GauntletConfig *-- LayerConfig : layers
+    PluginInstallReport *-- PluginTargetInstallReport : targets
+    PluginInstallReport *-- DiscoveredHarness : discovered_harnesses
+    CheckSummary *-- CheckStatus : status
+    ScaffoldFileReport *-- ScaffoldAction : action
+    LayerResult *-- LayerExecutionStatus : status
+    LayerResult *-- LayerRequirement : requirement
+    ReleaseReadinessReport *-- ReleaseFinding : diagnostics
+    ValidationIssue *-- ValidationSeverity : severity
+    TopologyGraph *-- TopologyEdge : edges
+    TopologyGraph *-- BlastRadiusReport : blast_radius
+    CheckpointResult *-- CheckpointPhase : phase
+    CheckpointResult *-- SessionHandoff : handoff
+    DiagnosticReport *-- DiagnosticFinding : findings
+    PluginTargetInstallReport *-- PluginInstallStatus : status
+    GlossaryDriftReport *-- DiagnosticFinding : avoid_violations
+    GlossaryDriftReport *-- DiagnosticFinding : diagnostics
+    AdapterValidationResult *-- ValidationIssue : issues
+    PolicyDecision *-- DecisionVerdict : verdict
+    PolicyDecision *-- EnforcementContext : context
+    NormalizedToolCall *-- ToolActionType : action_type
+    StackProfile *-- LayerConfig : default_layers
+    WorkspaceState *-- VcsMetadata : vcs
     DoctorReport *-- DoctorCheckItem : checks
     DoctorReport *-- DoctorVerdict : verdict
+    TopologyNode *-- NodeType : node_type
+    ArchitectureFinding *-- ArchitectureFindingCategory : category

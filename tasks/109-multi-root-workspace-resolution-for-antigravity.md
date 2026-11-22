@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 109: Sikker Multi-Root Workspace-Opløsning for Antigravity workspacePaths"
 description: "Udvid resolve_effective_workspace med sikker, målrettet multi-root workspace-opløsning for Antigravity workspacePaths, så filoperationer mod et sekundært åbent repository evalueres mod dets egen xGauntlet-policy og task-kontekst i stedet for 4036."
-status: active
+status: done
 intent: enhancement
 feature: adapters
 spec_ref: "specs/adapters.md"
@@ -24,7 +24,7 @@ test_refs:
 
 # Task 109: Sikker Multi-Root Workspace-Opløsning for Antigravity `workspacePaths`
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-22`
 

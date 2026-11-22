@@ -4,38 +4,38 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "108-human-only-task-bind-and-safe-primary-fallback",
-    "task_title": "Task 108: Human-Only `task bind`/`unbind` Policy & Safe Primary Checkout Fallback",
-    "task_digest": "a992e2b2e42117c60ae60ea4834fcb9bba98d8ba72034a4d632510a5147912e6",
+    "task_id": "109-multi-root-workspace-resolution-for-antigravity",
+    "task_title": "Task 109: Sikker Multi-Root Workspace-Opløsning for Antigravity `workspacePaths`",
+    "task_digest": "b52f80362dc2b62bb4b21ce2fb5be8932df1e60038af8a61a4b3bb9c6bc57473",
     "acceptance_criteria": [
-      "**AC1 (Human-only `task bind` / `task unbind` & `.xgauntlet/active_task` i WASM Policy Engine)**: I `crates/gauntlet-policy-engine/src/command.rs` og `lib.rs` (samt rekompileret `crates/xgauntlet-core/wasm/gauntlet_policy.wasm`) afvises `task bind` og `task unbind` (via `xgauntlet`, `npx [flags] xgauntlet`, `cargo run ... --`, `node ...xgauntlet.js ...`, samt i sammensatte kæder) og direkte mutationer af `.xgauntlet/active_task` (via `WriteFile` uanset `allowed_scopes` eller shell-kommandoer/redirections/inline-fortolkere) med `DecisionVerdict::Deny` og `reason_code: 4041` **både** når `has_active_task == false` og når `has_active_task == true`, med klar human-only fejlforklaring og terminal-recovery-besked i `crates/xgauntlet-core/src/features/adapters/mod.rs` (hvor `format_recovery_hint_for_workspace` aldrig må overskrive `4041` med stale-binding-tekst, og `4031..=4032` præciserer at kun brugeren må køre `xgauntlet task bind`).",
-      "**AC2 (Bevarelse af read-only `task list` / `task status`)**: `xgauntlet task list` og `xgauntlet task status` (samt `npx xgauntlet` / `cargo run -p xgauntlet-cli --`) forbliver tilladt via `is_safe_xgauntlet_invocation` både uden aktiv task (`has_active_task == false`) og med aktiv task.",
-      "**AC3 (Sikker deterministisk fallback i `resolve_active_task_path`)**: I `crates/xgauntlet-core/src/features/tasks/parser.rs` falder `resolve_active_task_path` tilbage til den eneste `ACTIVE` task, **hvis og kun hvis**:",
-      "**AC4 (ADR 0014 Addendum, Living Specs & Opdaterede Tests)**: Tilføj addendum til `docs/adr/0014-worktree-isolated-multi-agent-and-subagent-supervision.md`, synkronisér `specs/tasks.md` og `specs/adapters.md`, tilføj dedikeret testsuite `crates/xgauntlet-core/tests/task_108_human_only_bind_and_fallback_test.rs`, opdatér de berørte Task 100-assertions i `policy_engine_test.rs`, `hook_policy_and_telemetry_test.rs` og `multi_agent_worktree_test.rs` (`test_task_100_ac2_stale_binding_diagnostics_and_recovery_hints` til fail-closed 2-aktive-opgaver scenarie), og bekræft at `multi_agent_worktree_test.rs` passerer."
+      "**AC1 (Target-matchet Multi-Root Opløsning via `workspacePaths`)**: Når Antigravity `PreToolUse`-payloaden indeholder flere åbne rødder i `workspacePaths`, og en `ReadFile`/`WriteFile`-handlings (via `AntigravityAdapter::normalize_tool_call`, aldrig `ExecuteCommand`, `Delegate`, `Other`, relative stier eller URL'er) normaliserede absolutte målsti ligger strengt inden for en sekundær rod i `workspacePaths` (og uden for primary `workspace` og dets linked worktrees), opløser `resolve_effective_workspace` / `AntigravityAdapter` denne sekundære rod som `effective_ws` for den pågældende evaluering (længste kanoniske præfiks ved indlejrede rødder, mens primary og dets verificerede linked worktrees altid har førsteprioritet). En sekundær rod skal eksistere, være en absolut sti uden `..`/`\\0`, må IKKE være filsystemroden (`parent().is_none()`) eller brugerens `$HOME`/`%USERPROFILE%`, og skal opfylde `is_valid_workspace(root) || root.join(\".git\").exists()`. Når primary `workspace` er et gyldigt workspace, skal `workspacePaths` forankre sessionen ved også at indeholde primary `workspace` (eller et same-git-repo linked worktree/lokal klon); når hook-CWD er en ukonfigureret mappe (`!is_valid_workspace`), køres target-matchet multi-root udvælgelse før fallback til `workspacePaths[0]`.",
+      "**AC2 (Fuld Policy- & Task-Isolation i Sekundært Repo)**: Både `AntigravityAdapter::handle_hook` og direkte `AntigravityAdapter::evaluate_invocation` udleder `EnforcementContext::from_workspace(&secondary_ws, false)` udelukkende fra det sekundære repo (og denial-rapportering i `handle_hook` udleder task, phase og recovery fra `secondary_ws`):",
+      "**AC3 (Fail-Closed mod Ikke-Tilknyttede Stier, Symlinks & Spoofing)**: Stier uden for samtlige entries i `workspacePaths` (f.eks. `/etc/passwd`, `~/.ssh/...`, et tredje ikke-åbent repo eller sibling-præfikset `repo_b_evil`), enhver `..`-traversal (`4031`), aktive symlinks ud af roden samt dangling symlinks (inspiceret via `symlink_metadata()`), uforankrede single-entry spoofede `workspacePaths: [evil_ws]`, filsystemrod/`$HOME`/non-repo mapper i `workspacePaths`, `PreInvocation` uden `toolCall`, samt ikke-Antigravity `cwd`-spoofing (`claude_code`, `codex`, `mistral`) forbliver strengt **fail-closed (`4036` / `4031`)**; eksisterende ADR 0006/0014 worktree-garantier bevares 100%.",
+      "**AC4 (ADR 0014 Addendum, `specs/adapters.md` & Tests)**: Dokumentér multi-root tillidsgrænsen som et addendum i `docs/adr/0014-worktree-isolated-multi-agent-and-subagent-supervision.md`, opdatér `specs/adapters.md`, og tilføj dækkende testscenarier i `crates/xgauntlet-core/tests/task_109_multi_root_workspace_test.rs`."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "0e5b22e33dbacae5379b1c88f4f3feaf215decea36349e0f3e83c21efd4d2eb4",
-    "source_manifest_digest_pre": "4886b1d8627201c00c0d838a0c9eae36aa48598f47473e5e485ab09c83942bcd",
-    "source_manifest_digest_post": "4886b1d8627201c00c0d838a0c9eae36aa48598f47473e5e485ab09c83942bcd",
+    "source_content_digest": "6ba3232ab0a7f99bb0e461d50cd9845aed036ad7b1021935a4779d52d1e15e87",
+    "source_manifest_digest_pre": "e9b0c170a7b8b868e731a2423eb82b6cfd59f24349565867929024a42e0eb5f1",
+    "source_manifest_digest_post": "e9b0c170a7b8b868e731a2423eb82b6cfd59f24349565867929024a42e0eb5f1",
     "config_digest": "dde597c234dba4b45d0f42f26c8dd085b7fac67f51630f037322f619223b2eee",
-    "task_digest": "a992e2b2e42117c60ae60ea4834fcb9bba98d8ba72034a4d632510a5147912e6",
-    "policy_digest": "919e9dab3348d6c47d736dca6b6fbfc6d056361bbbf0eed5520acd3e51dbb396",
+    "task_digest": "b52f80362dc2b62bb4b21ce2fb5be8932df1e60038af8a61a4b3bb9c6bc57473",
+    "policy_digest": "6ecea4ea8e546c439ec6e7d3e31ac934afc8fef29475e7ed61d28f8ff3fdc653",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 348,
+    "included_files_count": 349,
     "vcs": {
       "type": "git",
-      "head": "7c22bad",
-      "commit": "7c22bad",
-      "is_dirty": false
+      "head": "15507cc",
+      "commit": "15507cc",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-11-22T19:09:25Z",
-    "finished_at": "2026-11-22T19:10:36Z",
-    "total_duration_seconds": 71.450479363,
+    "started_at": "2026-11-22T19:27:52Z",
+    "finished_at": "2026-11-22T19:29:14Z",
+    "total_duration_seconds": 81.799893622,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -48,16 +48,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.094930807,
+      "duration_seconds": 0.117040142,
       "optional": false,
       "passed": true,
-      "log_digest": "258c54fa0139c21b67d64f90521f3127d4d2e0ffdb0e5e3303a009675fca9750"
+      "log_digest": "954761d503cc13e434d6ba20dace733011d173d0c109556fa138338b789d02a1"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.289630815,
+      "duration_seconds": 0.300135987,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -66,43 +66,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.888037137,
+      "duration_seconds": 0.997097124,
       "optional": false,
       "passed": true,
-      "log_digest": "7a6e7a9280cd1861fc139176aeda1c496a4f6e0f78ebe9fda7218716fb00533c"
+      "log_digest": "f28165fa34a91008ab0d40cc026957f312ac5498e011fa06da83755615a548cb"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 69.081499619,
+      "duration_seconds": 79.433997534,
       "optional": false,
       "passed": true,
-      "log_digest": "4500151786627f1f3a224cfd2aa68a1c40743e697de9448c1793cb230a1e0e67"
+      "log_digest": "0fcf5875eeabadd764c19f567e07abd7eeca9e87a0e79e1b1708c3053e5e841c"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.871977451,
+      "duration_seconds": 0.800465618,
       "optional": false,
       "passed": true,
-      "log_digest": "d75e1da2abdaafc03ba22dbb0ca3f2abffcc1b7bfe36a4f267a3f5b6243ef50b"
+      "log_digest": "7ab698040d17d690deafc2a369db5e59de6ad4dd62ef035eb4e29e5d94e65a3b"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.066050132,
+      "duration_seconds": 0.109868149,
       "optional": false,
       "passed": true,
-      "log_digest": "35af2529f7e62037c0d898bd1e85a58e5093ebacde203583d38b4b7b5b2f25b4"
+      "log_digest": "87834462286ee20f937b5793371085a6ba8f63374b80d083d914ffb2b3737c36"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.009685101,
+      "duration_seconds": 0.011480952,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2289,10 +2289,46 @@
         "commit_oid": "88cdd0598b05a900f0ec45070e9a251bbd7f1245",
         "timestamp": "2026-11-22T19:22:32Z",
         "digest": "c10b5b3e518a9af3d234e3fefe5957c7e49cec2a7ccb50262031c7c7de272470"
+      },
+      {
+        "session_nonce": "sess-15507cc4",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "15507cc49fef59a274405fa7ef1dd04b07387fc9",
+        "timestamp": "2026-11-22T19:25:08Z",
+        "digest": "7a3078365b17029b2a9932a0ecd390e45da6844c7ef1420fbee95b417962669e"
       }
     ]
   },
   "test_provenance": [
+    {
+      "test_identifier": "test_ac1_ac2_multi_root_read_and_task_write_allowed_while_source_denied_under_task_none",
+      "failure_output": "Verified in RED checkpoint commit 88cdd05",
+      "failure_digest": "1852717a038c033e6a65b229e55f48a25147e90dd3ae7cb9372c02bf1c3dfb25",
+      "verified_at": "2026-11-22T20:22:32+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac2_secondary_repo_enforces_its_own_active_task_scope_without_cross_leakage",
+      "failure_output": "Verified in RED checkpoint commit 88cdd05",
+      "failure_digest": "1852717a038c033e6a65b229e55f48a25147e90dd3ae7cb9372c02bf1c3dfb25",
+      "verified_at": "2026-11-22T20:22:32+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac1_primary_worktree_priority_nested_roots_and_unconfigured_cwd_fallback",
+      "failure_output": "Verified in RED checkpoint commit 88cdd05",
+      "failure_digest": "1852717a038c033e6a65b229e55f48a25147e90dd3ae7cb9372c02bf1c3dfb25",
+      "verified_at": "2026-11-22T20:22:32+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac3_fail_closed_outside_paths_traversal_spoofing_symlinks_and_non_antigravity",
+      "failure_output": "Verified in RED checkpoint commit 88cdd05",
+      "failure_digest": "1852717a038c033e6a65b229e55f48a25147e90dd3ae7cb9372c02bf1c3dfb25",
+      "verified_at": "2026-11-22T20:22:32+01:00",
+      "status": "red_checkpoint_verified"
+    },
     {
       "test_identifier": "test_ac1_human_only_task_bind_unbind_denied_with_4041",
       "failure_output": "Verified in RED checkpoint commit 1c477d8",
@@ -4392,34 +4428,6 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
-    },
-    {
-      "test_identifier": "test_ac1_ac2_multi_root_read_and_task_write_allowed_while_source_denied_under_task_none",
-      "failure_output": "Verified in RED checkpoint commit 88cdd05",
-      "failure_digest": "1852717a038c033e6a65b229e55f48a25147e90dd3ae7cb9372c02bf1c3dfb25",
-      "verified_at": "2026-11-22T20:22:32+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac2_secondary_repo_enforces_its_own_active_task_scope_without_cross_leakage",
-      "failure_output": "Verified in RED checkpoint commit 88cdd05",
-      "failure_digest": "1852717a038c033e6a65b229e55f48a25147e90dd3ae7cb9372c02bf1c3dfb25",
-      "verified_at": "2026-11-22T20:22:32+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac1_primary_worktree_priority_nested_roots_and_unconfigured_cwd_fallback",
-      "failure_output": "Verified in RED checkpoint commit 88cdd05",
-      "failure_digest": "1852717a038c033e6a65b229e55f48a25147e90dd3ae7cb9372c02bf1c3dfb25",
-      "verified_at": "2026-11-22T20:22:32+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac3_fail_closed_outside_paths_traversal_spoofing_symlinks_and_non_antigravity",
-      "failure_output": "Verified in RED checkpoint commit 88cdd05",
-      "failure_digest": "1852717a038c033e6a65b229e55f48a25147e90dd3ae7cb9372c02bf1c3dfb25",
-      "verified_at": "2026-11-22T20:22:32+01:00",
-      "status": "red_checkpoint_verified"
     }
   ]
 }
