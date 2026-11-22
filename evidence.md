@@ -1,18 +1,21 @@
 # Verification Report
 
-**Task ID**: `106-antigravity-enter-plan-mode-hook-support`  
-**Task Title**: Task 106: Antigravity `enter_plan_mode` Hook Whitelist Support  
+**Task ID**: `107-plugin-unpinned-hooks-and-doctor-drift-diagnostics`  
+**Task Title**: Task 107: Unpinned Plugin Hook Paths & Extended Doctor Drift Diagnostics  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `c390a67ebe102d0a004afb6117d5d2332270d05aa38b027bc49742bf1bd6ea67`  
-**Timestamp**: `2026-11-22T15:56:34Z`  
-**Head**: `db632fa`  
-**Commit**: `db632fa`  
+**Source Manifest Digest**: `1d7e8fcabdc7612527915c5736f284edab90e3b8c5367ca6c38e9971e8e9d349`  
+**Timestamp**: `2026-11-22T17:03:55Z`  
+**Head**: `9aeb06e`  
+**Commit**: `9aeb06e`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 — Whitelist `enter_plan_mode` i `AntigravityAdapter` & `HarnessAdapter`:**
-- [x] **AC2 — Regressionstest i `antigravity_adapter_test.rs`:**
+- [x] **AC1 (Unpinned `hooks.json` i `plugin install`)**: `install_into_directory` i `crates/xgauntlet-core/src/features/plugin/installer.rs` registrerer aldrig en version-pinnet cache-sti (`~/.cache/xgauntlet/vX.Y.Z/...`, `$XDG_CACHE_HOME/xgauntlet/vX.Y.Z/...` eller `%LOCALAPPDATA%\xgauntlet\vX.Y.Z\...`) i global `hooks.json`, men anvender den stabile launcher-kommando (`xgauntlet hook antigravity` / `xgauntlet telemetry --format antigravity-hook`), medmindre en eksplicit ikke-cachet, stabil binærsti er påkrævet.
+- [x] **AC2 (`doctor` — Global plugin version-drift & pinnede hook-stier)**: `check_harnesses` i `crates/xgauntlet-core/src/features/doctor/checks/harnesses.rs` sammenligner `version` i installeret global `plugin.json` mod `crate::VERSION` og inspicerer global `hooks.json` for version-pinnede cache-stier; ved afvigelse udstedes `DoctorCheckStatus::Warn` med handlingsorienteret remediation (`xgauntlet plugin install --force`).
+- [x] **AC3 (`doctor` — Dobbelt-hooks mellem repo `.agents/hooks.json` og global plugin)**: `check_harnesses(workspace)` opdager når både workspace-lokal `.agents/hooks.json` og den globale plugin-`hooks.json` aktivt registrerer `xgauntlet hook`/`xgauntlet telemetry`, og udsteder `Warn` med klar vejledning om deduplikering.
+- [x] **AC4 (`doctor` — Stale `.xgauntlet/active_task` & forældet lokal HUD-skabelon)**: `check_governance` i `crates/xgauntlet-core/src/features/doctor/checks/governance.rs` udsteder `Warn` med `StaleTaskBinding::warning_message()`, hvis `.xgauntlet/active_task` peger på en terminal eller manglende opgave, og udsteder `Warn`, hvis `.agents/AGENTS.md` indeholder en lokal HUD-skabelon (`Standard Response HUD Protocol` / `**Status**:` med `Phase:`/`Gauntlet:`) uden `Session:`-feltet (uden falsk positiv på slanke projektfiler uden duplikeret HUD-skabelon jf. Task 110).
+- [x] **AC5 (Isolerede tests & Living Spec ved aktivering)**: Dedikerede tests i `crates/xgauntlet-core/tests/task_107_plugin_and_doctor_drift_test.rs` dækker AC1–AC4 med midlertidige HOME/workspace-fixtures uden at påvirke udviklerens globale `~/.gemini`-mappe; ved aktivering af opgaven oprettes/bindes relevant living feature spec jf. ADR 0013.
 
 ---
 
@@ -20,13 +23,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.131s` |
-| `format` | `PASSED` | `0` | `0.282s` |
-| `lint` | `PASSED` | `0` | `0.117s` |
-| `unit` | `PASSED` | `0` | `60.688s` |
-| `npm` | `PASSED` | `0` | `0.837s` |
-| `invariants` | `PASSED` | `0` | `0.064s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.016s` |
+| `architecture` | `PASSED` | `0` | `0.092s` |
+| `format` | `PASSED` | `0` | `0.283s` |
+| `lint` | `PASSED` | `0` | `0.088s` |
+| `unit` | `PASSED` | `0` | `63.611s` |
+| `npm` | `PASSED` | `0` | `0.849s` |
+| `invariants` | `PASSED` | `0` | `0.071s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.015s` |
 
 ---
 
@@ -297,6 +300,7 @@
 | `sess-db632fa6` | `Software Engineer` | `DONE` | `db632fa` | `2026-11-22T15:56:34Z` | `VALID` |
 | `sess-817c323e` | `System Architect` | `SPEC` | `817c323` | `2026-11-22T16:18:41Z` | `VALID` |
 | `sess-b967db41` | `TDD Craftsman` | `RED` | `b967db4` | `2026-11-22T16:19:25Z` | `VALID` |
+| `sess-9aeb06e7` | `TDD Craftsman` | `GREEN` | `9aeb06e` | `2026-11-22T16:59:50Z` | `VALID` |
 
 ---
 
@@ -304,6 +308,15 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_ac1_plugin_install_unpins_versioned_cache_paths` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac1_plugin_install_preserves_explicit_non_cached_stable_binary_path` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac2_doctor_warns_on_global_plugin_version_drift_and_pinned_hooks` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac2_doctor_no_drift_warning_when_plugin_matches_version_and_unpinned` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac3_doctor_warns_on_duplicate_workspace_and_global_plugin_hooks` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac3_doctor_no_duplicate_warning_when_workspace_hooks_disabled_or_absent` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac4_doctor_warns_on_stale_active_task_binding_done_and_missing` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_ac4_doctor_warns_on_outdated_local_hud_template_without_session` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
+| `test_end_to_end_run_doctor_detects_all_four_drift_conditions_side_effect_free` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
 | `test_antigravity_2_6_tools_normalization` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
 | `test_antigravity_2_6_hook_handler_protocol` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
 | `test_antigravity_resolve_effective_workspace_and_containment` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
@@ -590,14 +603,5 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
-| `test_ac1_plugin_install_unpins_versioned_cache_paths` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
-| `test_ac1_plugin_install_preserves_explicit_non_cached_stable_binary_path` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
-| `test_ac2_doctor_warns_on_global_plugin_version_drift_and_pinned_hooks` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
-| `test_ac2_doctor_no_drift_warning_when_plugin_matches_version_and_unpinned` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
-| `test_ac3_doctor_warns_on_duplicate_workspace_and_global_plugin_hooks` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
-| `test_ac3_doctor_no_duplicate_warning_when_workspace_hooks_disabled_or_absent` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
-| `test_ac4_doctor_warns_on_stale_active_task_binding_done_and_missing` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
-| `test_ac4_doctor_warns_on_outdated_local_hud_template_without_session` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
-| `test_end_to_end_run_doctor_detects_all_four_drift_conditions_side_effect_free` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
 
 ---

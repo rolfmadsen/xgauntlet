@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 107: Unpinned Plugin Hook Paths & Extended Doctor Drift Diagnostics"
 description: "Undgå version-pinnede ~/.cache/xgauntlet/vX.Y.Z/-stier i plugin install (hooks.json), og udvid xgauntlet doctor til at opdage global plugin version-drift, dobbelt-hooks mellem .agents/hooks.json og global plugin, stale .xgauntlet/active_task samt forældet HUD-skabelon i .agents/AGENTS.md."
-status: active
+status: done
 intent: enhancement
 feature: doctor
 spec_ref: "specs/doctor.md"
@@ -24,7 +24,7 @@ test_refs:
 
 # Task 107: Unpinned Plugin Hook Paths & Extended Doctor Drift Diagnostics
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-22`
 
