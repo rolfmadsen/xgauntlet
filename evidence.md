@@ -1,21 +1,20 @@
 # Verification Report
 
-**Task ID**: `107-plugin-unpinned-hooks-and-doctor-drift-diagnostics`  
-**Task Title**: Task 107: Unpinned Plugin Hook Paths & Extended Doctor Drift Diagnostics  
+**Task ID**: `108-human-only-task-bind-and-safe-primary-fallback`  
+**Task Title**: Task 108: Human-Only `task bind`/`unbind` Policy & Safe Primary Checkout Fallback  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `94f6cbbe42d90fa482a2b362162a3070c23696209274f54d5b579d076c571ee1`  
-**Timestamp**: `2026-11-22T17:03:55Z`  
-**Head**: `1113308`  
-**Commit**: `1113308`  
+**Source Manifest Digest**: `4886b1d8627201c00c0d838a0c9eae36aa48598f47473e5e485ab09c83942bcd`  
+**Timestamp**: `2026-11-22T19:10:36Z`  
+**Head**: `8616fc0`  
+**Commit**: `8616fc0`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 (Unpinned `hooks.json` i `plugin install`)**: `install_into_directory` i `crates/xgauntlet-core/src/features/plugin/installer.rs` registrerer aldrig en version-pinnet cache-sti (`~/.cache/xgauntlet/vX.Y.Z/...`, `$XDG_CACHE_HOME/xgauntlet/vX.Y.Z/...` eller `%LOCALAPPDATA%\xgauntlet\vX.Y.Z\...`) i global `hooks.json`, men anvender den stabile launcher-kommando (`xgauntlet hook antigravity` / `xgauntlet telemetry --format antigravity-hook`), medmindre en eksplicit ikke-cachet, stabil binærsti er påkrævet.
-- [x] **AC2 (`doctor` — Global plugin version-drift & pinnede hook-stier)**: `check_harnesses` i `crates/xgauntlet-core/src/features/doctor/checks/harnesses.rs` sammenligner `version` i installeret global `plugin.json` mod `crate::VERSION` og inspicerer global `hooks.json` for version-pinnede cache-stier; ved afvigelse udstedes `DoctorCheckStatus::Warn` med handlingsorienteret remediation (`xgauntlet plugin install --force`).
-- [x] **AC3 (`doctor` — Dobbelt-hooks mellem repo `.agents/hooks.json` og global plugin)**: `check_harnesses(workspace)` opdager når både workspace-lokal `.agents/hooks.json` og den globale plugin-`hooks.json` aktivt registrerer `xgauntlet hook`/`xgauntlet telemetry`, og udsteder `Warn` med klar vejledning om deduplikering.
-- [x] **AC4 (`doctor` — Stale `.xgauntlet/active_task` & forældet lokal HUD-skabelon)**: `check_governance` i `crates/xgauntlet-core/src/features/doctor/checks/governance.rs` udsteder `Warn` med `StaleTaskBinding::warning_message()`, hvis `.xgauntlet/active_task` peger på en terminal eller manglende opgave, og udsteder `Warn`, hvis `.agents/AGENTS.md` indeholder en lokal HUD-skabelon (`Standard Response HUD Protocol` / `**Status**:` med `Phase:`/`Gauntlet:`) uden `Session:`-feltet (uden falsk positiv på slanke projektfiler uden duplikeret HUD-skabelon jf. Task 110).
-- [x] **AC5 (Isolerede tests & Living Spec ved aktivering)**: Dedikerede tests i `crates/xgauntlet-core/tests/task_107_plugin_and_doctor_drift_test.rs` dækker AC1–AC4 med midlertidige HOME/workspace-fixtures uden at påvirke udviklerens globale `~/.gemini`-mappe; ved aktivering af opgaven oprettes/bindes relevant living feature spec jf. ADR 0013.
+- [x] **AC1 (Human-only `task bind` / `task unbind` & `.xgauntlet/active_task` i WASM Policy Engine)**: I `crates/gauntlet-policy-engine/src/command.rs` og `lib.rs` (samt rekompileret `crates/xgauntlet-core/wasm/gauntlet_policy.wasm`) afvises `task bind` og `task unbind` (via `xgauntlet`, `npx [flags] xgauntlet`, `cargo run ... --`, `node ...xgauntlet.js ...`, samt i sammensatte kæder) og direkte mutationer af `.xgauntlet/active_task` (via `WriteFile` uanset `allowed_scopes` eller shell-kommandoer/redirections/inline-fortolkere) med `DecisionVerdict::Deny` og `reason_code: 4041` **både** når `has_active_task == false` og når `has_active_task == true`, med klar human-only fejlforklaring og terminal-recovery-besked i `crates/xgauntlet-core/src/features/adapters/mod.rs` (hvor `format_recovery_hint_for_workspace` aldrig må overskrive `4041` med stale-binding-tekst, og `4031..=4032` præciserer at kun brugeren må køre `xgauntlet task bind`).
+- [x] **AC2 (Bevarelse af read-only `task list` / `task status`)**: `xgauntlet task list` og `xgauntlet task status` (samt `npx xgauntlet` / `cargo run -p xgauntlet-cli --`) forbliver tilladt via `is_safe_xgauntlet_invocation` både uden aktiv task (`has_active_task == false`) og med aktiv task.
+- [x] **AC3 (Sikker deterministisk fallback i `resolve_active_task_path`)**: I `crates/xgauntlet-core/src/features/tasks/parser.rs` falder `resolve_active_task_path` tilbage til den eneste `ACTIVE` task, **hvis og kun hvis**:
+- [x] **AC4 (ADR 0014 Addendum, Living Specs & Opdaterede Tests)**: Tilføj addendum til `docs/adr/0014-worktree-isolated-multi-agent-and-subagent-supervision.md`, synkronisér `specs/tasks.md` og `specs/adapters.md`, tilføj dedikeret testsuite `crates/xgauntlet-core/tests/task_108_human_only_bind_and_fallback_test.rs`, opdatér de berørte Task 100-assertions i `policy_engine_test.rs`, `hook_policy_and_telemetry_test.rs` og `multi_agent_worktree_test.rs` (`test_task_100_ac2_stale_binding_diagnostics_and_recovery_hints` til fail-closed 2-aktive-opgaver scenarie), og bekræft at `multi_agent_worktree_test.rs` passerer.
 
 ---
 
@@ -23,13 +22,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.092s` |
-| `format` | `PASSED` | `0` | `0.283s` |
-| `lint` | `PASSED` | `0` | `0.088s` |
-| `unit` | `PASSED` | `0` | `63.611s` |
-| `npm` | `PASSED` | `0` | `0.849s` |
-| `invariants` | `PASSED` | `0` | `0.071s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.015s` |
+| `architecture` | `PASSED` | `0` | `0.095s` |
+| `format` | `PASSED` | `0` | `0.290s` |
+| `lint` | `PASSED` | `0` | `0.888s` |
+| `unit` | `PASSED` | `0` | `69.081s` |
+| `npm` | `PASSED` | `0` | `0.872s` |
+| `invariants` | `PASSED` | `0` | `0.066s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.010s` |
 
 ---
 
@@ -304,6 +303,7 @@
 | `sess-11133085` | `Software Engineer` | `DONE` | `1113308` | `2026-11-22T17:03:55Z` | `VALID` |
 | `sess-f88cebec` | `System Architect` | `SPEC` | `f88cebe` | `2026-11-22T17:38:16Z` | `VALID` |
 | `sess-1c477d85` | `TDD Craftsman` | `RED` | `1c477d8` | `2026-11-22T17:39:16Z` | `VALID` |
+| `sess-8616fc04` | `TDD Craftsman` | `GREEN` | `8616fc0` | `2026-11-22T17:41:59Z` | `VALID` |
 
 ---
 
@@ -311,6 +311,11 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_ac1_human_only_task_bind_unbind_denied_with_4041` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
+| `test_ac1_direct_active_task_file_mutations_denied_with_4041` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
+| `test_ac1_adapter_hook_human_only_recovery_does_not_contradict_with_stale_binding` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
+| `test_ac2_read_only_task_list_and_status_remain_allowed` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
+| `test_ac3_primary_checkout_fallback_terminal_and_fail_closed_boundaries` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
 | `test_ac1_plugin_install_unpins_versioned_cache_paths` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
 | `test_ac1_plugin_install_preserves_explicit_non_cached_stable_binary_path` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
 | `test_ac2_doctor_warns_on_global_plugin_version_drift_and_pinned_hooks` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
@@ -606,10 +611,5 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
-| `test_ac1_human_only_task_bind_unbind_denied_with_4041` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
-| `test_ac1_direct_active_task_file_mutations_denied_with_4041` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
-| `test_ac1_adapter_hook_human_only_recovery_does_not_contradict_with_stale_binding` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
-| `test_ac2_read_only_task_list_and_status_remain_allowed` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
-| `test_ac3_primary_checkout_fallback_terminal_and_fail_closed_boundaries` | `RedCheckpointVerified` | `04bac50d50da2248...` | `2026-11-22T18:39:16+01:00` |
 
 ---

@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 108: Human-Only task bind/unbind Policy & Safe Primary Checkout Fallback"
 description: "Spær xgauntlet task bind og task unbind som human-only i gauntlet-policy-engine for at lukke cross-task scope-escape, behold task list/status som read-only, og indfør sikker deterministisk fallback i resolve_active_task_path ved terminal active_task i primary checkout med præcis én ACTIVE task (ADR 0014 addendum)."
-status: active
+status: done
 intent: enhancement
 feature: tasks
 spec_ref: "specs/tasks.md"
@@ -27,7 +27,7 @@ test_refs:
 
 # Task 108: Human-Only `task bind`/`unbind` Policy & Safe Primary Checkout Fallback
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-22`
 
@@ -44,14 +44,14 @@ Luk sikkerhedshullet fra Task 100, hvor en AI-agent kan udføre `xgauntlet task 
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 (Human-only `task bind` / `task unbind` & `.xgauntlet/active_task` i WASM Policy Engine)**: I `crates/gauntlet-policy-engine/src/command.rs` og `lib.rs` (samt rekompileret `crates/xgauntlet-core/wasm/gauntlet_policy.wasm`) afvises `task bind` og `task unbind` (via `xgauntlet`, `npx [flags] xgauntlet`, `cargo run ... --`, `node ...xgauntlet.js ...`, samt i sammensatte kæder) og direkte mutationer af `.xgauntlet/active_task` (via `WriteFile` uanset `allowed_scopes` eller shell-kommandoer/redirections/inline-fortolkere) med `DecisionVerdict::Deny` og `reason_code: 4041` **både** når `has_active_task == false` og når `has_active_task == true`, med klar human-only fejlforklaring og terminal-recovery-besked i `crates/xgauntlet-core/src/features/adapters/mod.rs` (hvor `format_recovery_hint_for_workspace` aldrig må overskrive `4041` med stale-binding-tekst, og `4031..=4032` præciserer at kun brugeren må køre `xgauntlet task bind`).
-- [ ] **AC2 (Bevarelse af read-only `task list` / `task status`)**: `xgauntlet task list` og `xgauntlet task status` (samt `npx xgauntlet` / `cargo run -p xgauntlet-cli --`) forbliver tilladt via `is_safe_xgauntlet_invocation` både uden aktiv task (`has_active_task == false`) og med aktiv task.
-- [ ] **AC3 (Sikker deterministisk fallback i `resolve_active_task_path`)**: I `crates/xgauntlet-core/src/features/tasks/parser.rs` falder `resolve_active_task_path` tilbage til den eneste `ACTIVE` task, **hvis og kun hvis**:
+- [x] **AC1 (Human-only `task bind` / `task unbind` & `.xgauntlet/active_task` i WASM Policy Engine)**: I `crates/gauntlet-policy-engine/src/command.rs` og `lib.rs` (samt rekompileret `crates/xgauntlet-core/wasm/gauntlet_policy.wasm`) afvises `task bind` og `task unbind` (via `xgauntlet`, `npx [flags] xgauntlet`, `cargo run ... --`, `node ...xgauntlet.js ...`, samt i sammensatte kæder) og direkte mutationer af `.xgauntlet/active_task` (via `WriteFile` uanset `allowed_scopes` eller shell-kommandoer/redirections/inline-fortolkere) med `DecisionVerdict::Deny` og `reason_code: 4041` **både** når `has_active_task == false` og når `has_active_task == true`, med klar human-only fejlforklaring og terminal-recovery-besked i `crates/xgauntlet-core/src/features/adapters/mod.rs` (hvor `format_recovery_hint_for_workspace` aldrig må overskrive `4041` med stale-binding-tekst, og `4031..=4032` præciserer at kun brugeren må køre `xgauntlet task bind`).
+- [x] **AC2 (Bevarelse af read-only `task list` / `task status`)**: `xgauntlet task list` og `xgauntlet task status` (samt `npx xgauntlet` / `cargo run -p xgauntlet-cli --`) forbliver tilladt via `is_safe_xgauntlet_invocation` både uden aktiv task (`has_active_task == false`) og med aktiv task.
+- [x] **AC3 (Sikker deterministisk fallback i `resolve_active_task_path`)**: I `crates/xgauntlet-core/src/features/tasks/parser.rs` falder `resolve_active_task_path` tilbage til den eneste `ACTIVE` task, **hvis og kun hvis**:
   - (a) workspacet er primary checkout (detekteret lokalt via `!workspace.join(".git").is_file()`, altså ikke et linked `git worktree`),
   - (b) `.xgauntlet/active_task` peger på en eksisterende opgave med terminal status (`Done`, `Completed`, `Deprecated`, `Superseded`, `Rejected`), og
   - (c) antallet af `ACTIVE` opgaver i `tasks/**` er præcis `1`.
   - `inspect_stale_task_binding` forbliver uændret og sideeffektfri, så `xgauntlet doctor` fortsat advarer om stale `.xgauntlet/active_task`. I linked `git worktrees`, ved `>= 2` aktive opgaver eller ved manglende/korrupt/ikke-terminal binding returneres fortsat `None` (fail-closed).
-- [ ] **AC4 (ADR 0014 Addendum, Living Specs & Opdaterede Tests)**: Tilføj addendum til `docs/adr/0014-worktree-isolated-multi-agent-and-subagent-supervision.md`, synkronisér `specs/tasks.md` og `specs/adapters.md`, tilføj dedikeret testsuite `crates/xgauntlet-core/tests/task_108_human_only_bind_and_fallback_test.rs`, opdatér de berørte Task 100-assertions i `policy_engine_test.rs`, `hook_policy_and_telemetry_test.rs` og `multi_agent_worktree_test.rs` (`test_task_100_ac2_stale_binding_diagnostics_and_recovery_hints` til fail-closed 2-aktive-opgaver scenarie), og bekræft at `multi_agent_worktree_test.rs` passerer.
+- [x] **AC4 (ADR 0014 Addendum, Living Specs & Opdaterede Tests)**: Tilføj addendum til `docs/adr/0014-worktree-isolated-multi-agent-and-subagent-supervision.md`, synkronisér `specs/tasks.md` og `specs/adapters.md`, tilføj dedikeret testsuite `crates/xgauntlet-core/tests/task_108_human_only_bind_and_fallback_test.rs`, opdatér de berørte Task 100-assertions i `policy_engine_test.rs`, `hook_policy_and_telemetry_test.rs` og `multi_agent_worktree_test.rs` (`test_task_100_ac2_stale_binding_diagnostics_and_recovery_hints` til fail-closed 2-aktive-opgaver scenarie), og bekræft at `multi_agent_worktree_test.rs` passerer.
 
 ---
 
@@ -68,6 +68,7 @@ Luk sikkerhedshullet fra Task 100, hvor en AI-agent kan udføre `xgauntlet task 
 
 - 2026-11-22: Oprettet draft-opgavepakke for human-only spærring af `task bind`/`unbind` og sikker deterministisk primary-checkout fallback under ADR 0014 addendum.
 - 2026-11-22: Aktiveret som ACTIVE med dedikeret `reason_code: 4041` for human-only `task bind`/`unbind` og direkte `WriteFile`/shell-mutation af `.xgauntlet/active_task`, sideeffektfri `doctor`-kompatibel primary-fallback (`!workspace.join(".git").is_file()`), samt tilretning af AC4-testsuiten.
+- 2026-11-22: Implementeret, rekompileret WASM policy-komponent, bestået alle 6 obligatoriske verifikationslag (`architecture`, `format`, `lint`, `unit`, `npm`, `invariants`) og forseglet som `DONE`.
 
 ---
 

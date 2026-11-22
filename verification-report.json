@@ -4,39 +4,38 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "107-plugin-unpinned-hooks-and-doctor-drift-diagnostics",
-    "task_title": "Task 107: Unpinned Plugin Hook Paths & Extended Doctor Drift Diagnostics",
-    "task_digest": "b193c75527636395e39cc17fba84f1f55bfd183cc475067b0d88239d2a3979b4",
+    "task_id": "108-human-only-task-bind-and-safe-primary-fallback",
+    "task_title": "Task 108: Human-Only `task bind`/`unbind` Policy & Safe Primary Checkout Fallback",
+    "task_digest": "a992e2b2e42117c60ae60ea4834fcb9bba98d8ba72034a4d632510a5147912e6",
     "acceptance_criteria": [
-      "**AC1 (Unpinned `hooks.json` i `plugin install`)**: `install_into_directory` i `crates/xgauntlet-core/src/features/plugin/installer.rs` registrerer aldrig en version-pinnet cache-sti (`~/.cache/xgauntlet/vX.Y.Z/...`, `$XDG_CACHE_HOME/xgauntlet/vX.Y.Z/...` eller `%LOCALAPPDATA%\\xgauntlet\\vX.Y.Z\\...`) i global `hooks.json`, men anvender den stabile launcher-kommando (`xgauntlet hook antigravity` / `xgauntlet telemetry --format antigravity-hook`), medmindre en eksplicit ikke-cachet, stabil binærsti er påkrævet.",
-      "**AC2 (`doctor` — Global plugin version-drift & pinnede hook-stier)**: `check_harnesses` i `crates/xgauntlet-core/src/features/doctor/checks/harnesses.rs` sammenligner `version` i installeret global `plugin.json` mod `crate::VERSION` og inspicerer global `hooks.json` for version-pinnede cache-stier; ved afvigelse udstedes `DoctorCheckStatus::Warn` med handlingsorienteret remediation (`xgauntlet plugin install --force`).",
-      "**AC3 (`doctor` — Dobbelt-hooks mellem repo `.agents/hooks.json` og global plugin)**: `check_harnesses(workspace)` opdager når både workspace-lokal `.agents/hooks.json` og den globale plugin-`hooks.json` aktivt registrerer `xgauntlet hook`/`xgauntlet telemetry`, og udsteder `Warn` med klar vejledning om deduplikering.",
-      "**AC4 (`doctor` — Stale `.xgauntlet/active_task` & forældet lokal HUD-skabelon)**: `check_governance` i `crates/xgauntlet-core/src/features/doctor/checks/governance.rs` udsteder `Warn` med `StaleTaskBinding::warning_message()`, hvis `.xgauntlet/active_task` peger på en terminal eller manglende opgave, og udsteder `Warn`, hvis `.agents/AGENTS.md` indeholder en lokal HUD-skabelon (`Standard Response HUD Protocol` / `**Status**:` med `Phase:`/`Gauntlet:`) uden `Session:`-feltet (uden falsk positiv på slanke projektfiler uden duplikeret HUD-skabelon jf. Task 110).",
-      "**AC5 (Isolerede tests & Living Spec ved aktivering)**: Dedikerede tests i `crates/xgauntlet-core/tests/task_107_plugin_and_doctor_drift_test.rs` dækker AC1–AC4 med midlertidige HOME/workspace-fixtures uden at påvirke udviklerens globale `~/.gemini`-mappe; ved aktivering af opgaven oprettes/bindes relevant living feature spec jf. ADR 0013."
+      "**AC1 (Human-only `task bind` / `task unbind` & `.xgauntlet/active_task` i WASM Policy Engine)**: I `crates/gauntlet-policy-engine/src/command.rs` og `lib.rs` (samt rekompileret `crates/xgauntlet-core/wasm/gauntlet_policy.wasm`) afvises `task bind` og `task unbind` (via `xgauntlet`, `npx [flags] xgauntlet`, `cargo run ... --`, `node ...xgauntlet.js ...`, samt i sammensatte kæder) og direkte mutationer af `.xgauntlet/active_task` (via `WriteFile` uanset `allowed_scopes` eller shell-kommandoer/redirections/inline-fortolkere) med `DecisionVerdict::Deny` og `reason_code: 4041` **både** når `has_active_task == false` og når `has_active_task == true`, med klar human-only fejlforklaring og terminal-recovery-besked i `crates/xgauntlet-core/src/features/adapters/mod.rs` (hvor `format_recovery_hint_for_workspace` aldrig må overskrive `4041` med stale-binding-tekst, og `4031..=4032` præciserer at kun brugeren må køre `xgauntlet task bind`).",
+      "**AC2 (Bevarelse af read-only `task list` / `task status`)**: `xgauntlet task list` og `xgauntlet task status` (samt `npx xgauntlet` / `cargo run -p xgauntlet-cli --`) forbliver tilladt via `is_safe_xgauntlet_invocation` både uden aktiv task (`has_active_task == false`) og med aktiv task.",
+      "**AC3 (Sikker deterministisk fallback i `resolve_active_task_path`)**: I `crates/xgauntlet-core/src/features/tasks/parser.rs` falder `resolve_active_task_path` tilbage til den eneste `ACTIVE` task, **hvis og kun hvis**:",
+      "**AC4 (ADR 0014 Addendum, Living Specs & Opdaterede Tests)**: Tilføj addendum til `docs/adr/0014-worktree-isolated-multi-agent-and-subagent-supervision.md`, synkronisér `specs/tasks.md` og `specs/adapters.md`, tilføj dedikeret testsuite `crates/xgauntlet-core/tests/task_108_human_only_bind_and_fallback_test.rs`, opdatér de berørte Task 100-assertions i `policy_engine_test.rs`, `hook_policy_and_telemetry_test.rs` og `multi_agent_worktree_test.rs` (`test_task_100_ac2_stale_binding_diagnostics_and_recovery_hints` til fail-closed 2-aktive-opgaver scenarie), og bekræft at `multi_agent_worktree_test.rs` passerer."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "8f8bbdc835971fbd946f12655bb14f82b87fd8b5a68f6233cf4ec3c188ece258",
-    "source_manifest_digest_pre": "1d7e8fcabdc7612527915c5736f284edab90e3b8c5367ca6c38e9971e8e9d349",
-    "source_manifest_digest_post": "94f6cbbe42d90fa482a2b362162a3070c23696209274f54d5b579d076c571ee1",
+    "source_content_digest": "0e5b22e33dbacae5379b1c88f4f3feaf215decea36349e0f3e83c21efd4d2eb4",
+    "source_manifest_digest_pre": "4886b1d8627201c00c0d838a0c9eae36aa48598f47473e5e485ab09c83942bcd",
+    "source_manifest_digest_post": "4886b1d8627201c00c0d838a0c9eae36aa48598f47473e5e485ab09c83942bcd",
     "config_digest": "dde597c234dba4b45d0f42f26c8dd085b7fac67f51630f037322f619223b2eee",
-    "task_digest": "b193c75527636395e39cc17fba84f1f55bfd183cc475067b0d88239d2a3979b4",
-    "policy_digest": "b8172e3bbe22787af4a28bcafe163b663845b3db3ad7ca03b9b2175989065de5",
+    "task_digest": "a992e2b2e42117c60ae60ea4834fcb9bba98d8ba72034a4d632510a5147912e6",
+    "policy_digest": "919e9dab3348d6c47d736dca6b6fbfc6d056361bbbf0eed5520acd3e51dbb396",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 347,
+    "included_files_count": 348,
     "vcs": {
       "type": "git",
-      "head": "1113308",
-      "commit": "1113308",
-      "is_dirty": false
+      "head": "8616fc0",
+      "commit": "8616fc0",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-11-22T17:02:50Z",
-    "finished_at": "2026-11-22T17:03:55Z",
-    "total_duration_seconds": 65.172335271,
+    "started_at": "2026-11-22T19:09:25Z",
+    "finished_at": "2026-11-22T19:10:36Z",
+    "total_duration_seconds": 71.450479363,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -49,16 +48,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.092260787,
+      "duration_seconds": 0.094930807,
       "optional": false,
       "passed": true,
-      "log_digest": "e26ec0f2c9d7cc6df6d2f68154088814580b176cda60852251594d15bf1a939f"
+      "log_digest": "258c54fa0139c21b67d64f90521f3127d4d2e0ffdb0e5e3303a009675fca9750"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.283027659,
+      "duration_seconds": 0.289630815,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -67,43 +66,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.088065255,
+      "duration_seconds": 0.888037137,
       "optional": false,
       "passed": true,
-      "log_digest": "ee1d3fffa2022e962e63e0dbe4d35c9c198450a20c29fc09030f635dbb38bfcd"
+      "log_digest": "7a6e7a9280cd1861fc139176aeda1c496a4f6e0f78ebe9fda7218716fb00533c"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 63.610732296,
+      "duration_seconds": 69.081499619,
       "optional": false,
       "passed": true,
-      "log_digest": "40c2f0fb10927b9ca0f54e6f8d5406081039747a875e7d3147462d186b62e850"
+      "log_digest": "4500151786627f1f3a224cfd2aa68a1c40743e697de9448c1793cb230a1e0e67"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.848752162,
+      "duration_seconds": 0.871977451,
       "optional": false,
       "passed": true,
-      "log_digest": "2d6a42b5eabf486f94efb7773058dfb43c0ee815e48effb306d5d5baa9249fbb"
+      "log_digest": "d75e1da2abdaafc03ba22dbb0ca3f2abffcc1b7bfe36a4f267a3f5b6243ef50b"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.07143953,
+      "duration_seconds": 0.066050132,
       "optional": false,
       "passed": true,
-      "log_digest": "a5308d9737dffa6f8a3704346539c736e094e5996dada462c4e145c5900dfc17"
+      "log_digest": "35af2529f7e62037c0d898bd1e85a58e5093ebacde203583d38b4b7b5b2f25b4"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.015487907,
+      "duration_seconds": 0.009685101,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2258,10 +2257,53 @@
         "commit_oid": "1c477d85d968d45ed91d8edba1922bfd3cdd8f8d",
         "timestamp": "2026-11-22T17:39:16Z",
         "digest": "8013f2d041ff29ccfe454ead1acf074364c07e08caf354e07fa2eebf4c0dd146"
+      },
+      {
+        "session_nonce": "sess-8616fc04",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "8616fc04e63414611d9b16cfa9dd8febcd955aaf",
+        "timestamp": "2026-11-22T17:41:59Z",
+        "digest": "51809256052cff4c55b4da6dd713eee38cca9ef99ea94a1d8f71647aa7b57723"
       }
     ]
   },
   "test_provenance": [
+    {
+      "test_identifier": "test_ac1_human_only_task_bind_unbind_denied_with_4041",
+      "failure_output": "Verified in RED checkpoint commit 1c477d8",
+      "failure_digest": "04bac50d50da22486c47ba44bb2b618a2528a70a26512ad3039910e490a8613e",
+      "verified_at": "2026-11-22T18:39:16+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac1_direct_active_task_file_mutations_denied_with_4041",
+      "failure_output": "Verified in RED checkpoint commit 1c477d8",
+      "failure_digest": "04bac50d50da22486c47ba44bb2b618a2528a70a26512ad3039910e490a8613e",
+      "verified_at": "2026-11-22T18:39:16+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac1_adapter_hook_human_only_recovery_does_not_contradict_with_stale_binding",
+      "failure_output": "Verified in RED checkpoint commit 1c477d8",
+      "failure_digest": "04bac50d50da22486c47ba44bb2b618a2528a70a26512ad3039910e490a8613e",
+      "verified_at": "2026-11-22T18:39:16+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac2_read_only_task_list_and_status_remain_allowed",
+      "failure_output": "Verified in RED checkpoint commit 1c477d8",
+      "failure_digest": "04bac50d50da22486c47ba44bb2b618a2528a70a26512ad3039910e490a8613e",
+      "verified_at": "2026-11-22T18:39:16+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac3_primary_checkout_fallback_terminal_and_fail_closed_boundaries",
+      "failure_output": "Verified in RED checkpoint commit 1c477d8",
+      "failure_digest": "04bac50d50da22486c47ba44bb2b618a2528a70a26512ad3039910e490a8613e",
+      "verified_at": "2026-11-22T18:39:16+01:00",
+      "status": "red_checkpoint_verified"
+    },
     {
       "test_identifier": "test_ac1_plugin_install_unpins_versioned_cache_paths",
       "failure_output": "Verified in RED checkpoint commit b967db4",
@@ -4326,41 +4368,6 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
-    },
-    {
-      "test_identifier": "test_ac1_human_only_task_bind_unbind_denied_with_4041",
-      "failure_output": "Verified in RED checkpoint commit 1c477d8",
-      "failure_digest": "04bac50d50da22486c47ba44bb2b618a2528a70a26512ad3039910e490a8613e",
-      "verified_at": "2026-11-22T18:39:16+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac1_direct_active_task_file_mutations_denied_with_4041",
-      "failure_output": "Verified in RED checkpoint commit 1c477d8",
-      "failure_digest": "04bac50d50da22486c47ba44bb2b618a2528a70a26512ad3039910e490a8613e",
-      "verified_at": "2026-11-22T18:39:16+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac1_adapter_hook_human_only_recovery_does_not_contradict_with_stale_binding",
-      "failure_output": "Verified in RED checkpoint commit 1c477d8",
-      "failure_digest": "04bac50d50da22486c47ba44bb2b618a2528a70a26512ad3039910e490a8613e",
-      "verified_at": "2026-11-22T18:39:16+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac2_read_only_task_list_and_status_remain_allowed",
-      "failure_output": "Verified in RED checkpoint commit 1c477d8",
-      "failure_digest": "04bac50d50da22486c47ba44bb2b618a2528a70a26512ad3039910e490a8613e",
-      "verified_at": "2026-11-22T18:39:16+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac3_primary_checkout_fallback_terminal_and_fail_closed_boundaries",
-      "failure_output": "Verified in RED checkpoint commit 1c477d8",
-      "failure_digest": "04bac50d50da22486c47ba44bb2b618a2528a70a26512ad3039910e490a8613e",
-      "verified_at": "2026-11-22T18:39:16+01:00",
-      "status": "red_checkpoint_verified"
     }
   ]
 }
