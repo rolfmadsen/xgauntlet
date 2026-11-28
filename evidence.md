@@ -322,6 +322,7 @@
 | `sess-e02c9aaf` | `TDD Craftsman` | `GREEN` | `e02c9aa` | `2026-11-28T16:34:13Z` | `VALID` |
 | `sess-bf84edfb` | `Software Engineer` | `DONE` | `bf84edf` | `2026-11-28T16:38:38Z` | `VALID` |
 | `sess-634ea1c6` | `System Architect` | `SPEC` | `634ea1c` | `2026-11-28T16:47:13Z` | `VALID` |
+| `sess-d360a578` | `TDD Craftsman` | `RED` | `d360a57` | `2026-11-28T16:48:00Z` | `VALID` |
 
 ---
 
@@ -643,5 +644,12 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_verify_incomplete_prints_unresolved_criteria_and_early_warning` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_verify_failed_layer_prints_tail_lines_and_log_file_path` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_verify_timeout_margin_warning_at_85_percent` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_ac4_invariants_denominator_uses_configured_gauntlet_layers` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_streaming_capture_preserves_partial_output_and_writes_log_on_timeout` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_streaming_capture_does_not_deadlock_on_large_stdout_and_stderr` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_layer_result_records_configured_timeout_seconds` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
 
 ---

@@ -4,9 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use xgauntlet_core::features::gauntlet::{
-    execute_layer, LayerDefinition, LayerExecutionStatus,
-};
+use xgauntlet_core::features::gauntlet::{execute_layer, LayerDefinition, LayerExecutionStatus};
 
 static TEST_COUNTER: AtomicU64 = AtomicU64::new(1);
 
@@ -81,7 +79,11 @@ async fn test_streaming_capture_preserves_partial_output_and_writes_log_on_timeo
     );
 
     let log_path = tmp.path().join(".xgauntlet/logs/slow-layer.log");
-    assert!(log_path.is_file(), "Expected timeout log file at {:?}", log_path);
+    assert!(
+        log_path.is_file(),
+        "Expected timeout log file at {:?}",
+        log_path
+    );
     let log_content = fs::read_to_string(&log_path).unwrap();
     assert!(
         log_content.contains("STREAM_LINE_ALPHA"),

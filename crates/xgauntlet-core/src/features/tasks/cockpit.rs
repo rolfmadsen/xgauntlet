@@ -246,7 +246,22 @@ pub fn evaluate_verification_summary(
         };
     };
 
-    let total_checks = report.checks.len();
+    let configured_layers =
+        if workspace.join("gauntlet.toml").is_file() || workspace.join("gauntlet.json").is_file() {
+            crate::features::config::GauntletConfig::load(workspace)
+                .ok()
+                .map(|cfg| cfg.layers.len())
+                .filter(|&n| n > 0)
+        } else {
+            None
+        };
+    let total_checks = if !report.checks.is_empty() {
+        configured_layers
+            .map(|n| n.max(report.checks.len()))
+            .unwrap_or_else(|| report.checks.len())
+    } else {
+        report.checks.len()
+    };
     let passed_checks = report
         .checks
         .iter()

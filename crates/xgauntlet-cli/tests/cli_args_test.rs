@@ -155,7 +155,11 @@ fn test_cli_task_new_bugfix_one_liner_with_scope_and_test() {
     let _ = std::fs::remove_dir_all(&ws);
 }
 
-fn create_verify_test_workspace(label: &str, gauntlet_toml: &str, criteria_lines: &str) -> std::path::PathBuf {
+fn create_verify_test_workspace(
+    label: &str,
+    gauntlet_toml: &str,
+    criteria_lines: &str,
+) -> std::path::PathBuf {
     let count = TEST_COUNTER.fetch_add(1, Ordering::Relaxed);
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -209,7 +213,13 @@ fn test_verify_incomplete_prints_unresolved_criteria_and_early_warning() {
     );
 
     let out = Command::new(bin)
-        .args(["verify", "--task", "001", "--workspace", ws.to_str().unwrap()])
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--workspace",
+            ws.to_str().unwrap(),
+        ])
         .output()
         .expect("failed to execute xgauntlet verify");
     assert!(!out.status.success());
@@ -255,7 +265,13 @@ fn test_verify_failed_layer_prints_tail_lines_and_log_file_path() {
     let ws = create_verify_test_workspace("verify_tail", toml, "- [x] Done\n");
 
     let out = Command::new(bin)
-        .args(["verify", "--task", "001", "--workspace", ws.to_str().unwrap()])
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--workspace",
+            ws.to_str().unwrap(),
+        ])
         .output()
         .expect("failed to execute xgauntlet verify");
     assert!(!out.status.success());
@@ -287,7 +303,13 @@ fn test_verify_timeout_margin_warning_at_85_percent() {
     let ws = create_verify_test_workspace("verify_margin", toml, "- [x] Done\n");
 
     let out = Command::new(bin)
-        .args(["verify", "--task", "001", "--workspace", ws.to_str().unwrap()])
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--workspace",
+            ws.to_str().unwrap(),
+        ])
         .output()
         .expect("failed to execute xgauntlet verify");
     let stdout = String::from_utf8_lossy(&out.stdout);

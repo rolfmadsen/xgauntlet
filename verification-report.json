@@ -2416,6 +2416,14 @@
         "commit_oid": "634ea1c686b4befe2385f01e564fd74b03eeff32",
         "timestamp": "2026-11-28T16:47:13Z",
         "digest": "25f2770f18ecbd33f53c38ee9069cfd8f4c275a6a791ea44207204d1bb921b8d"
+      },
+      {
+        "session_nonce": "sess-d360a578",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "d360a578cb98357d73dfd36d609df883456b3d29",
+        "timestamp": "2026-11-28T16:48:00Z",
+        "digest": "2158aeeecf9ed770745775b4b1b1edf45cfd910b97ad9a0452e508809b789fe4"
       }
     ]
   },
@@ -4617,6 +4625,55 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
+    },
+    {
+      "test_identifier": "test_verify_incomplete_prints_unresolved_criteria_and_early_warning",
+      "failure_output": "Verified in RED checkpoint commit d360a57",
+      "failure_digest": "dad3ef68fcc1acbf23c51c8ff5d00312fa2c7b09a67a4351c594c16ea6424d24",
+      "verified_at": "2026-11-28T17:48:00+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_verify_failed_layer_prints_tail_lines_and_log_file_path",
+      "failure_output": "Verified in RED checkpoint commit d360a57",
+      "failure_digest": "dad3ef68fcc1acbf23c51c8ff5d00312fa2c7b09a67a4351c594c16ea6424d24",
+      "verified_at": "2026-11-28T17:48:00+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_verify_timeout_margin_warning_at_85_percent",
+      "failure_output": "Verified in RED checkpoint commit d360a57",
+      "failure_digest": "dad3ef68fcc1acbf23c51c8ff5d00312fa2c7b09a67a4351c594c16ea6424d24",
+      "verified_at": "2026-11-28T17:48:00+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac4_invariants_denominator_uses_configured_gauntlet_layers",
+      "failure_output": "Verified in RED checkpoint commit d360a57",
+      "failure_digest": "dad3ef68fcc1acbf23c51c8ff5d00312fa2c7b09a67a4351c594c16ea6424d24",
+      "verified_at": "2026-11-28T17:48:00+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_streaming_capture_preserves_partial_output_and_writes_log_on_timeout",
+      "failure_output": "Verified in RED checkpoint commit d360a57",
+      "failure_digest": "dad3ef68fcc1acbf23c51c8ff5d00312fa2c7b09a67a4351c594c16ea6424d24",
+      "verified_at": "2026-11-28T17:48:00+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_streaming_capture_does_not_deadlock_on_large_stdout_and_stderr",
+      "failure_output": "Verified in RED checkpoint commit d360a57",
+      "failure_digest": "dad3ef68fcc1acbf23c51c8ff5d00312fa2c7b09a67a4351c594c16ea6424d24",
+      "verified_at": "2026-11-28T17:48:00+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_layer_result_records_configured_timeout_seconds",
+      "failure_output": "Verified in RED checkpoint commit d360a57",
+      "failure_digest": "dad3ef68fcc1acbf23c51c8ff5d00312fa2c7b09a67a4351c594c16ea6424d24",
+      "verified_at": "2026-11-28T17:48:00+01:00",
+      "status": "red_checkpoint_verified"
     }
   ]
 }

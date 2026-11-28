@@ -86,6 +86,23 @@ pub(crate) fn handle_verify(
     json: bool,
     harness: Option<&str>,
 ) -> anyhow::Result<()> {
+    if !json {
+        let pre_task = resolve_verify_task_id(workspace, task);
+        if let Ok(contract) = xgauntlet_core::resolve_task_contract(workspace, pre_task.as_deref())
+        {
+            if !contract.unresolved_criteria.is_empty() {
+                eprintln!(
+                    "\x1b[33m⚠️  Warning: Task '{}' has {} unresolved acceptance criteria (- [ ]); verification will finish as [INCOMPLETE]:\x1b[0m",
+                    contract.task_id,
+                    contract.unresolved_criteria.len()
+                );
+                for crit in &contract.unresolved_criteria {
+                    eprintln!("  \x1b[33m- [ ]\x1b[0m {}", crit);
+                }
+            }
+        }
+    }
+
     let ws_owned = workspace.to_path_buf();
     let task_owned = task.map(str::to_owned);
     let layer_owned = layer.map(str::to_owned);
@@ -108,7 +125,7 @@ pub(crate) fn handle_verify(
             std::env::current_dir()?.join(workspace)
         };
         let telemetry = xgauntlet_core::inspect_task_telemetry(&canonical_ws, task).ok();
-        let summary_body = format!(
+        let mut summary_body = format!(
             "Verification Verdict: {}\nExecuted checks: {} ({} passed, {} failed)",
             outcome.report.verdict,
             outcome.report.checks.len(),
@@ -125,6 +142,14 @@ pub(crate) fn handle_verify(
                 .filter(|c| c.status != xgauntlet_core::CheckStatus::Passed)
                 .count(),
         );
+        if outcome.report.verdict == xgauntlet_core::VerificationVerdict::Incomplete
+            && !outcome.report.task_contract.unresolved_criteria.is_empty()
+        {
+            summary_body.push_str("\nUnresolved criteria:");
+            for crit in &outcome.report.task_contract.unresolved_criteria {
+                summary_body.push_str(&format!("\n- [ ] {crit}"));
+            }
+        }
         match xgauntlet_core::HarnessKind::parse_alias(h) {
             Some(xgauntlet_core::HarnessKind::Antigravity) => {
                 let hud = telemetry
@@ -306,24 +331,21 @@ fn render_attestation_report(report: &xgauntlet_core::AttestationReport) {
     println!();
 }
 
-async fn run_verify(
-    workspace: &Path,
-    task_filter: Option<&str>,
-    save: bool,
-    layer_filter: Option<&str>,
-) -> anyhow::Result<xgauntlet_core::GauntletExecutionOutcome> {
-    let resolved_task = if let Some(t) = task_filter {
+fn resolve_verify_task_id(workspace: &Path, task_filter: Option<&str>) -> Option<String> {
+    if let Some(t) = task_filter {
         let tasks_dir = workspace.join("tasks");
         let mut target_id = t.to_string();
         if tasks_dir.is_dir() {
-            for entry in std::fs::read_dir(&tasks_dir)?.flatten() {
-                let p = entry.path();
-                if p.extension().is_some_and(|ext| ext == "md") {
-                    let stem = p.file_stem().and_then(|s| s.to_str()).unwrap_or("");
-                    let name = p.file_name().and_then(|s| s.to_str()).unwrap_or("");
-                    if stem == t || name == t || stem.starts_with(&format!("{t}-")) {
-                        target_id = stem.to_string();
-                        break;
+            if let Ok(entries) = std::fs::read_dir(&tasks_dir) {
+                for entry in entries.flatten() {
+                    let p = entry.path();
+                    if p.extension().is_some_and(|ext| ext == "md") {
+                        let stem = p.file_stem().and_then(|s| s.to_str()).unwrap_or("");
+                        let name = p.file_name().and_then(|s| s.to_str()).unwrap_or("");
+                        if stem == t || name == t || stem.starts_with(&format!("{t}-")) {
+                            target_id = stem.to_string();
+                            break;
+                        }
                     }
                 }
             }
@@ -331,7 +353,16 @@ async fn run_verify(
         Some(target_id)
     } else {
         xgauntlet_core::resolve_active_task_id(workspace)
-    };
+    }
+}
+
+async fn run_verify(
+    workspace: &Path,
+    task_filter: Option<&str>,
+    save: bool,
+    layer_filter: Option<&str>,
+) -> anyhow::Result<xgauntlet_core::GauntletExecutionOutcome> {
+    let resolved_task = resolve_verify_task_id(workspace, task_filter);
 
     let layers = if let Some(layer_name) = layer_filter {
         let config = xgauntlet_core::GauntletConfig::load(workspace)?;
@@ -368,6 +399,17 @@ fn render_verify_summary(outcome: &xgauntlet_core::GauntletExecutionOutcome, sav
         "Verdict: {} (Task: {})",
         badge, outcome.report.task_contract.task_id
     );
+    if outcome.report.verdict == xgauntlet_core::VerificationVerdict::Incomplete
+        && !outcome.report.task_contract.unresolved_criteria.is_empty()
+    {
+        println!(
+            "  - Unresolved criteria ({}):",
+            outcome.report.task_contract.unresolved_criteria.len()
+        );
+        for crit in &outcome.report.task_contract.unresolved_criteria {
+            println!("    \x1b[33m- [ ]\x1b[0m {}", crit);
+        }
+    }
     println!(
         "  - Self-mutation status:   {}",
         if outcome.is_self_mutated {
@@ -410,7 +452,7 @@ fn render_verify_summary(outcome: &xgauntlet_core::GauntletExecutionOutcome, sav
     );
 
     println!("  - Verification checks ({}):", outcome.report.checks.len());
-    for check in &outcome.report.checks {
+    for (idx, check) in outcome.report.checks.iter().enumerate() {
         let status_badge = if check.passed {
             "\x1b[32m[PASSED]\x1b[0m"
         } else if check.optional {
@@ -418,10 +460,57 @@ fn render_verify_summary(outcome: &xgauntlet_core::GauntletExecutionOutcome, sav
         } else {
             "\x1b[31m[FAILED]\x1b[0m"
         };
+        let layer_res = outcome
+            .gauntlet_report
+            .layers
+            .get(idx)
+            .filter(|l| l.name == check.name)
+            .or_else(|| {
+                outcome
+                    .gauntlet_report
+                    .layers
+                    .iter()
+                    .find(|l| l.name == check.name)
+            });
+        let margin_warning = layer_res
+            .filter(|l| {
+                l.status != xgauntlet_core::LayerExecutionStatus::TimedOut
+                    && l.timeout_seconds > 0.0
+                    && check.duration_seconds >= l.timeout_seconds * 0.85
+            })
+            .map(|l| {
+                let pct = (check.duration_seconds / l.timeout_seconds) * 100.0;
+                format!(
+                    "  \x1b[33m⚠️  {pct:.0}% of {:.1}s timeout\x1b[0m",
+                    l.timeout_seconds
+                )
+            })
+            .unwrap_or_default();
         println!(
-            "    {} {:<25} (exit: {}, duration: {:.3}s)",
-            status_badge, check.name, check.exit_code, check.duration_seconds
+            "    {} {:<25} (exit: {}, duration: {:.3}s){}",
+            status_badge, check.name, check.exit_code, check.duration_seconds, margin_warning
         );
+        if let Some(layer) = layer_res {
+            if !layer.passed {
+                let lines: Vec<&str> = layer.output.lines().collect();
+                if !lines.is_empty() {
+                    const TAIL_LINES: usize = 30;
+                    let start = lines.len().saturating_sub(TAIL_LINES);
+                    let tail = &lines[start..];
+                    println!(
+                        "      ↳ Output tail (last {} of {} lines):",
+                        tail.len(),
+                        lines.len()
+                    );
+                    for line in tail {
+                        println!("        | {line}");
+                    }
+                }
+                if let Some(ref log_path) = layer.log_file {
+                    println!("      ↳ Full log: {log_path}");
+                }
+            }
+        }
     }
 
     if !outcome.report.diagnostics.is_empty() {

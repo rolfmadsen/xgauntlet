@@ -2,15 +2,123 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use tokio::io::AsyncReadExt;
+use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::process::Command;
+use tokio::task::JoinHandle;
 
 use super::models::{
     GauntletReport, LayerDefinition, LayerExecutionStatus, LayerRequirement, LayerResult,
 };
 use crate::features::adapters::workspace::resolve_primary_repo_root;
 use crate::features::config::GauntletConfig;
+
+const MAX_CAPTURE_BYTES: usize = 4 * 1024 * 1024;
+const TAIL_TRUNCATION_BANNER: &str = "[... truncated earlier output ...]\n";
+
+struct BoundedTailBuffer {
+    buf: Vec<u8>,
+    max_bytes: usize,
+    truncated: bool,
+}
+
+impl BoundedTailBuffer {
+    fn new(max_bytes: usize) -> Self {
+        Self {
+            buf: Vec::new(),
+            max_bytes,
+            truncated: false,
+        }
+    }
+
+    fn push_chunk(&mut self, chunk: &[u8]) {
+        if self.max_bytes == 0 {
+            self.truncated = true;
+            return;
+        }
+        if chunk.len() >= self.max_bytes {
+            self.buf.clear();
+            self.buf
+                .extend_from_slice(&chunk[chunk.len() - self.max_bytes..]);
+            self.truncated = true;
+            return;
+        }
+        self.buf.extend_from_slice(chunk);
+        if self.buf.len() > self.max_bytes {
+            let excess = self.buf.len() - self.max_bytes;
+            self.buf.drain(..excess);
+            self.truncated = true;
+        }
+    }
+
+    fn to_lossy_string(&self) -> String {
+        let body = String::from_utf8_lossy(&self.buf);
+        if self.truncated {
+            format!("{TAIL_TRUNCATION_BANNER}{body}")
+        } else {
+            body.into_owned()
+        }
+    }
+}
+
+fn spawn_pipe_reader<R: AsyncRead + Unpin + Send + 'static>(
+    reader: Option<R>,
+    capture: Arc<Mutex<BoundedTailBuffer>>,
+) -> Option<JoinHandle<()>> {
+    let mut stream = reader?;
+    Some(tokio::spawn(async move {
+        let mut chunk = [0u8; 8192];
+        loop {
+            match stream.read(&mut chunk).await {
+                Ok(0) | Err(_) => break,
+                Ok(n) => {
+                    if let Ok(mut guard) = capture.lock() {
+                        guard.push_chunk(&chunk[..n]);
+                    }
+                }
+            }
+        }
+    }))
+}
+
+async fn drain_reader_handle(handle: Option<JoinHandle<()>>, grace: Duration) {
+    if let Some(mut h) = handle {
+        if tokio::time::timeout(grace, &mut h).await.is_err() {
+            h.abort();
+        }
+    }
+}
+
+fn sanitize_layer_log_stem(layer_name: &str) -> String {
+    let sanitized: String = layer_name
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    if sanitized.is_empty() {
+        "layer".to_string()
+    } else {
+        sanitized
+    }
+}
+
+fn write_layer_failure_log(cwd: &Path, layer_name: &str, content: &str) -> Option<String> {
+    let stem = sanitize_layer_log_stem(layer_name);
+    let logs_dir = cwd.join(".xgauntlet").join("logs");
+    if std::fs::create_dir_all(&logs_dir).is_err() {
+        return None;
+    }
+    let file_name = format!("{stem}.log");
+    let log_path = logs_dir.join(&file_name);
+    std::fs::write(&log_path, content).ok()?;
+    Some(format!(".xgauntlet/logs/{file_name}"))
+}
 
 /// Resolves a shared `CARGO_TARGET_DIR` pointing to `<primary_repo_root>/target` when
 /// running inside a linked git worktree with `multi_agent.share_cargo_target_dir = true`
@@ -56,6 +164,8 @@ pub async fn execute_layer(layer: &LayerDefinition, cwd: &Path) -> LayerResult {
             status: LayerExecutionStatus::Error,
             duration_seconds: 0.0,
             requirement: layer.requirement,
+            timeout_seconds: layer.timeout_seconds,
+            log_file: None,
         };
     }
 
@@ -91,56 +201,45 @@ pub async fn execute_layer(layer: &LayerDefinition, cwd: &Path) -> LayerResult {
                 },
                 duration_seconds: duration,
                 requirement: layer.requirement,
+                timeout_seconds: layer.timeout_seconds,
+                log_file: None,
             };
         }
     };
 
-    let stdout_handle = child.stdout.take();
-    let stderr_handle = child.stderr.take();
-    let mut stdout_buf = Vec::new();
-    let mut stderr_buf = Vec::new();
+    let capture = Arc::new(Mutex::new(BoundedTailBuffer::new(MAX_CAPTURE_BYTES)));
+    let out_task = spawn_pipe_reader(child.stdout.take(), Arc::clone(&capture));
+    let err_task = spawn_pipe_reader(child.stderr.take(), Arc::clone(&capture));
 
     let timeout_duration = Duration::from_secs_f64(layer.timeout_seconds.max(0.001));
 
     tokio::select! {
-        res = async {
-            let mut out_buf = Vec::new();
-            let mut err_buf = Vec::new();
-
-            let out_task = async {
-                if let Some(mut out) = stdout_handle {
-                    let _ = out.read_to_end(&mut out_buf).await;
-                }
-                out_buf
-            };
-
-            let err_task = async {
-                if let Some(mut err) = stderr_handle {
-                    let _ = err.read_to_end(&mut err_buf).await;
-                }
-                err_buf
-            };
-
-            let (o_buf, e_buf) = tokio::join!(out_task, err_task);
-            stdout_buf = o_buf;
-            stderr_buf = e_buf;
-
-            child.wait().await
-        } => {
+        res = child.wait() => {
             let duration = start_time.elapsed().as_secs_f64();
+            tokio::join!(
+                drain_reader_handle(out_task, Duration::from_millis(500)),
+                drain_reader_handle(err_task, Duration::from_millis(500)),
+            );
+            let combined = capture
+                .lock()
+                .map(|g| g.to_lossy_string())
+                .unwrap_or_default();
+
             match res {
                 Ok(status) => {
                     let mut exit_code = status.code().unwrap_or(if status.success() { 0 } else { 1 });
                     let mut passed = status.success();
-                    let stdout_str = String::from_utf8_lossy(&stdout_buf);
-                    let stderr_str = String::from_utf8_lossy(&stderr_buf);
-                    let combined = format!("{stdout_str}{stderr_str}");
                     if layer.fail_on_output && !combined.trim().is_empty() {
                         passed = false;
                         if exit_code == 0 {
                             exit_code = 1;
                         }
                     }
+                    let log_file = if !passed && !combined.trim().is_empty() {
+                        write_layer_failure_log(cwd, &layer.name, &combined)
+                    } else {
+                        None
+                    };
                     LayerResult {
                         name: layer.name.clone(),
                         exit_code,
@@ -153,35 +252,65 @@ pub async fn execute_layer(layer: &LayerDefinition, cwd: &Path) -> LayerResult {
                         },
                         duration_seconds: duration,
                         requirement: layer.requirement,
+                        timeout_seconds: layer.timeout_seconds,
+                        log_file,
                     }
                 }
                 Err(e) => {
+                    let msg = if combined.trim().is_empty() {
+                        format!("Layer process wait error: {e}")
+                    } else {
+                        format!("{combined}\nLayer process wait error: {e}")
+                    };
+                    let log_file = write_layer_failure_log(cwd, &layer.name, &msg);
                     LayerResult {
                         name: layer.name.clone(),
                         exit_code: 1,
                         passed: false,
-                        output: format!("Layer process wait error: {e}"),
+                        output: msg,
                         status: LayerExecutionStatus::Error,
                         duration_seconds: duration,
                         requirement: layer.requirement,
+                        timeout_seconds: layer.timeout_seconds,
+                        log_file,
                     }
                 }
             }
         }
         _ = tokio::time::sleep(timeout_duration) => {
             let _ = child.start_kill();
+            let _ = tokio::time::timeout(Duration::from_millis(250), child.wait()).await;
             let duration = start_time.elapsed().as_secs_f64();
+            tokio::join!(
+                drain_reader_handle(out_task, Duration::from_millis(200)),
+                drain_reader_handle(err_task, Duration::from_millis(200)),
+            );
+            let partial = capture
+                .lock()
+                .map(|g| g.to_lossy_string())
+                .unwrap_or_default();
+            let timeout_msg = format!(
+                "Layer '{}' timed out after {:.2}s",
+                layer.name, layer.timeout_seconds
+            );
+            let combined = if partial.trim().is_empty() {
+                timeout_msg
+            } else if partial.ends_with('\n') {
+                format!("{partial}{timeout_msg}")
+            } else {
+                format!("{partial}\n{timeout_msg}")
+            };
+            let log_file = write_layer_failure_log(cwd, &layer.name, &combined);
             LayerResult {
                 name: layer.name.clone(),
                 exit_code: 124,
                 passed: false,
-                output: format!(
-                    "Layer '{}' timed out after {:.2}s",
-                    layer.name, layer.timeout_seconds
-                ),
+                output: combined,
                 status: LayerExecutionStatus::TimedOut,
                 duration_seconds: duration,
                 requirement: layer.requirement,
+                timeout_seconds: layer.timeout_seconds,
+                log_file,
             }
         }
     }

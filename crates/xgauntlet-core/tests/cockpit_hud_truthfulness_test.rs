@@ -9,7 +9,9 @@ use xgauntlet_core::features::evidence::{
     save_verification_report, CheckStatus, CheckSummary, VerificationReport, VerificationVerdict,
 };
 use xgauntlet_core::features::scaffold::generate_templates_for_workspace_with_options;
-use xgauntlet_core::features::tasks::cockpit::{collect_git_details, evaluate_verification_summary};
+use xgauntlet_core::features::tasks::cockpit::{
+    collect_git_details, evaluate_verification_summary,
+};
 use xgauntlet_core::features::tasks::inspect_task_telemetry;
 use xgauntlet_core::features::telemetry::{SessionHealth, SessionHealthStatus};
 use xgauntlet_core::HarnessAdapter;
@@ -610,13 +612,7 @@ fn test_ac3_render_box_card_and_agents_md_cadence_truthfulness() {
 fn test_ac4_invariants_denominator_uses_configured_gauntlet_layers() {
     let ws = make_temp_dir("invariants_denom");
     init_git_repo(&ws);
-    write_task(
-        &ws,
-        "113-denom",
-        "active",
-        &[],
-        &["- [x] Criteria done"],
-    );
+    write_task(&ws, "113-denom", "active", &[], &["- [x] Criteria done"]);
     fs::write(
         ws.join("gauntlet.toml"),
         "stack = \"rust\"\n\

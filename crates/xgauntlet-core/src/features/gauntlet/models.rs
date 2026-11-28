@@ -96,6 +96,10 @@ pub struct LayerResult {
     pub status: LayerExecutionStatus,
     pub duration_seconds: f64,
     pub requirement: LayerRequirement,
+    #[serde(default)]
+    pub timeout_seconds: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub log_file: Option<String>,
 }
 
 /// Consolidated execution report from running verification layers.
