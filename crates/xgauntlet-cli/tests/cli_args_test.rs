@@ -154,3 +154,152 @@ fn test_cli_task_new_bugfix_one_liner_with_scope_and_test() {
 
     let _ = std::fs::remove_dir_all(&ws);
 }
+
+fn create_verify_test_workspace(label: &str, gauntlet_toml: &str, criteria_lines: &str) -> std::path::PathBuf {
+    let count = TEST_COUNTER.fetch_add(1, Ordering::Relaxed);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let ws = std::env::temp_dir().join(format!(
+        "xgauntlet_cli_{label}_{}_{count}_{nanos}",
+        std::process::id(),
+    ));
+    std::fs::create_dir_all(ws.join("tasks")).unwrap();
+    std::fs::write(
+        ws.join("CONTEXT.md"),
+        "**Task**:\nAn executable unit of work.\n_Avoid_: Ticket.\n",
+    )
+    .unwrap();
+    std::fs::write(ws.join("gauntlet.toml"), gauntlet_toml).unwrap();
+    std::fs::write(
+        ws.join("tasks/001-demo.md"),
+        format!(
+            "---\n\
+             type: Task Package\n\
+             title: \"Task 001: Demo\"\n\
+             description: \"CLI verify diagnostics test\"\n\
+             status: active\n\
+             intent: enhancement\n\
+             generated: {{ by: process:test, at: \"2026-11-28T17:00:00Z\" }}\n\
+             tags: [verify]\n\
+             ---\n\n\
+             # Task 001: Demo\n\n\
+             **Status**: `ACTIVE`\n\n\
+             ## 📋 Acceptance Criteria\n{criteria_lines}\n\
+             ## 🚫 Must NOT\n- Never break stdout.\n"
+        ),
+    )
+    .unwrap();
+    ws
+}
+
+#[test]
+fn test_verify_incomplete_prints_unresolved_criteria_and_early_warning() {
+    let bin = env!("CARGO_BIN_EXE_xgauntlet");
+    let toml = if cfg!(windows) {
+        "stack = \"rust\"\n[[layers]]\nname = \"ok\"\ncommand = [\"cmd\", \"/C\", \"echo ok\"]\ntimeout_seconds = 10.0\n"
+    } else {
+        "stack = \"rust\"\n[[layers]]\nname = \"ok\"\ncommand = [\"echo\", \"ok\"]\ntimeout_seconds = 10.0\n"
+    };
+    let ws = create_verify_test_workspace(
+        "verify_incomplete",
+        toml,
+        "- [ ] Must print exact unresolved reason\n- [x] Already done\n",
+    );
+
+    let out = Command::new(bin)
+        .args(["verify", "--task", "001", "--workspace", ws.to_str().unwrap()])
+        .output()
+        .expect("failed to execute xgauntlet verify");
+    assert!(!out.status.success());
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stdout.contains("[INCOMPLETE]") && stdout.contains("Must print exact unresolved reason"),
+        "stdout must explain [INCOMPLETE] with unresolved_criteria, got:\n{stdout}"
+    );
+    assert!(
+        stderr.contains("Must print exact unresolved reason"),
+        "stderr must emit early warning for unresolved criteria, got:\n{stderr}"
+    );
+
+    let json_out = Command::new(bin)
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--workspace",
+            ws.to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .expect("failed to execute xgauntlet verify --json");
+    assert!(!json_out.status.success());
+    let json_stdout = String::from_utf8_lossy(&json_out.stdout);
+    let parsed: serde_json::Value = serde_json::from_str(&json_stdout)
+        .unwrap_or_else(|e| panic!("--json stdout must remain valid JSON ({e}):\n{json_stdout}"));
+    assert_eq!(parsed["verdict"], "INCOMPLETE");
+
+    let _ = std::fs::remove_dir_all(&ws);
+}
+
+#[test]
+fn test_verify_failed_layer_prints_tail_lines_and_log_file_path() {
+    let bin = env!("CARGO_BIN_EXE_xgauntlet");
+    let toml = if cfg!(windows) {
+        "stack = \"rust\"\n[[layers]]\nname = \"noisy-fail\"\ncommand = [\"cmd\", \"/C\", \"for /L %i in (1,1,40) do @echo TAIL_LINE_%i & exit /b 1\"]\ntimeout_seconds = 10.0\n"
+    } else {
+        "stack = \"rust\"\n[[layers]]\nname = \"noisy-fail\"\ncommand = [\"sh\", \"-c\", \"i=1; while [ $i -le 40 ]; do printf 'TAIL_LINE_%02d\\n' $i; i=$((i+1)); done; exit 1\"]\ntimeout_seconds = 10.0\n"
+    };
+    let ws = create_verify_test_workspace("verify_tail", toml, "- [x] Done\n");
+
+    let out = Command::new(bin)
+        .args(["verify", "--task", "001", "--workspace", ws.to_str().unwrap()])
+        .output()
+        .expect("failed to execute xgauntlet verify");
+    assert!(!out.status.success());
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("TAIL_LINE_40"),
+        "stdout must include last lines of failed layer output, got:\n{stdout}"
+    );
+    assert!(
+        !stdout.contains("TAIL_LINE_01\n") && !stdout.contains("TAIL_LINE_1\n"),
+        "stdout must truncate earlier output to tail (~30 lines), got:\n{stdout}"
+    );
+    assert!(
+        stdout.contains(".xgauntlet/logs/"),
+        "stdout must print saved log file path, got:\n{stdout}"
+    );
+
+    let _ = std::fs::remove_dir_all(&ws);
+}
+
+#[test]
+fn test_verify_timeout_margin_warning_at_85_percent() {
+    let bin = env!("CARGO_BIN_EXE_xgauntlet");
+    let toml = if cfg!(windows) {
+        "stack = \"rust\"\n[[layers]]\nname = \"near-timeout\"\ncommand = [\"powershell\", \"-NoProfile\", \"-Command\", \"Start-Sleep -Milliseconds 450\"]\ntimeout_seconds = 0.50\n"
+    } else {
+        "stack = \"rust\"\n[[layers]]\nname = \"near-timeout\"\ncommand = [\"sleep\", \"0.45\"]\ntimeout_seconds = 0.50\n"
+    };
+    let ws = create_verify_test_workspace("verify_margin", toml, "- [x] Done\n");
+
+    let out = Command::new(bin)
+        .args(["verify", "--task", "001", "--workspace", ws.to_str().unwrap()])
+        .output()
+        .expect("failed to execute xgauntlet verify");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "near-timeout layer should pass; stdout:\n{stdout}\nstderr:\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        stdout.contains("[PASSED]") && stdout.contains("\x1b[33m") && stdout.contains("timeout"),
+        "passing layer at >=85% timeout must display yellow timeout margin warning, got:\n{stdout}"
+    );
+
+    let _ = std::fs::remove_dir_all(&ws);
+}

@@ -9,6 +9,7 @@ use xgauntlet_core::features::evidence::{
     save_verification_report, CheckStatus, CheckSummary, VerificationReport, VerificationVerdict,
 };
 use xgauntlet_core::features::scaffold::generate_templates_for_workspace_with_options;
+use xgauntlet_core::features::tasks::cockpit::{collect_git_details, evaluate_verification_summary};
 use xgauntlet_core::features::tasks::inspect_task_telemetry;
 use xgauntlet_core::features::telemetry::{SessionHealth, SessionHealthStatus};
 use xgauntlet_core::HarnessAdapter;
@@ -603,4 +604,80 @@ fn test_ac3_render_box_card_and_agents_md_cadence_truthfulness() {
     }
 
     let _ = fs::remove_dir_all(&box_ws);
+}
+
+#[test]
+fn test_ac4_invariants_denominator_uses_configured_gauntlet_layers() {
+    let ws = make_temp_dir("invariants_denom");
+    init_git_repo(&ws);
+    write_task(
+        &ws,
+        "113-denom",
+        "active",
+        &[],
+        &["- [x] Criteria done"],
+    );
+    fs::write(
+        ws.join("gauntlet.toml"),
+        "stack = \"rust\"\n\
+         [[layers]]\nname = \"l1\"\ncommand = [\"echo\", \"1\"]\n\
+         [[layers]]\nname = \"l2\"\ncommand = [\"echo\", \"2\"]\n\
+         [[layers]]\nname = \"l3\"\ncommand = [\"echo\", \"3\"]\n\
+         [[layers]]\nname = \"l4\"\ncommand = [\"echo\", \"4\"]\n\
+         [[layers]]\nname = \"l5\"\ncommand = [\"echo\", \"5\"]\n",
+    )
+    .unwrap();
+    git_ok(&ws, &["add", "."]);
+    git_ok(&ws, &["commit", "-m", "feat(113): setup [GREEN]"]);
+
+    let head_oid = git_ok(&ws, &["rev-parse", "HEAD"]);
+    let mut rep = VerificationReport::new_local("113-denom");
+    rep.verdict = VerificationVerdict::Failed;
+    rep.workspace_state.vcs = Some(xgauntlet_core::features::evidence::VcsMetadata {
+        vcs_type: "git".to_string(),
+        head: "main".to_string(),
+        commit: head_oid,
+        is_dirty: false,
+    });
+    rep.checks = vec![
+        CheckSummary {
+            name: "l1".to_string(),
+            status: CheckStatus::Passed,
+            exit_code: 0,
+            duration_seconds: 0.1,
+            optional: false,
+            passed: true,
+            log_digest: "aaa".to_string(),
+        },
+        CheckSummary {
+            name: "l2".to_string(),
+            status: CheckStatus::Failed,
+            exit_code: 1,
+            duration_seconds: 0.2,
+            optional: false,
+            passed: false,
+            log_digest: "bbb".to_string(),
+        },
+    ];
+    save_verification_report(&ws, &rep).unwrap();
+
+    let (git, dirty_paths, _) = collect_git_details(&ws);
+    let summary = evaluate_verification_summary(&ws, Some("113-denom"), &git, &dirty_paths);
+    assert_eq!(summary.passed_checks, 1);
+    assert_eq!(
+        summary.total_checks, 5,
+        "Aborted gauntlet must use configured layer count (5) as denominator"
+    );
+
+    let telemetry = inspect_task_telemetry(&ws, None).unwrap();
+    assert_eq!(telemetry.invariants.as_deref(), Some("1/5 FAIL"));
+
+    // Without gauntlet.toml/gauntlet.json, denominator must fall back to report.checks.len()
+    fs::remove_file(ws.join("gauntlet.toml")).unwrap();
+    let (git2, dirty_paths2, _) = collect_git_details(&ws);
+    let fallback_summary =
+        evaluate_verification_summary(&ws, Some("113-denom"), &git2, &dirty_paths2);
+    assert_eq!(fallback_summary.total_checks, 2);
+
+    let _ = fs::remove_dir_all(&ws);
 }
