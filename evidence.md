@@ -326,6 +326,7 @@
 | `sess-d360a578` | `TDD Craftsman` | `RED` | `d360a57` | `2026-11-28T16:48:00Z` | `VALID` |
 | `sess-e1392bfd` | `TDD Craftsman` | `GREEN` | `e1392bf` | `2026-11-28T16:50:52Z` | `VALID` |
 | `sess-4481a1f2` | `Software Engineer` | `DONE` | `4481a1f` | `2026-11-28T17:02:06Z` | `VALID` |
+| `sess-96dea23b` | `System Architect` | `SPEC` | `96dea23` | `2026-11-28T17:20:53Z` | `VALID` |
 
 ---
 
