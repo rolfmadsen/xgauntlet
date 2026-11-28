@@ -1,20 +1,20 @@
 # Verification Report
 
-**Task ID**: `113-verify-incomplete-reasons-and-timeout-tail-logs`  
-**Task Title**: Task 113: Verify `[INCOMPLETE]`-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel  
+**Task ID**: `114-structural-god-file-detection`  
+**Task Title**: Task 114: Deterministisk Strukturel God-File Detektion (SLOC, Fan-Out & AST-Kohæsion)  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `1b72004bc7634d88a0f73bfbafb504617323fb8d48416d156b8adcda0fa912f1`  
-**Timestamp**: `2026-11-28T17:02:06Z`  
-**Head**: `4481a1f`  
-**Commit**: `4481a1f`  
+**Source Manifest Digest**: `c3a3b34aa260ecb750ec984efc6f5026dc1f5ba0ebb13b4a88afee55d0d0bf96`  
+**Timestamp**: `2026-11-28T20:44:28Z`  
+**Head**: `1162db2`  
+**Commit**: `1162db2`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 (`[INCOMPLETE]` årsagsudskrift):** `render_verify_summary` i `crates/xgauntlet-cli/src/handlers.rs` udskriver alle `unresolved_criteria` direkte i stdout, når `verdict == "INCOMPLETE"` (og udsteder en tidlig advarsel, hvis aktive kriterier stadig står som `- [ ]`).
-- [x] **AC2 (Streaming capture & hale-log ved fejl/timeout):** `runner.rs` fanger løbende stdout/stderr fra barneprocessen før timeout-kill, så både `[FAILED]` og `exit 124` timeout bevarer delvis output, skriver logfil under `.xgauntlet/logs/` og printer de sidste ~25–30 linjer + logfilsti i CLI-output.
-- [x] **AC3 (Timeout-margin advarsel >85 %):** Når `duration_seconds >= timeout_seconds * 0.85`, vises en tydelig gul advarsel ved laget i `xgauntlet verify`.
-- [x] **AC4 (Korrekt nævner i `Invariants: X/Y`):** Ved delvis/afbrudt verifikation beregnes nævneren ud fra de konfigurerede lag i `gauntlet.toml` fremfor kun længden af udførte `checks`.
+- [x] **AC1 (Discover & ADR 0015-godkendelse):** Discover-sparring gennemført, `CONTEXT.md` opdateret med nye domænebegreber, og `ADR 0015` godkendt (`status: accepted`) med klare grænser (`400` SLOC, `10` interne imports, `3` klynger) og eksplicit exemptions-model.
+- [x] **AC2 (Polyglot Produktions-SLOC & Intern Import Fan-Out):** Deterministisk SLOC-analyse (ekskl. blanklinjer, kommentarer, Python-docstrings og Rust `#[cfg(test)]`-blokke) og unik intern import-fan-out for alle 5 sprog (Rust, TypeScript/JS, Python, Go, Java).
+- [x] **AC3 (Polyglot LCOM4 Ansvarsklynger & Komposit God-File Gate):** Deterministisk klynge-analyse (LCOM4 connected components) for alle 5 sprog + komposit AND-gate (`production_sloc > max_production_sloc` OG [`internal_import_fan_out > max_internal_imports` ELLER `cohesion_clusters > max_cohesion_clusters`]) med ny `ArchitectureFindingCategory::StructuralGodFileDetected` og konkrete split-hints (klyngenavne + koblede interne moduler).
+- [x] **AC4 (Bagudkompatibel gauntlet.toml, ADR 0015-ratchets & Dogfooding):** Nye felter i `[architecture]` og `[[architecture.exemptions]]` understøttes i `parse_toml`/`render_toml`, eksisterende `max_file_lines`-tests forbliver grønne, god-file-ratchets valideres monotont jf. ADR 0015, og gaten aktiveres i `xgauntlet`s egen `gauntlet.toml`.
 
 ---
 
@@ -22,13 +22,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.090s` |
-| `format` | `PASSED` | `0` | `0.327s` |
-| `lint` | `PASSED` | `0` | `0.893s` |
-| `unit` | `PASSED` | `0` | `87.729s` |
-| `npm` | `PASSED` | `0` | `0.841s` |
-| `invariants` | `PASSED` | `0` | `0.082s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.014s` |
+| `architecture` | `PASSED` | `0` | `0.288s` |
+| `format` | `PASSED` | `0` | `0.305s` |
+| `lint` | `PASSED` | `0` | `0.117s` |
+| `unit` | `PASSED` | `0` | `84.584s` |
+| `npm` | `PASSED` | `0` | `0.893s` |
+| `invariants` | `PASSED` | `0` | `0.064s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.013s` |
 
 ---
 
@@ -328,6 +328,7 @@
 | `sess-4481a1f2` | `Software Engineer` | `DONE` | `4481a1f` | `2026-11-28T17:02:06Z` | `VALID` |
 | `sess-96dea23b` | `System Architect` | `SPEC` | `96dea23` | `2026-11-28T17:20:53Z` | `VALID` |
 | `sess-cf07f7c1` | `TDD Craftsman` | `RED` | `cf07f7c` | `2026-11-28T20:28:03Z` | `VALID` |
+| `sess-1162db27` | `TDD Craftsman` | `GREEN` | `1162db2` | `2026-11-28T20:39:50Z` | `VALID` |
 
 ---
 
@@ -335,6 +336,12 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_rust_production_sloc_excludes_comments_and_inline_cfg_test` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
+| `test_polyglot_sloc_and_internal_fan_out_across_ts_py_go_java` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
+| `test_rust_internal_import_fan_out_normalizes_modules_and_triggers_gate` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
+| `test_composite_and_gate_prevents_false_positives_on_short_or_cohesive_files` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
+| `test_polyglot_lcom4_cohesion_clusters_detect_god_files_in_all_5_languages` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
+| `test_config_roundtrip_legacy_exemption_non_immunity_and_adr_0015_ratchets` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
 | `test_cli_task_id_alias_supported_on_verify` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
 | `test_cli_task_id_alias_supported_on_check_spec` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
 | `test_cli_task_id_alias_supported_on_handoff` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
@@ -656,11 +663,5 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
-| `test_rust_production_sloc_excludes_comments_and_inline_cfg_test` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
-| `test_polyglot_sloc_and_internal_fan_out_across_ts_py_go_java` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
-| `test_rust_internal_import_fan_out_normalizes_modules_and_triggers_gate` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
-| `test_composite_and_gate_prevents_false_positives_on_short_or_cohesive_files` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
-| `test_polyglot_lcom4_cohesion_clusters_detect_god_files_in_all_5_languages` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
-| `test_config_roundtrip_legacy_exemption_non_immunity_and_adr_0015_ratchets` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
 
 ---

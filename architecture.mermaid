@@ -37,14 +37,21 @@ classDiagram
         +forbidden_tokens: Vec~String~
         +isolate_features: bool
         +layers: Vec~String~
+        +max_cohesion_clusters: Option~usize~
         +max_file_lines: Option~usize~
+        +max_internal_imports: Option~usize~
+        +max_production_sloc: Option~usize~
         +max_test_file_lines: Option~usize~
     }
 
     class ArchitectureExemption {
         +adr: String
+        +allow_god_file: bool
         +allow_imports: Vec~String~
+        +max_cohesion_clusters: Option~usize~
+        +max_internal_imports: Option~usize~
         +max_lines: Option~usize~
+        +max_production_sloc: Option~usize~
         +path: String
         +reason: String
     }
@@ -68,6 +75,7 @@ classDiagram
         ForbiddenTokenDetected
         RatchetBaselineUnreadable
         RatchetCeilingInflated
+        StructuralGodFileDetected
         TestFileExceedsMaxLines
     }
 
@@ -162,6 +170,10 @@ classDiagram
     }
 
     class CodexAdapter {
+    }
+
+    class CohesionCluster {
+        +symbols: Vec~String~
     }
 
     class ConfigValidationIssue {
@@ -542,6 +554,12 @@ classDiagram
         +name: String
     }
 
+    class StructuralMetrics {
+        +cohesion_clusters: Vec~CohesionCluster~
+        +internal_imports: Vec~String~
+        +production_sloc: usize
+    }
+
     class TaskContract {
         +acceptance_criteria: Vec~String~
         +task_digest: String
@@ -730,6 +748,7 @@ classDiagram
     ScaffoldResult *-- ScaffoldFileReport : files
     SpecReadinessReport *-- DiagnosticFinding : diagnostics
     StackProfile *-- LayerConfig : default_layers
+    StructuralMetrics *-- CohesionCluster : cohesion_clusters
     TaskPackageInfo *-- TaskStatus : status
     TopologyEdge *-- EdgeType : edge_type
     TopologyGraph *-- BlastRadiusReport : blast_radius

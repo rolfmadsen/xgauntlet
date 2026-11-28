@@ -4,38 +4,38 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "113-verify-incomplete-reasons-and-timeout-tail-logs",
-    "task_title": "Task 113: Verify `[INCOMPLETE]`-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel",
-    "task_digest": "cdcba6187efc48b46894d01d74108a1d69c04a0a5614385b0a1e0781a937af50",
+    "task_id": "114-structural-god-file-detection",
+    "task_title": "Task 114: Deterministisk Strukturel God-File Detektion (SLOC, Fan-Out & AST-Kohæsion)",
+    "task_digest": "e79ffd3e153b85794d6aeea5c86052212998bd6c45b7cf5e05c88b5e83037633",
     "acceptance_criteria": [
-      "**AC1 (`[INCOMPLETE]` årsagsudskrift):** `render_verify_summary` i `crates/xgauntlet-cli/src/handlers.rs` udskriver alle `unresolved_criteria` direkte i stdout, når `verdict == \"INCOMPLETE\"` (og udsteder en tidlig advarsel, hvis aktive kriterier stadig står som `- [ ]`).",
-      "**AC2 (Streaming capture & hale-log ved fejl/timeout):** `runner.rs` fanger løbende stdout/stderr fra barneprocessen før timeout-kill, så både `[FAILED]` og `exit 124` timeout bevarer delvis output, skriver logfil under `.xgauntlet/logs/` og printer de sidste ~25–30 linjer + logfilsti i CLI-output.",
-      "**AC3 (Timeout-margin advarsel >85 %):** Når `duration_seconds >= timeout_seconds * 0.85`, vises en tydelig gul advarsel ved laget i `xgauntlet verify`.",
-      "**AC4 (Korrekt nævner i `Invariants: X/Y`):** Ved delvis/afbrudt verifikation beregnes nævneren ud fra de konfigurerede lag i `gauntlet.toml` fremfor kun længden af udførte `checks`."
+      "**AC1 (Discover & ADR 0015-godkendelse):** Discover-sparring gennemført, `CONTEXT.md` opdateret med nye domænebegreber, og `ADR 0015` godkendt (`status: accepted`) med klare grænser (`400` SLOC, `10` interne imports, `3` klynger) og eksplicit exemptions-model.",
+      "**AC2 (Polyglot Produktions-SLOC & Intern Import Fan-Out):** Deterministisk SLOC-analyse (ekskl. blanklinjer, kommentarer, Python-docstrings og Rust `#[cfg(test)]`-blokke) og unik intern import-fan-out for alle 5 sprog (Rust, TypeScript/JS, Python, Go, Java).",
+      "**AC3 (Polyglot LCOM4 Ansvarsklynger & Komposit God-File Gate):** Deterministisk klynge-analyse (LCOM4 connected components) for alle 5 sprog + komposit AND-gate (`production_sloc > max_production_sloc` OG [`internal_import_fan_out > max_internal_imports` ELLER `cohesion_clusters > max_cohesion_clusters`]) med ny `ArchitectureFindingCategory::StructuralGodFileDetected` og konkrete split-hints (klyngenavne + koblede interne moduler).",
+      "**AC4 (Bagudkompatibel gauntlet.toml, ADR 0015-ratchets & Dogfooding):** Nye felter i `[architecture]` og `[[architecture.exemptions]]` understøttes i `parse_toml`/`render_toml`, eksisterende `max_file_lines`-tests forbliver grønne, god-file-ratchets valideres monotont jf. ADR 0015, og gaten aktiveres i `xgauntlet`s egen `gauntlet.toml`."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "140626b753b9598b3f35a36989f2418164f895f8020c37e139d3d5c572f0a426",
-    "source_manifest_digest_pre": "1b72004bc7634d88a0f73bfbafb504617323fb8d48416d156b8adcda0fa912f1",
-    "source_manifest_digest_post": "1b72004bc7634d88a0f73bfbafb504617323fb8d48416d156b8adcda0fa912f1",
-    "config_digest": "dde597c234dba4b45d0f42f26c8dd085b7fac67f51630f037322f619223b2eee",
-    "task_digest": "cdcba6187efc48b46894d01d74108a1d69c04a0a5614385b0a1e0781a937af50",
-    "policy_digest": "c9f6d2821bf4b2e71487101925981e4f37d5685679aad925c58c307b982ecc3e",
+    "source_content_digest": "6bf8bff06a16c44558db86fff5387ac553118fc9c151303ddd613012c66ba293",
+    "source_manifest_digest_pre": "c3a3b34aa260ecb750ec984efc6f5026dc1f5ba0ebb13b4a88afee55d0d0bf96",
+    "source_manifest_digest_post": "c3a3b34aa260ecb750ec984efc6f5026dc1f5ba0ebb13b4a88afee55d0d0bf96",
+    "config_digest": "5385e3c26893f6ad07a7b4a83a65e28afd345489a88ba3f454e793eec5dbb7ef",
+    "task_digest": "e79ffd3e153b85794d6aeea5c86052212998bd6c45b7cf5e05c88b5e83037633",
+    "policy_digest": "201d94ef1ed54a6bd8d71a9163e2888e6c9b57703cdb0c0e36987f4372dabd09",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 359,
+    "included_files_count": 370,
     "vcs": {
       "type": "git",
-      "head": "4481a1f",
-      "commit": "4481a1f",
-      "is_dirty": false
+      "head": "1162db2",
+      "commit": "1162db2",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-11-28T17:00:35Z",
-    "finished_at": "2026-11-28T17:02:06Z",
-    "total_duration_seconds": 90.13658116,
+    "started_at": "2026-11-28T20:43:02Z",
+    "finished_at": "2026-11-28T20:44:28Z",
+    "total_duration_seconds": 86.421822894,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -48,16 +48,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.090304539,
+      "duration_seconds": 0.288141169,
       "optional": false,
       "passed": true,
-      "log_digest": "f60faa77e3fd3f9c16d5f0a6d1eb297b1c2d198621e5fe9b8b204ebbabab73e2"
+      "log_digest": "bfb17d003a6b9844252d6c6373d9d2aa0d55891f0877d45d53aa3c42ae9d3bc0"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.327151105,
+      "duration_seconds": 0.30498198,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -66,34 +66,34 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.893083442,
+      "duration_seconds": 0.116673652,
       "optional": false,
       "passed": true,
-      "log_digest": "e085c5ec7adfc097ced6a3eb2261cb54120a3c2a6b769653fccee6c159cc8c3d"
+      "log_digest": "59639588a6f1826f129cbcd121edc07279dab94786f5fa5bde6b3439b2e845cc"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 87.729208537,
+      "duration_seconds": 84.583662302,
       "optional": false,
       "passed": true,
-      "log_digest": "4e2514cadeea2fd359d0ba3aa2ace758b2f7f0d90e141e5356fa40f57876cbe5"
+      "log_digest": "16213fee3a78402150092aaa5906a0ff44351ffc3fae2e18c8e5a9a683e06225"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.840935473,
+      "duration_seconds": 0.892991202,
       "optional": false,
       "passed": true,
-      "log_digest": "2199c5440653f3bc6429ae0d2445090a04fd97a64674ee78e399f47392ff01ac"
+      "log_digest": "1059aa0d135842afcc250772f7844bd4e2f517e79485a6f69dd135e06628b8ce"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.081731014,
+      "duration_seconds": 0.063981541,
       "optional": false,
       "passed": true,
       "log_digest": "50230b7c0a63b068a8f6a88f8e0b9da464e4f81e4ccfa5b02c07aaf68fde6c58"
@@ -102,7 +102,7 @@
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.014093485,
+      "duration_seconds": 0.012824642,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2457,10 +2457,60 @@
         "commit_oid": "cf07f7c195227ed984c14083680d6f37a75d35d6",
         "timestamp": "2026-11-28T20:28:03Z",
         "digest": "ddc722530083442b29b8dab8551d1c4d91513f1271a75e0d6e6aa7eab6652c05"
+      },
+      {
+        "session_nonce": "sess-1162db27",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "1162db27fd88e7fb9d8806c59b85a20a9ee79310",
+        "timestamp": "2026-11-28T20:39:50Z",
+        "digest": "7b7243ab87b57c9ca35595118e41353541159492010a10ec278357aae6e66c06"
       }
     ]
   },
   "test_provenance": [
+    {
+      "test_identifier": "test_rust_production_sloc_excludes_comments_and_inline_cfg_test",
+      "failure_output": "Verified in RED checkpoint commit cf07f7c",
+      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
+      "verified_at": "2026-11-28T21:28:03+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_polyglot_sloc_and_internal_fan_out_across_ts_py_go_java",
+      "failure_output": "Verified in RED checkpoint commit cf07f7c",
+      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
+      "verified_at": "2026-11-28T21:28:03+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_rust_internal_import_fan_out_normalizes_modules_and_triggers_gate",
+      "failure_output": "Verified in RED checkpoint commit cf07f7c",
+      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
+      "verified_at": "2026-11-28T21:28:03+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_composite_and_gate_prevents_false_positives_on_short_or_cohesive_files",
+      "failure_output": "Verified in RED checkpoint commit cf07f7c",
+      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
+      "verified_at": "2026-11-28T21:28:03+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_polyglot_lcom4_cohesion_clusters_detect_god_files_in_all_5_languages",
+      "failure_output": "Verified in RED checkpoint commit cf07f7c",
+      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
+      "verified_at": "2026-11-28T21:28:03+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_config_roundtrip_legacy_exemption_non_immunity_and_adr_0015_ratchets",
+      "failure_output": "Verified in RED checkpoint commit cf07f7c",
+      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
+      "verified_at": "2026-11-28T21:28:03+01:00",
+      "status": "red_checkpoint_verified"
+    },
     {
       "test_identifier": "test_cli_task_id_alias_supported_on_verify",
       "failure_output": "Verified in RED checkpoint commit d360a57",
@@ -4707,48 +4757,6 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
-    },
-    {
-      "test_identifier": "test_rust_production_sloc_excludes_comments_and_inline_cfg_test",
-      "failure_output": "Verified in RED checkpoint commit cf07f7c",
-      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
-      "verified_at": "2026-11-28T21:28:03+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_polyglot_sloc_and_internal_fan_out_across_ts_py_go_java",
-      "failure_output": "Verified in RED checkpoint commit cf07f7c",
-      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
-      "verified_at": "2026-11-28T21:28:03+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_rust_internal_import_fan_out_normalizes_modules_and_triggers_gate",
-      "failure_output": "Verified in RED checkpoint commit cf07f7c",
-      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
-      "verified_at": "2026-11-28T21:28:03+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_composite_and_gate_prevents_false_positives_on_short_or_cohesive_files",
-      "failure_output": "Verified in RED checkpoint commit cf07f7c",
-      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
-      "verified_at": "2026-11-28T21:28:03+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_polyglot_lcom4_cohesion_clusters_detect_god_files_in_all_5_languages",
-      "failure_output": "Verified in RED checkpoint commit cf07f7c",
-      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
-      "verified_at": "2026-11-28T21:28:03+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_config_roundtrip_legacy_exemption_non_immunity_and_adr_0015_ratchets",
-      "failure_output": "Verified in RED checkpoint commit cf07f7c",
-      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
-      "verified_at": "2026-11-28T21:28:03+01:00",
-      "status": "red_checkpoint_verified"
     }
   ]
 }

@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 114: Deterministisk Strukturel God-File Detektion (SLOC, Fan-Out & AST-Kohæsion)"
 description: "Design og implementer en deterministisk, zero-dependency komposit god-file-gate for alle 5 sprog (Rust, TS/JS, Python, Go, Java), baseret på produktions-SLOC, intern import-fan-out og LCOM4-kohæsionsklynger, med eksplicitte ADR 0015-exemptions og bagudkompatibilitet for max_file_lines."
-status: active
+status: done
 intent: enhancement
 feature: architecture
 spec_ref: "specs/architecture.md"
@@ -30,7 +30,7 @@ test_refs:
 
 # Task 114: Deterministisk Strukturel God-File Detektion (SLOC, Fan-Out & AST-Kohæsion)
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-28`
 
@@ -51,9 +51,9 @@ Rå `max_file_lines`-grænser fører ofte til Goodhart's Law over for LLM'er (me
 ## 📋 Acceptance Criteria
 
 - [x] **AC1 (Discover & ADR 0015-godkendelse):** Discover-sparring gennemført, `CONTEXT.md` opdateret med nye domænebegreber, og `ADR 0015` godkendt (`status: accepted`) med klare grænser (`400` SLOC, `10` interne imports, `3` klynger) og eksplicit exemptions-model.
-- [ ] **AC2 (Polyglot Produktions-SLOC & Intern Import Fan-Out):** Deterministisk SLOC-analyse (ekskl. blanklinjer, kommentarer, Python-docstrings og Rust `#[cfg(test)]`-blokke) og unik intern import-fan-out for alle 5 sprog (Rust, TypeScript/JS, Python, Go, Java).
-- [ ] **AC3 (Polyglot LCOM4 Ansvarsklynger & Komposit God-File Gate):** Deterministisk klynge-analyse (LCOM4 connected components) for alle 5 sprog + komposit AND-gate (`production_sloc > max_production_sloc` OG [`internal_import_fan_out > max_internal_imports` ELLER `cohesion_clusters > max_cohesion_clusters`]) med ny `ArchitectureFindingCategory::StructuralGodFileDetected` og konkrete split-hints (klyngenavne + koblede interne moduler).
-- [ ] **AC4 (Bagudkompatibel gauntlet.toml, ADR 0015-ratchets & Dogfooding):** Nye felter i `[architecture]` og `[[architecture.exemptions]]` understøttes i `parse_toml`/`render_toml`, eksisterende `max_file_lines`-tests forbliver grønne, god-file-ratchets valideres monotont jf. ADR 0015, og gaten aktiveres i `xgauntlet`s egen `gauntlet.toml`.
+- [x] **AC2 (Polyglot Produktions-SLOC & Intern Import Fan-Out):** Deterministisk SLOC-analyse (ekskl. blanklinjer, kommentarer, Python-docstrings og Rust `#[cfg(test)]`-blokke) og unik intern import-fan-out for alle 5 sprog (Rust, TypeScript/JS, Python, Go, Java).
+- [x] **AC3 (Polyglot LCOM4 Ansvarsklynger & Komposit God-File Gate):** Deterministisk klynge-analyse (LCOM4 connected components) for alle 5 sprog + komposit AND-gate (`production_sloc > max_production_sloc` OG [`internal_import_fan_out > max_internal_imports` ELLER `cohesion_clusters > max_cohesion_clusters`]) med ny `ArchitectureFindingCategory::StructuralGodFileDetected` og konkrete split-hints (klyngenavne + koblede interne moduler).
+- [x] **AC4 (Bagudkompatibel gauntlet.toml, ADR 0015-ratchets & Dogfooding):** Nye felter i `[architecture]` og `[[architecture.exemptions]]` understøttes i `parse_toml`/`render_toml`, eksisterende `max_file_lines`-tests forbliver grønne, god-file-ratchets valideres monotont jf. ADR 0015, og gaten aktiveres i `xgauntlet`s egen `gauntlet.toml`.
 
 ---
 
@@ -73,6 +73,7 @@ Rå `max_file_lines`-grænser fører ofte til Goodhart's Law over for LLM'er (me
 - 2026-11-28: Discover afsluttet, SPEC og ADR 0015 (proposed) udarbejdet til Gate 1-godkendelse.
 - 2026-11-28: Gate 1 godkendt af brugeren; ADR 0015 markeret som `accepted`.
 - 2026-11-28: Bruger valgte Option B for dogfooding-fund: split de 3 eksisterende multi-klynge filer (`command.rs`, `render.rs`, `checkers.rs`) i rene domæne-moduler uden nye exemptions.
+- 2026-11-28: Verificeret gennem fuld gauntlet og forseglet som DONE efter Gate 2-godkendelse.
 
 ---
 
