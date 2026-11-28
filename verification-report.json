@@ -2377,6 +2377,14 @@
         "commit_oid": "da847aa83819a5cb6e0f1e3fff5be27f3f898c26",
         "timestamp": "2026-11-28T16:20:11Z",
         "digest": "29a8fedbd1229372b3d8d5b88ad586740394b90c8b580fcbffbc7da3e8d17c89"
+      },
+      {
+        "session_nonce": "sess-991b7833",
+        "role": "System Architect",
+        "phase": "SPEC",
+        "commit_oid": "991b7833372967bc3e3b953b7cccdbd7730a7f65",
+        "timestamp": "2026-11-28T16:32:34Z",
+        "digest": "ce022eb8eaec43b98b9c82075de79adb8326beb9c504fd215c74cbca554e804d"
       }
     ]
   },
