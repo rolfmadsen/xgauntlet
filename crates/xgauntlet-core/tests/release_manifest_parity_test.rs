@@ -175,7 +175,7 @@ version = "0.12.0"
 }
 
 #[test]
-fn test_workspace_manifests_synchronized_to_version_0_16_3() {
+fn test_workspace_manifests_synchronized_to_version_0_17_0() {
     let repo_root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
@@ -189,8 +189,8 @@ fn test_workspace_manifests_synchronized_to_version_0_16_3() {
     );
     for (file, ver) in &summary.versions_by_source {
         assert_eq!(
-            ver, "0.16.3",
-            "Manifest '{file}' must be synchronized to release version 0.16.3"
+            ver, "0.17.0",
+            "Manifest '{file}' must be synchronized to release version 0.17.0"
         );
     }
 }
