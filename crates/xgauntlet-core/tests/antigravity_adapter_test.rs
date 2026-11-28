@@ -562,7 +562,10 @@ test_refs:
         assert_eq!(verdict.reason_code, Some(4038));
 
         let (code, output) = adapter.handle_hook(ws, &send_input_payload.to_string());
-        assert_eq!(code, 1, "manage_task send_input must fail closed under {label}");
+        assert_eq!(
+            code, 1,
+            "manage_task send_input must fail closed under {label}"
+        );
         assert!(
             output.contains("\"decision\":\"deny\"") || output.contains("\"decision\": \"deny\"")
         );

@@ -470,6 +470,8 @@ impl HarnessAdapter for AntigravityAdapter {
                 | "list_plugin_accounts"
                 | "search_marketplace"
                 | "search_web"
+                | "update_focus"
+                | "update_steps"
         ) {
             return NormalizedToolCall {
                 action_type: ToolActionType::ReadFile,
@@ -488,7 +490,7 @@ impl HarnessAdapter for AntigravityAdapter {
                 .trim()
                 .to_ascii_lowercase();
 
-            if matches!(action.as_str(), "list" | "status") {
+            if matches!(action.as_str(), "list" | "status" | "kill") {
                 return NormalizedToolCall {
                     action_type: ToolActionType::ReadFile,
                     target_resource: String::new(),

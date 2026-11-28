@@ -15,7 +15,7 @@ The `checkpoint` feature enforces phase-bound TDD invariant verification (`SPEC`
   - `RED`: Runs scoped `test_refs` targets (`resolve_preflight_test_layers`) and verifies that expected test assertions fail rather than production syntax/manifest errors.
   - `GREEN` / `REFACTOR`: Verifies born-green test provenance (`detect_born_green_tests` + `verify_inverse_test_failure`), confirms all scoped `test_refs` pass, and enforces the Self-Mutation Invariant in `REFACTOR`.
   - `DONE`: Confirms preceding `RED` commit (for both standard TDD and 2-step Fast-Track `RED -> DONE` bugfixes with `intent: bug`, `scope.len() <= 3`, no wildcards) and runs the full `execute_gauntlet_pipeline` verification.
-- **Git & Provenance (`git.rs` & `provenance.rs`)**: Formats conventional commit messages (`compose_commit_message`), stages and commits locally without remote publication, and extracts/verifies test provenance.
+- **Git & Provenance (`git.rs` & `provenance.rs`)**: Formats conventional commit messages (`compose_commit_message`), stages and commits locally without remote publication (capturing internal git command stdout so raw `git rev-parse` SHAs never leak to CLI stdout), and extracts/verifies test provenance.
 
 ## 🚫 Invariants
 - Never executes `git push`, `git reset --hard`, `git clean -f`, or any remote publication action (ADR 0003).
@@ -31,4 +31,5 @@ The `checkpoint` feature enforces phase-bound TDD invariant verification (`SPEC`
 - [Task 084: Reduce Policy Hook, Done-Transition & Sandbox Checkpoint Friction](../tasks/archive/084-reduce-policy-and-checkpoint-sandbox-friction.md)
 - [Task 093: Multi-Agent Worktree Workflow, Coexistence Policy & Runtime/Evidence Hygiene](../tasks/archive/093-multi-agent-worktree-and-runtime-hygiene.md)
 - [Task 100: Auto-unbind done active_task and prevent hook deadlock on Task NONE](../tasks/archive/100-auto-unbind-done-task-and-avoid-hook-deadlock.md)
+- [Task 111: Antigravity UI/Control Tool Allowlist & Checkpoint Stdout Hygiene](../tasks/111-antigravity-ui-control-allowlist-and-checkpoint-stdout-hygiene.md)
 

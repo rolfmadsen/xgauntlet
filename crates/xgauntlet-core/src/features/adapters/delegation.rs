@@ -30,6 +30,8 @@ fn is_read_only_tool_name(tool: &str) -> bool {
             | "list_plugin_accounts"
             | "search_marketplace"
             | "ask_question"
+            | "update_focus"
+            | "update_steps"
     )
 }
 

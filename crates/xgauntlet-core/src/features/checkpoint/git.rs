@@ -59,13 +59,13 @@ pub fn compose_commit_message(
 ///
 /// Returns list of staged files.
 pub fn stage_workspace_changes(workspace: &Path) -> Result<Vec<String>, CheckpointError> {
-    let add_status = Command::new("git")
+    let add_output = Command::new("git")
         .args(["add", "-A"])
         .current_dir(workspace)
-        .status()
+        .output()
         .map_err(|e| CheckpointError::GitError(format!("Failed to execute 'git add -A': {e}")))?;
 
-    if !add_status.success() {
+    if !add_output.status.success() {
         return Err(CheckpointError::GitError(
             "'git add -A' failed with non-zero exit code".to_string(),
         ));
@@ -74,15 +74,15 @@ pub fn stage_workspace_changes(workspace: &Path) -> Result<Vec<String>, Checkpoi
     let has_head = Command::new("git")
         .args(["rev-parse", "--verify", "--quiet", "HEAD"])
         .current_dir(workspace)
-        .status()
-        .map(|s| s.success())
+        .output()
+        .map(|o| o.status.success())
         .unwrap_or(false);
 
     if has_head {
         let _ = Command::new("git")
             .args(["reset", "-q", "HEAD", "--", ".xgauntlet", ".worktrees"])
             .current_dir(workspace)
-            .status();
+            .output();
     } else {
         let _ = Command::new("git")
             .args([
@@ -96,7 +96,7 @@ pub fn stage_workspace_changes(workspace: &Path) -> Result<Vec<String>, Checkpoi
                 ".worktrees",
             ])
             .current_dir(workspace)
-            .status();
+            .output();
     }
 
     let diff_output = Command::new("git")
@@ -161,11 +161,11 @@ pub fn seal_tracked_evidence_files(
     let mut add_cmd = Command::new("git");
     add_cmd.args(["add", "--"]);
     add_cmd.args(&dirty_tracked);
-    let add_status = add_cmd
+    let add_output = add_cmd
         .current_dir(workspace)
-        .status()
+        .output()
         .map_err(|e| CheckpointError::GitError(format!("Failed to stage evidence files: {e}")))?;
-    if !add_status.success() {
+    if !add_output.status.success() {
         return Err(CheckpointError::GitError(
             "Failed to stage post-commit evidence files".to_string(),
         ));

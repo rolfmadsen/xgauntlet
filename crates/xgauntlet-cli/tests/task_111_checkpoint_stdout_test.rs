@@ -136,8 +136,7 @@ Verify clean checkpoint stdout.
         .find(|l| !l.is_empty())
         .unwrap_or("");
 
-    let is_40_hex_sha =
-        first_line.len() == 40 && first_line.chars().all(|c| c.is_ascii_hexdigit());
+    let is_40_hex_sha = first_line.len() == 40 && first_line.chars().all(|c| c.is_ascii_hexdigit());
     assert!(
         !is_40_hex_sha,
         "checkpoint stdout must not leak a raw 40-char git SHA on line 1, got: {stdout}"

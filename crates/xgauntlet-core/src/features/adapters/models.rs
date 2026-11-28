@@ -165,6 +165,8 @@ pub(crate) fn evaluate_invocation_in_workspace<A: HarnessAdapter + ?Sized>(
                     | "search_web"
                     | "search_marketplace"
                     | "list_plugin_accounts"
+                    | "update_focus"
+                    | "update_steps"
             );
             if !is_whitelisted_dialogue {
                 return AdapterHookVerdict {
