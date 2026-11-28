@@ -374,11 +374,13 @@ classDiagram
     class LayerResult {
         +duration_seconds: f64
         +exit_code: i32
+        +log_file: Option~String~
         +name: String
         +output: String
         +passed: bool
         +requirement: LayerRequirement
         +status: LayerExecutionStatus
+        +timeout_seconds: f64
     }
 
     class MigrationItem {

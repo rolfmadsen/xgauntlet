@@ -1,19 +1,20 @@
 # Verification Report
 
-**Task ID**: `112-deterministic-topology-mermaid-and-write-if-changed`  
-**Task Title**: Task 112: Deterministisk Sortering & Write-If-Changed i Topology/Mermaid  
+**Task ID**: `113-verify-incomplete-reasons-and-timeout-tail-logs`  
+**Task Title**: Task 113: Verify `[INCOMPLETE]`-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `b326406756520322e64374303a7d98e4a3db82b65e8e99e5cea1299d526af260`  
-**Timestamp**: `2026-11-28T16:38:38Z`  
-**Head**: `bf84edf`  
-**Commit**: `bf84edf`  
+**Source Manifest Digest**: `1b72004bc7634d88a0f73bfbafb504617323fb8d48416d156b8adcda0fa912f1`  
+**Timestamp**: `2026-11-28T17:02:06Z`  
+**Head**: `e1392bf`  
+**Commit**: `e1392bf`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 (Deterministisk Mermaid-output):** Gentagne kald til `export_mermaid_class_diagram` og `export_feature_mermaid_class_diagram` på identiske eller omarrangerede `graph.edges`/`HashMap`-inputs producerer byte-for-byte identisk output med sorterede noder, felter og relationer.
-- [x] **AC2 (Write-if-changed i `sync_workspace_diagrams`):** `architecture.mermaid`, `architecture.md` og `docs/architecture/*.md` overskrives kun, hvis filen ikke findes eller dens indhold afviger fra det nyrenderede indhold (bevarer mtime og undgår støj i git/fs).
-- [x] **AC3 (Regressionstests):** Dedikerede tests beviser deterministisk relation-rækkefølge og uændrede fil-mtimes ved gentagen synkronisering uden kodeændringer.
+- [x] **AC1 (`[INCOMPLETE]` årsagsudskrift):** `render_verify_summary` i `crates/xgauntlet-cli/src/handlers.rs` udskriver alle `unresolved_criteria` direkte i stdout, når `verdict == "INCOMPLETE"` (og udsteder en tidlig advarsel, hvis aktive kriterier stadig står som `- [ ]`).
+- [x] **AC2 (Streaming capture & hale-log ved fejl/timeout):** `runner.rs` fanger løbende stdout/stderr fra barneprocessen før timeout-kill, så både `[FAILED]` og `exit 124` timeout bevarer delvis output, skriver logfil under `.xgauntlet/logs/` og printer de sidste ~25–30 linjer + logfilsti i CLI-output.
+- [x] **AC3 (Timeout-margin advarsel >85 %):** Når `duration_seconds >= timeout_seconds * 0.85`, vises en tydelig gul advarsel ved laget i `xgauntlet verify`.
+- [x] **AC4 (Korrekt nævner i `Invariants: X/Y`):** Ved delvis/afbrudt verifikation beregnes nævneren ud fra de konfigurerede lag i `gauntlet.toml` fremfor kun længden af udførte `checks`.
 
 ---
 
@@ -21,13 +22,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.078s` |
-| `format` | `PASSED` | `0` | `0.314s` |
-| `lint` | `PASSED` | `0` | `0.868s` |
-| `unit` | `PASSED` | `0` | `86.408s` |
-| `npm` | `PASSED` | `0` | `0.919s` |
-| `invariants` | `PASSED` | `0` | `0.100s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.010s` |
+| `architecture` | `PASSED` | `0` | `0.090s` |
+| `format` | `PASSED` | `0` | `0.327s` |
+| `lint` | `PASSED` | `0` | `0.893s` |
+| `unit` | `PASSED` | `0` | `87.729s` |
+| `npm` | `PASSED` | `0` | `0.841s` |
+| `invariants` | `PASSED` | `0` | `0.082s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.014s` |
 
 ---
 
@@ -323,6 +324,7 @@
 | `sess-bf84edfb` | `Software Engineer` | `DONE` | `bf84edf` | `2026-11-28T16:38:38Z` | `VALID` |
 | `sess-634ea1c6` | `System Architect` | `SPEC` | `634ea1c` | `2026-11-28T16:47:13Z` | `VALID` |
 | `sess-d360a578` | `TDD Craftsman` | `RED` | `d360a57` | `2026-11-28T16:48:00Z` | `VALID` |
+| `sess-e1392bfd` | `TDD Craftsman` | `GREEN` | `e1392bf` | `2026-11-28T16:50:52Z` | `VALID` |
 
 ---
 
@@ -330,6 +332,23 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_cli_task_id_alias_supported_on_verify` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_cli_task_id_alias_supported_on_check_spec` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_cli_task_id_alias_supported_on_handoff` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_cli_task_new_bugfix_one_liner_with_scope_and_test` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_verify_incomplete_prints_unresolved_criteria_and_early_warning` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_verify_failed_layer_prints_tail_lines_and_log_file_path` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_verify_timeout_margin_warning_at_85_percent` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_ac1_session_health_token_saturation_thresholds` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_ac1_pre_invocation_reads_per_session_health_from_conversation_id` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_ac1_truthful_verification_freshness_scope_hygiene_and_worktree` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_ac2_antigravity_system_message_user_markdown_smart_cadence` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_ac2_task_none_renders_read_only_banner_everywhere` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_ac3_render_box_card_and_agents_md_cadence_truthfulness` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_ac4_invariants_denominator_uses_configured_gauntlet_layers` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_streaming_capture_preserves_partial_output_and_writes_log_on_timeout` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_streaming_capture_does_not_deadlock_on_large_stdout_and_stderr` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
+| `test_layer_result_records_configured_timeout_seconds` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
 | `test_ac1_mermaid_export_sorts_nodes_fields_variants_and_relations_deterministically` | `RedCheckpointVerified` | `c17e4053c7da5287...` | `2026-11-28T17:33:11+01:00` |
 | `test_ac1_scan_workspace_topology_emits_deterministic_edges_and_mermaid` | `RedCheckpointVerified` | `c17e4053c7da5287...` | `2026-11-28T17:33:11+01:00` |
 | `test_ac2_sync_workspace_diagrams_preserves_mtime_when_unchanged_and_updates_on_change` | `RedCheckpointVerified` | `c17e4053c7da5287...` | `2026-11-28T17:33:11+01:00` |
@@ -438,12 +457,6 @@
 | `test_task096_pele_playground_url_matches_empirical_share_links` | `RedCheckpointVerified` | `f65110f9386ed29e...` | `2026-11-15T15:31:48+01:00` |
 | `test_cli_topology_export_with_feature_filter` | `RedCheckpointVerified` | `41cc2fbca888a0fa...` | `2026-11-15T14:59:37+01:00` |
 | `test_cli_topology_open_no_browser_writes_pele_viewer_html` | `RedCheckpointVerified` | `41cc2fbca888a0fa...` | `2026-11-15T14:59:37+01:00` |
-| `test_ac1_session_health_token_saturation_thresholds` | `RedCheckpointVerified` | `76bd05c31c3b7273...` | `2026-11-15T14:22:25+01:00` |
-| `test_ac1_pre_invocation_reads_per_session_health_from_conversation_id` | `RedCheckpointVerified` | `76bd05c31c3b7273...` | `2026-11-15T14:22:25+01:00` |
-| `test_ac1_truthful_verification_freshness_scope_hygiene_and_worktree` | `RedCheckpointVerified` | `76bd05c31c3b7273...` | `2026-11-15T14:22:25+01:00` |
-| `test_ac2_antigravity_system_message_user_markdown_smart_cadence` | `RedCheckpointVerified` | `76bd05c31c3b7273...` | `2026-11-15T14:22:25+01:00` |
-| `test_ac2_task_none_renders_read_only_banner_everywhere` | `RedCheckpointVerified` | `76bd05c31c3b7273...` | `2026-11-15T14:22:25+01:00` |
-| `test_ac3_render_box_card_and_agents_md_cadence_truthfulness` | `RedCheckpointVerified` | `76bd05c31c3b7273...` | `2026-11-15T14:22:25+01:00` |
 | `test_ac1_manifest_excludes_xgauntlet_and_worktrees` | `RedCheckpointVerified` | `d91924fd15ae68f6...` | `2026-11-15T12:40:04+01:00` |
 | `test_ac1_checkpoint_stage_excludes_previously_tracked_xgauntlet` | `RedCheckpointVerified` | `d91924fd15ae68f6...` | `2026-11-15T12:40:04+01:00` |
 | `test_ac2_checkpoint_done_leaves_clean_working_tree_when_evidence_tracked` | `RedCheckpointVerified` | `d91924fd15ae68f6...` | `2026-11-15T12:40:04+01:00` |
@@ -482,10 +495,6 @@
 | `test_scaffold_in_subdir_and_archive_done_tasks_updates_spec_links` | `RedCheckpointVerified` | `f1d6baab9f95ab4f...` | `2026-11-14T21:34:36+01:00` |
 | `test_task_081_feature_frontmatter_and_legacy_slice_compatibility` | `RedCheckpointVerified` | `f1d6baab9f95ab4f...` | `2026-11-14T21:34:36+01:00` |
 | `test_task_087_archive_terminal_statuses_and_reject_non_terminal` | `RedCheckpointVerified` | `f1d6baab9f95ab4f...` | `2026-11-14T21:34:36+01:00` |
-| `test_cli_task_id_alias_supported_on_verify` | `RedCheckpointVerified` | `f972267d04aab147...` | `2026-11-14T21:20:03+01:00` |
-| `test_cli_task_id_alias_supported_on_check_spec` | `RedCheckpointVerified` | `f972267d04aab147...` | `2026-11-14T21:20:03+01:00` |
-| `test_cli_task_id_alias_supported_on_handoff` | `RedCheckpointVerified` | `f972267d04aab147...` | `2026-11-14T21:20:03+01:00` |
-| `test_cli_task_new_bugfix_one_liner_with_scope_and_test` | `RedCheckpointVerified` | `f972267d04aab147...` | `2026-11-14T21:20:03+01:00` |
 | `test_rust_target_resolver_standalone_integration_test` | `RedCheckpointVerified` | `f972267d04aab147...` | `2026-11-14T21:20:03+01:00` |
 | `test_rust_target_resolver_harness_submodule` | `RedCheckpointVerified` | `f972267d04aab147...` | `2026-11-14T21:20:03+01:00` |
 | `test_rust_target_resolver_lib_unit_test` | `RedCheckpointVerified` | `f972267d04aab147...` | `2026-11-14T21:20:03+01:00` |
@@ -644,12 +653,5 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
-| `test_verify_incomplete_prints_unresolved_criteria_and_early_warning` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
-| `test_verify_failed_layer_prints_tail_lines_and_log_file_path` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
-| `test_verify_timeout_margin_warning_at_85_percent` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
-| `test_ac4_invariants_denominator_uses_configured_gauntlet_layers` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
-| `test_streaming_capture_preserves_partial_output_and_writes_log_on_timeout` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
-| `test_streaming_capture_does_not_deadlock_on_large_stdout_and_stderr` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
-| `test_layer_result_records_configured_timeout_seconds` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
 
 ---

@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 113: Verify [INCOMPLETE]-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel"
 description: "Udskriv konkrete unresolved_criteria ved Verdict: [INCOMPLETE], stream stdout/stderr i gauntlet runner så timeouts og fejl viser de sidste ~25-30 linjer (samt valgfri logfilsti), vis gul margin-advarsel ved >=85% af timeout_seconds, og vis totalt antal konfigurerede lag i Invariants-tælleren."
-status: active
+status: done
 intent: enhancement
 feature: gauntlet
 spec_ref: "specs/gauntlet.md"
@@ -26,7 +26,7 @@ test_refs:
 
 # Task 113: Verify `[INCOMPLETE]`-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-28`
 
@@ -44,10 +44,10 @@ Fjern blinde fejl- og timeout-kørsler i `xgauntlet verify` samt upræcis lag-t�
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 (`[INCOMPLETE]` årsagsudskrift):** `render_verify_summary` i `crates/xgauntlet-cli/src/handlers.rs` udskriver alle `unresolved_criteria` direkte i stdout, når `verdict == "INCOMPLETE"` (og udsteder en tidlig advarsel, hvis aktive kriterier stadig står som `- [ ]`).
-- [ ] **AC2 (Streaming capture & hale-log ved fejl/timeout):** `runner.rs` fanger løbende stdout/stderr fra barneprocessen før timeout-kill, så både `[FAILED]` og `exit 124` timeout bevarer delvis output, skriver logfil under `.xgauntlet/logs/` og printer de sidste ~25–30 linjer + logfilsti i CLI-output.
-- [ ] **AC3 (Timeout-margin advarsel >85 %):** Når `duration_seconds >= timeout_seconds * 0.85`, vises en tydelig gul advarsel ved laget i `xgauntlet verify`.
-- [ ] **AC4 (Korrekt nævner i `Invariants: X/Y`):** Ved delvis/afbrudt verifikation beregnes nævneren ud fra de konfigurerede lag i `gauntlet.toml` fremfor kun længden af udførte `checks`.
+- [x] **AC1 (`[INCOMPLETE]` årsagsudskrift):** `render_verify_summary` i `crates/xgauntlet-cli/src/handlers.rs` udskriver alle `unresolved_criteria` direkte i stdout, når `verdict == "INCOMPLETE"` (og udsteder en tidlig advarsel, hvis aktive kriterier stadig står som `- [ ]`).
+- [x] **AC2 (Streaming capture & hale-log ved fejl/timeout):** `runner.rs` fanger løbende stdout/stderr fra barneprocessen før timeout-kill, så både `[FAILED]` og `exit 124` timeout bevarer delvis output, skriver logfil under `.xgauntlet/logs/` og printer de sidste ~25–30 linjer + logfilsti i CLI-output.
+- [x] **AC3 (Timeout-margin advarsel >85 %):** Når `duration_seconds >= timeout_seconds * 0.85`, vises en tydelig gul advarsel ved laget i `xgauntlet verify`.
+- [x] **AC4 (Korrekt nævner i `Invariants: X/Y`):** Ved delvis/afbrudt verifikation beregnes nævneren ud fra de konfigurerede lag i `gauntlet.toml` fremfor kun længden af udførte `checks`.
 
 ---
 
@@ -63,6 +63,7 @@ Fjern blinde fejl- og timeout-kørsler i `xgauntlet verify` samt upræcis lag-t�
 
 - 2026-11-28: Oprettet draft-opgavepakke for `verify` diagnostics, timeout tail-logs og timeout-margin advarsler.
 - 2026-11-28: Aktiveret Task 113, udvidet scope/test_refs til cockpit.rs, gauntlet/models.rs og cockpit_hud_truthfulness_test.rs efter Gate 1-godkendelse.
+- 2026-11-28: Verificeret gennem fuld gauntlet og forseglet som DONE efter Gate 2-godkendelse.
 
 ---
 
