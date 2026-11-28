@@ -53,12 +53,14 @@ fn test_antigravity_2_6_tools_normalization() {
         assert_eq!(n.target_resource, "crates/xgauntlet-core/src/lib.rs");
     }
 
-    // Truly passive/interactive read and dialog tools without file path -> ReadFile
+    // Truly passive/interactive read, UI, and dialog tools without file path -> ReadFile
     for tool in [
         "ask_question",
         "list_plugin_accounts",
         "search_marketplace",
         "search_web",
+        "update_focus",
+        "update_steps",
     ] {
         let payload = serde_json::json!({
             "toolCall": {
@@ -75,8 +77,8 @@ fn test_antigravity_2_6_tools_normalization() {
         assert_eq!(n.target_resource, "");
     }
 
-    // manage_task strictly with Action: "list" or "status" (case-insensitive) -> ReadFile
-    for action in ["list", "status", "LIST", "Status"] {
+    // manage_task strictly with Action: "list", "status", or "kill" (case-insensitive) -> ReadFile
+    for action in ["list", "status", "kill", "LIST", "Status", "KILL"] {
         let payload = serde_json::json!({
             "toolCall": {
                 "name": "manage_task",
@@ -126,9 +128,8 @@ fn test_antigravity_2_6_tools_normalization() {
         );
     }
 
-    // manage_task with mutating or missing/unknown action -> Other
+    // manage_task with send_input or missing/unknown action -> Other (fail-closed)
     for bad_args in [
-        serde_json::json!({ "Action": "kill", "TaskId": "task_1" }),
         serde_json::json!({ "Action": "send_input", "TaskId": "task_1", "Input": "yes" }),
         serde_json::json!({ "Action": "destroy" }),
         serde_json::json!({ "question": "Are you ready?" }),
@@ -437,4 +438,148 @@ test_refs:
             "Expected deny decision for unknown tool under {label}, got: {bad_output}"
         );
     }
+}
+
+#[test]
+fn test_task_111_antigravity_ui_control_and_manage_task_kill_allowlist() {
+    let adapter = get_adapter("antigravity").expect("antigravity adapter");
+
+    let temp_none = TempDir::new("task_111_none");
+    let ws_none = &temp_none.path;
+    assert!(
+        !EnforcementContext::from_workspace(ws_none, false).has_active_task,
+        "temp_none fixture must represent Task: NONE"
+    );
+
+    let temp_active = TempDir::new("task_111_active");
+    let ws_active = &temp_active.path;
+    fs::create_dir_all(ws_active.join("tasks")).unwrap();
+    fs::write(
+        ws_active.join("tasks/001-active-task.md"),
+        r#"---
+type: Task Package
+title: "Task 001: Active Task"
+description: "Active task fixture"
+status: active
+scope:
+  - "src/lib.rs"
+test_refs:
+  - "tests/lib_test.rs"
+---
+
+# Task 001: Active Task
+
+**Status**: `ACTIVE`
+
+## Acceptance Criteria
+- [ ] Active task criterion
+"#,
+    )
+    .unwrap();
+    assert!(
+        EnforcementContext::from_workspace(ws_active, false).has_active_task,
+        "temp_active fixture must resolve an active task"
+    );
+
+    // 1. update_focus & update_steps are allowed across both Task: NONE and active task
+    for (tool_name, args) in [
+        (
+            "update_focus",
+            serde_json::json!({ "focus": "Running tests" }),
+        ),
+        (
+            "Update_Focus",
+            serde_json::json!({ "focus": "Inspecting code" }),
+        ),
+        ("update_steps", serde_json::json!({ "steps": [] })),
+        ("Update_Steps", serde_json::json!({ "steps": [] })),
+    ] {
+        let payload = serde_json::json!({
+            "toolCall": {
+                "name": tool_name,
+                "args": args
+            }
+        });
+        let norm = adapter.normalize_tool_call(&payload);
+        assert_eq!(norm.action_type, ToolActionType::ReadFile);
+        assert_eq!(norm.target_resource, "");
+
+        let hook_payload = payload.to_string();
+        for (label, ws) in [("Task: NONE", ws_none), ("active task", ws_active)] {
+            let (code, output) = adapter.handle_hook(ws, &hook_payload);
+            assert_eq!(
+                code, 0,
+                "{tool_name} must be allowed under {label}, got: {output}"
+            );
+            assert!(
+                output.contains("\"decision\":\"allow\"")
+                    || output.contains("\"decision\": \"allow\""),
+                "Expected allow decision for {tool_name} under {label}, got: {output}"
+            );
+        }
+    }
+
+    // 2. manage_task(Action: "kill") is allowed across phases; send_input stays denied (4038)
+    for kill_args in [
+        serde_json::json!({ "Action": "kill", "TaskId": "task_1" }),
+        serde_json::json!({ "action": "kill", "TaskId": "task_2" }),
+    ] {
+        let payload = serde_json::json!({
+            "toolCall": {
+                "name": "manage_task",
+                "args": kill_args
+            }
+        });
+        let norm = adapter.normalize_tool_call(&payload);
+        assert_eq!(norm.action_type, ToolActionType::ReadFile);
+
+        let hook_payload = payload.to_string();
+        for (label, ws) in [("Task: NONE", ws_none), ("active task", ws_active)] {
+            let (code, output) = adapter.handle_hook(ws, &hook_payload);
+            assert_eq!(
+                code, 0,
+                "manage_task kill must be allowed under {label}, got: {output}"
+            );
+        }
+    }
+
+    let send_input_payload = serde_json::json!({
+        "toolCall": {
+            "name": "manage_task",
+            "args": { "Action": "send_input", "TaskId": "task_1", "Input": "echo hi" }
+        }
+    });
+    assert_eq!(
+        adapter.normalize_tool_call(&send_input_payload).action_type,
+        ToolActionType::Other
+    );
+    for (label, ws) in [("Task: NONE", ws_none), ("active task", ws_active)] {
+        let verdict = adapter.evaluate_invocation(ws, &send_input_payload);
+        assert!(
+            !verdict.allowed,
+            "manage_task send_input must stay denied under {label}"
+        );
+        assert_eq!(verdict.reason_code, Some(4038));
+
+        let (code, output) = adapter.handle_hook(ws, &send_input_payload.to_string());
+        assert_eq!(code, 1, "manage_task send_input must fail closed under {label}");
+        assert!(
+            output.contains("\"decision\":\"deny\"") || output.contains("\"decision\": \"deny\"")
+        );
+    }
+
+    // 3. Custom read-only subagent check recognizes update_focus & update_steps as read-only
+    fs::create_dir_all(ws_active.join(".agents/agents")).unwrap();
+    fs::write(
+        ws_active.join(".agents/agents/focus-reader.md"),
+        "---\ntools: [read_file, update_focus, update_steps]\n---\nReader agent.\n",
+    )
+    .unwrap();
+    assert!(
+        xgauntlet_core::features::adapters::delegation::is_custom_read_only_subagent(
+            ws_active,
+            "focus-reader"
+        ),
+        "custom subagent using update_focus/update_steps must still classify as read-only"
+    );
 }
