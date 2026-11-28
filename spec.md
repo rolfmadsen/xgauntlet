@@ -52,7 +52,7 @@ tags: [specification, architecture, invariants, wasm, rust, npx]
   - `wasm`: Embedded Wasmtime runtime host (`WasmRuntimeHost`). In-memory WebAssembly module instantiation with Zero Ambient Authority (no filesystem, no network, no clock, no random). Exposes linear memory bridge (`alloc`, `dealloc`, `evaluate_json_wasm`).
   - `policy`: Capability request and trusted context evaluator (`CapabilityRequest`, `EnforcementContext`, `PolicyDecision`, `PolicyEvaluator`, `WasmPolicyEngine`). Enforces task-binding, path protection, destructive command denials, and verification whitelists.
   - `evidence`: Canonical workspace manifest, multi-session tamper-evident lineage trail, report generation, drift detection, and cryptographic release attestation verification (`xgauntlet check-attestation`).
-  - `gauntlet`: Multi-layer process runner (`std::process::Command`), timeouts, exit code handling.
+  - `gauntlet`: Multi-layer process runner (`std::process::Command`), timeouts, exit code handling. Living feature spec: [specs/gauntlet.md](specs/gauntlet.md).
   - `diagnostics`: Actionable diagnostics parser transforming compiler/test output into structured LLM hints.
   - `tasks`: OKF v0.2 Markdown parser, task binding, and Aristotelian glossary validation (`check-spec`). Living feature spec: [specs/tasks.md](specs/tasks.md).
   - `adapters`: Autonomous feature modules for Antigravity, Claude Code, OpenAI Codex, and Mistral Vibe with flat `PreInvocation` schema compliance, git-worktree-isolated multi-agent & delegation supervision ([ADR 0014](docs/adr/0014-worktree-isolated-multi-agent-and-subagent-supervision.md)), and non-destructive scaffolding. Living feature spec: [specs/adapters.md](specs/adapters.md).

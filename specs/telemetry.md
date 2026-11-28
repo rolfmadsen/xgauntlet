@@ -13,6 +13,8 @@ The `telemetry` feature delivers zero-daemon, deterministic Just-In-Time (JIT) p
 - **Session Health & Token Telemetry (`session.rs`)**: Tracks interaction turn counts, payload bytes, and deterministic BPE character-heuristic token estimates (`~1 token ≈ 3.8 chars`), categorizing session health (`Optimal`, `Aging`, `Saturated`) from both turns and estimated tokens (`from_usage`) per `session_id`/`conversation_id` inside `.xgauntlet/sessions/<hash>.json` (with `.xgauntlet/session_state.json` legacy fallback), isolating Antigravity `PreInvocation` dedup caches by `(canonical_workspace, session_id)` hash, and resetting cleanly on `handoff`.
 - **Snapshot-Safe Payload & Transcript Enrichment**: Optionally derives monotonic snapshots (`turns_count`, `estimated_tokens`) from explicit hook token fields or a local JSONL `transcript_path` without network calls, daemons, or quadratic double-counting across repeated `PreInvocation` hooks.
 - **Empirical Cockpit Truthfulness (`tasks/telemetry.rs`)**: Enriches `TaskTelemetry` (including `session_id`-aware lookup) and `IdleWorkspaceTelemetry` (`Task: NONE`) with fast (`<5ms`) real signals: `VerificationFreshness` (`NONE`, `PASS`, `FAIL`, `STALE` vs. task ID, dirty tree, and `HEAD`), task `scope` + *Scope Hygiene* (out-of-scope dirty file counts), worktree/task binding, and `commits_ahead`, without fabricated defaults (`14/14 PASS`, `Mutation: 100%`, `Drift: 0%`, `crates/*`).
+- **Configured-Layer Denominator for `Invariants: X/Y` (`tasks/cockpit.rs`)**: Reads configured layer count from `gauntlet.toml` / `gauntlet.json` when present so aborted or partial runs report `X/<configured>` instead of `X/<executed>`.
+- **Verification Diagnostics & Tail-Logs (`verify`, `gauntlet/runner.rs`)**: Prints explicit `unresolved_criteria` on `Verdict: [INCOMPLETE]` (plus an early `stderr` warning when `!json`), streams child `stdout`/`stderr` continuously with bounded tail-logs persisted under `.xgauntlet/logs/` on layer failure or timeout (`exit 124`), and highlights passing layers at `>= 85%` of `timeout_seconds` with a yellow margin warning.
 
 ## 🚫 Invariants
 - Never spawns background daemons, sockets, or network calls for token estimation or telemetry persistence.
@@ -21,6 +23,7 @@ The `telemetry` feature delivers zero-daemon, deterministic Just-In-Time (JIT) p
 - Never blocks modifying tool calls (`PreToolUse`) based on `SessionHealth` (strictly advisory).
 - Never attaches turn-counting I/O to `PreToolUse` (`Commands::Hook`), preserving `<5ms` cold-start policy evaluation.
 - Keeps `.xgauntlet/session_state.json` and `.xgauntlet/sessions/` ignored by Git and exempt from `checkpoint` scope staging so runtime telemetry never causes false `dirty` status or `ScopeViolation`.
+- Keeps `.xgauntlet/logs/` ignored by Git and excluded from workspace manifests and checkpoint staging; capture buffers are size-bounded to prevent gigabyte logs or OS pipe deadlocks.
 
 ## 📋 Relaterede Tasks
 - [Task 023: Pipeline JIT Governance & Global Plugin Distribution](../tasks/archive/023-pipeline-jit-governance-and-global-plugin-distribution.md)
@@ -29,4 +32,5 @@ The `telemetry` feature delivers zero-daemon, deterministic Just-In-Time (JIT) p
 - [Task 088: Worktree-Isolated Multi-Agent & Subagent Supervision](../tasks/archive/088-worktree-isolated-multi-agent-supervision.md)
 - [Task 093: Multi-Agent Worktree Workflow, Coexistence Policy & Runtime/Evidence Hygiene](../tasks/archive/093-multi-agent-worktree-and-runtime-hygiene.md)
 - [Task 094: Cockpit HUD Truthfulness, Session Resolution & Antigravity Start-HUD Cadence](../tasks/archive/094-cockpit-hud-truthfulness-and-cadence.md)
+- [Task 113: Verify `[INCOMPLETE]`-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel](../tasks/113-verify-incomplete-reasons-and-timeout-tail-logs.md)
 

@@ -1,28 +1,32 @@
 ---
 type: Task Package
 title: "Task 113: Verify [INCOMPLETE]-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel"
-description: "Udskriv konkrete unresolved_criteria ved Verdict: [INCOMPLETE], stream stdout/stderr i gauntlet runner så timeouts og fejl viser de sidste ~25-30 linjer (samt valgfri logfilsti), vis gul margin-advarsel ved >85% af timeout_seconds, og vis totalt antal konfigurerede lag i Invariants-tælleren."
-status: draft
+description: "Udskriv konkrete unresolved_criteria ved Verdict: [INCOMPLETE], stream stdout/stderr i gauntlet runner så timeouts og fejl viser de sidste ~25-30 linjer (samt valgfri logfilsti), vis gul margin-advarsel ved >=85% af timeout_seconds, og vis totalt antal konfigurerede lag i Invariants-tælleren."
+status: active
 intent: enhancement
 feature: gauntlet
-spec_ref: "specs/telemetry.md"
+spec_ref: "specs/gauntlet.md"
 generated: { by: process:antigravity-task-init, at: "2026-11-28T16:45:00Z" }
 tags: [gauntlet, verify, dx, logging, telemetry]
 scope:
   - "tasks/113-verify-incomplete-reasons-and-timeout-tail-logs.md"
   - "crates/xgauntlet-cli/src/handlers.rs"
+  - "crates/xgauntlet-core/src/features/gauntlet/models.rs"
   - "crates/xgauntlet-core/src/features/gauntlet/runner.rs"
   - "crates/xgauntlet-core/src/features/gauntlet/pipeline.rs"
-  - "crates/xgauntlet-core/src/features/adapters/antigravity/hud.rs"
+  - "crates/xgauntlet-core/src/features/tasks/cockpit.rs"
+  - "specs/gauntlet.md"
   - "specs/telemetry.md"
+  - "spec.md"
 test_refs:
   - "crates/xgauntlet-core/tests/gauntlet_runner_test.rs"
+  - "crates/xgauntlet-core/tests/cockpit_hud_truthfulness_test.rs"
   - "crates/xgauntlet-cli/tests/cli_args_test.rs"
 ---
 
 # Task 113: Verify `[INCOMPLETE]`-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel
 
-**Status**: `DRAFT`
+**Status**: `ACTIVE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-28`
 
@@ -58,6 +62,7 @@ Fjern blinde fejl- og timeout-kørsler i `xgauntlet verify` samt upræcis lag-t�
 ## 📝 Revisions
 
 - 2026-11-28: Oprettet draft-opgavepakke for `verify` diagnostics, timeout tail-logs og timeout-margin advarsler.
+- 2026-11-28: Aktiveret Task 113, udvidet scope/test_refs til cockpit.rs, gauntlet/models.rs og cockpit_hud_truthfulness_test.rs efter Gate 1-godkendelse.
 
 ---
 
