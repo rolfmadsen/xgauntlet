@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 115: Prepare Minor Release v0.17.0 (Structural God-File Gate, Verify Tail-Logs & Plugin/Worktree Hardening)"
 description: "Klargør minor release v0.17.0 med Tasks 106–114, synkroniserede manifester, CHANGELOG.md, arkivering af afsluttede tasks (105–114), genopbygget WASM-policy (0.17.0) og strict release-verifikation uden git push."
-status: active
+status: done
 intent: enhancement
 feature: release
 spec_ref: "specs/release.md"
@@ -33,7 +33,7 @@ test_refs:
 
 # Task 115: Prepare Minor Release v0.17.0 (Structural God-File Gate, Verify Tail-Logs & Plugin/Worktree Hardening)
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-28`
 
@@ -63,6 +63,7 @@ Klargøre minor release **xGauntlet v0.17.0** efter Tasks 106–114 (herunder AD
 ## 📝 Revisions
 
 - 2026-11-28: Oprettet minor release-opgavepakke for `v0.17.0` efter Tasks 106–114.
+- 2026-11-28: `release prepare 0.17.0` udført, Tasks 105–114 arkiveret, og evidens forseglet som `DONE`.
 
 ---
 

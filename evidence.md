@@ -4,10 +4,10 @@
 **Task Title**: Task 115: Prepare Minor Release v0.17.0 (Structural God-File Gate, Verify Tail-Logs & Plugin/Worktree Hardening)  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `fdeb6ef5043f46e537c669e738662e2debbfecbcfd4455048f4c5dc169e1befb`  
-**Timestamp**: `2026-11-28T21:00:11Z`  
-**Head**: `0d9d6b7`  
-**Commit**: `0d9d6b7`  
+**Source Manifest Digest**: `6c9b7452e6b5e1720a7516308c723f8d17e95f2aa9547b0501e988d2d9e42f8e`  
+**Timestamp**: `2026-11-28T21:02:10Z`  
+**Head**: `9725c11`  
+**Commit**: `9725c11`  
 
 ## Acceptance Criteria
 
@@ -21,12 +21,12 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `1.531s` |
-| `format` | `PASSED` | `0` | `0.333s` |
-| `lint` | `PASSED` | `0` | `1.376s` |
-| `unit` | `PASSED` | `0` | `89.877s` |
-| `npm` | `PASSED` | `0` | `1.036s` |
-| `invariants` | `PASSED` | `0` | `0.109s` |
+| `architecture` | `PASSED` | `0` | `0.291s` |
+| `format` | `PASSED` | `0` | `0.306s` |
+| `lint` | `PASSED` | `0` | `0.112s` |
+| `unit` | `PASSED` | `0` | `84.447s` |
+| `npm` | `PASSED` | `0` | `0.882s` |
+| `invariants` | `PASSED` | `0` | `0.064s` |
 | `mutation-testing-gauntlet` | `FAILED` | `101` | `0.013s` |
 
 ---
@@ -331,6 +331,7 @@
 | `sess-71872030` | `Software Engineer` | `DONE` | `7187203` | `2026-11-28T20:44:28Z` | `VALID` |
 | `sess-f96c01bc` | `System Architect` | `SPEC` | `f96c01b` | `2026-11-28T20:54:09Z` | `VALID` |
 | `sess-0d9d6b70` | `TDD Craftsman` | `RED` | `0d9d6b7` | `2026-11-28T20:54:25Z` | `VALID` |
+| `sess-9725c115` | `TDD Craftsman` | `GREEN` | `9725c11` | `2026-11-28T21:00:34Z` | `VALID` |
 
 ---
 
