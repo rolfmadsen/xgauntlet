@@ -2385,6 +2385,14 @@
         "commit_oid": "991b7833372967bc3e3b953b7cccdbd7730a7f65",
         "timestamp": "2026-11-28T16:32:34Z",
         "digest": "ce022eb8eaec43b98b9c82075de79adb8326beb9c504fd215c74cbca554e804d"
+      },
+      {
+        "session_nonce": "sess-bbc62c67",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "bbc62c67ea967b30e4c1608f98d2d860ea5b8fd6",
+        "timestamp": "2026-11-28T16:33:11Z",
+        "digest": "497ba5d6a6ac104c6d22d2cc81b08c766d6314af61d5b04ba11148be4f490e1d"
       }
     ]
   },
@@ -4565,6 +4573,27 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
+    },
+    {
+      "test_identifier": "test_ac1_mermaid_export_sorts_nodes_fields_variants_and_relations_deterministically",
+      "failure_output": "Verified in RED checkpoint commit bbc62c6",
+      "failure_digest": "c17e4053c7da528787cd53059dd9fb6ba1b2a47b59bd9361029a3d102bce76b2",
+      "verified_at": "2026-11-28T17:33:11+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac1_scan_workspace_topology_emits_deterministic_edges_and_mermaid",
+      "failure_output": "Verified in RED checkpoint commit bbc62c6",
+      "failure_digest": "c17e4053c7da528787cd53059dd9fb6ba1b2a47b59bd9361029a3d102bce76b2",
+      "verified_at": "2026-11-28T17:33:11+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac2_sync_workspace_diagrams_preserves_mtime_when_unchanged_and_updates_on_change",
+      "failure_output": "Verified in RED checkpoint commit bbc62c6",
+      "failure_digest": "c17e4053c7da528787cd53059dd9fb6ba1b2a47b59bd9361029a3d102bce76b2",
+      "verified_at": "2026-11-28T17:33:11+01:00",
+      "status": "red_checkpoint_verified"
     }
   ]
 }

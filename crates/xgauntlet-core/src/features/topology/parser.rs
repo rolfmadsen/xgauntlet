@@ -2,7 +2,7 @@
 //!
 //! Sub-3ms cold start, zero tokens, zero background daemons.
 
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -27,9 +27,10 @@ pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGrap
 
     let mut files = Vec::new();
     collect_files(root, root, options, &mut files)?;
+    files.sort();
 
     // First pass: Discover packages (Cargo.toml, package.json, go.mod)
-    let mut package_map: HashMap<PathBuf, String> = HashMap::new();
+    let mut package_map: BTreeMap<PathBuf, String> = BTreeMap::new();
     for path in &files {
         if let Some(file_name) = path.file_name().and_then(|n| n.to_str()) {
             if file_name == "Cargo.toml" {
@@ -87,9 +88,15 @@ pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGrap
         }
     }
 
-    // Third pass: Extract inter-model relationship edges between structs and enums/interfaces
-    let mut domain_types: HashMap<String, String> = HashMap::new();
-    for (id, node) in &graph.nodes {
+    // Third pass: Extract inter-model relationship edges deterministically
+    let mut sorted_node_ids: Vec<String> = graph.nodes.keys().cloned().collect();
+    sorted_node_ids.sort();
+
+    let mut domain_types: BTreeMap<String, String> = BTreeMap::new();
+    for id in &sorted_node_ids {
+        let Some(node) = graph.nodes.get(id) else {
+            continue;
+        };
         if matches!(
             node.node_type,
             NodeType::Struct | NodeType::Class | NodeType::Interface
@@ -133,6 +140,8 @@ pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGrap
     }
 
     let mut inter_model_edges = Vec::new();
+    trait_impls.sort();
+    trait_impls.dedup();
 
     // Trait implementation realization edges
     for (target_name, trait_name) in &trait_impls {
@@ -158,7 +167,10 @@ pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGrap
             inter_model_edges.push(edge);
         }
     }
-    for (from_id, node) in &graph.nodes {
+    for from_id in &sorted_node_ids {
+        let Some(node) = graph.nodes.get(from_id) else {
+            continue;
+        };
         if let Some(fields_str) = node.metadata.get("fields") {
             for field in fields_str.split(',') {
                 if let Some((field_name, field_type)) = field.split_once(':') {
@@ -245,7 +257,7 @@ fn path_to_rel_str(root: &Path, path: &Path) -> String {
 
 fn find_enclosing_package<'a>(
     file_path: &Path,
-    package_map: &'a HashMap<PathBuf, String>,
+    package_map: &'a BTreeMap<PathBuf, String>,
 ) -> Option<&'a String> {
     let mut curr = file_path.parent();
     while let Some(dir) = curr {
@@ -293,7 +305,7 @@ fn extract_json_pkg_name(content: &str) -> Option<String> {
 fn parse_rust_file(
     root: &Path,
     file_path: &Path,
-    package_map: &HashMap<PathBuf, String>,
+    package_map: &BTreeMap<PathBuf, String>,
     options: &TopologyOptions,
     graph: &mut TopologyGraph,
     trait_impls: &mut Vec<(String, String)>,
@@ -496,7 +508,7 @@ fn parse_rust_file(
 fn parse_ts_file(
     root: &Path,
     file_path: &Path,
-    package_map: &HashMap<PathBuf, String>,
+    package_map: &BTreeMap<PathBuf, String>,
     options: &TopologyOptions,
     graph: &mut TopologyGraph,
 ) -> Result<(), TopologyError> {

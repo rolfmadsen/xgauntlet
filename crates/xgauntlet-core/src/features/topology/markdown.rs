@@ -83,6 +83,18 @@ pub fn render_feature_architecture_markdown(feature: &str, mermaid_source: &str)
     out
 }
 
+/// Writes `content` to `path` only when the file is missing or its contents differ,
+/// preserving mtimes and avoiding false dirty status when diagrams are unchanged.
+fn write_if_changed(path: &Path, content: &str) -> std::io::Result<bool> {
+    if let Ok(existing) = std::fs::read(path) {
+        if existing == content.as_bytes() {
+            return Ok(false);
+        }
+    }
+    std::fs::write(path, content)?;
+    Ok(true)
+}
+
 /// Synchronizes `diagram_file` (`architecture.mermaid`), `architecture.md`, and
 /// `docs/architecture/<feature>.md` for all discovered domain features.
 pub fn sync_workspace_diagrams(workspace: &Path, diagram_file: &str) {
@@ -103,7 +115,7 @@ pub fn sync_workspace_diagrams(workspace: &Path, diagram_file: &str) {
         domain_only: true,
     };
     let diagram = export_mermaid_class_diagram(&graph, &export_opts);
-    let _ = std::fs::write(workspace.join(trimmed), &diagram);
+    let _ = write_if_changed(&workspace.join(trimmed), &diagram);
 
     let features = discover_topology_features(&graph, &export_opts);
     let arch_dir = workspace.join("docs/architecture");
@@ -113,10 +125,10 @@ pub fn sync_workspace_diagrams(workspace: &Path, diagram_file: &str) {
                 export_feature_mermaid_class_diagram(&graph, &export_opts, feat)
             {
                 let feat_md = render_feature_architecture_markdown(feat, &feat_diagram);
-                let _ = std::fs::write(arch_dir.join(format!("{feat}.md")), feat_md);
+                let _ = write_if_changed(&arch_dir.join(format!("{feat}.md")), &feat_md);
             }
         }
     }
     let arch_md = render_architecture_markdown(&diagram, &features);
-    let _ = std::fs::write(workspace.join("architecture.md"), arch_md);
+    let _ = write_if_changed(&workspace.join("architecture.md"), &arch_md);
 }

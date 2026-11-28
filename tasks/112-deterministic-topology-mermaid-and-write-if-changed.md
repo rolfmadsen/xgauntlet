@@ -36,9 +36,9 @@ Eliminér tilfældig rækkefølge i autogenererede arkitekturdiagrammer (`archit
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 (Deterministisk Mermaid-output):** Gentagne kald til `export_mermaid_class_diagram` og `export_feature_mermaid_class_diagram` på identiske eller omarrangerede `graph.edges`/`HashMap`-inputs producerer byte-for-byte identisk output med sorterede noder, felter og relationer.
-- [ ] **AC2 (Write-if-changed i `sync_workspace_diagrams`):** `architecture.mermaid`, `architecture.md` og `docs/architecture/*.md` overskrives kun, hvis filen ikke findes eller dens indhold afviger fra det nyrenderede indhold (bevarer mtime og undgår støj i git/fs).
-- [ ] **AC3 (Regressionstests):** Dedikerede tests beviser deterministisk relation-rækkefølge og uændrede fil-mtimes ved gentagen synkronisering uden kodeændringer.
+- [x] **AC1 (Deterministisk Mermaid-output):** Gentagne kald til `export_mermaid_class_diagram` og `export_feature_mermaid_class_diagram` på identiske eller omarrangerede `graph.edges`/`HashMap`-inputs producerer byte-for-byte identisk output med sorterede noder, felter og relationer.
+- [x] **AC2 (Write-if-changed i `sync_workspace_diagrams`):** `architecture.mermaid`, `architecture.md` og `docs/architecture/*.md` overskrives kun, hvis filen ikke findes eller dens indhold afviger fra det nyrenderede indhold (bevarer mtime og undgår støj i git/fs).
+- [x] **AC3 (Regressionstests):** Dedikerede tests beviser deterministisk relation-rækkefølge og uændrede fil-mtimes ved gentagen synkronisering uden kodeændringer.
 
 ---
 
@@ -53,6 +53,7 @@ Eliminér tilfældig rækkefølge i autogenererede arkitekturdiagrammer (`archit
 
 - 2026-11-28: Oprettet draft-opgavepakke for deterministisk topology/Mermaid-eksport og write-if-changed.
 - 2026-11-28: Aktiveret opgavepakke efter Gate 1-godkendelse (alfabetisk sortering af noder, felter, varianter og relationer).
+- 2026-11-28: Implementeret deterministisk sortering i `mermaid.rs` og `parser.rs`, tilføjet `write_if_changed` i `markdown.rs`, opdateret `specs/topology.md` og bestået regressionstests (`topology_mermaid_determinism_test`).
 
 ---
 

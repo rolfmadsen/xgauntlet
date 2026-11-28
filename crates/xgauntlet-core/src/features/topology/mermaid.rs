@@ -217,9 +217,9 @@ fn render_nodes_to_mermaid(
         );
     }
 
-    // Render classes/enums/interfaces in alphabetical order of node.name
+    // Render classes/enums/interfaces in alphabetical order of node.name (with node.id tie-breaker)
     let mut sorted_nodes: Vec<&TopologyNode> = visible_nodes.values().copied().collect();
-    sorted_nodes.sort_by(|a, b| a.name.cmp(&b.name));
+    sorted_nodes.sort_by(|a, b| a.name.cmp(&b.name).then_with(|| a.id.cmp(&b.id)));
 
     let mut rendered_names: BTreeSet<String> = BTreeSet::new();
 
@@ -237,11 +237,13 @@ fn render_nodes_to_mermaid(
         if is_enum {
             out.push_str("        <<enumeration>>\n");
             if let Some(variants) = node.metadata.get("variants") {
-                for var in variants.split(',') {
-                    let v = var.trim();
-                    if !v.is_empty() {
-                        out.push_str(&format!("        {v}\n"));
-                    }
+                let sorted_variants: BTreeSet<&str> = variants
+                    .split(',')
+                    .map(|v| v.trim())
+                    .filter(|v| !v.is_empty())
+                    .collect();
+                for v in sorted_variants {
+                    out.push_str(&format!("        {v}\n"));
                 }
             }
         } else if is_interface {
@@ -249,20 +251,22 @@ fn render_nodes_to_mermaid(
         }
 
         if let Some(fields_str) = node.metadata.get("fields") {
-            for field in fields_str.split(',') {
-                let f = field.trim();
-                if !f.is_empty() {
-                    // Replace < and > with ~ for Mermaid generics
-                    let sanitized = f.replace(['<', '>'], "~");
-                    out.push_str(&format!("        +{sanitized}\n"));
-                }
+            let sorted_fields: BTreeSet<String> = fields_str
+                .split(',')
+                .map(|f| f.trim())
+                .filter(|f| !f.is_empty())
+                // Replace < and > with ~ for Mermaid generics
+                .map(|f| f.replace(['<', '>'], "~"))
+                .collect();
+            for sanitized in sorted_fields {
+                out.push_str(&format!("        +{sanitized}\n"));
             }
         }
 
         out.push_str("    }\n\n");
     }
 
-    // Render relationships
+    // Render relationships deterministically in sorted order
     let mut rendered_edges: BTreeSet<String> = BTreeSet::new();
 
     for edge in &graph.edges {
@@ -270,11 +274,7 @@ fn render_nodes_to_mermaid(
             (visible_nodes.get(&edge.from), visible_nodes.get(&edge.to))
         {
             if edge.edge_type == EdgeType::Implements {
-                let rel_str = format!("    {} ..|> {}\n", from_node.name, to_node.name);
-                if !rendered_edges.contains(&rel_str) {
-                    out.push_str(&rel_str);
-                    rendered_edges.insert(rel_str);
-                }
+                rendered_edges.insert(format!("    {} ..|> {}\n", from_node.name, to_node.name));
                 continue;
             }
 
@@ -291,11 +291,12 @@ fn render_nodes_to_mermaid(
                 format!("    {} *-- {} : {}\n", from_node.name, to_node.name, label)
             };
 
-            if !rendered_edges.contains(&rel_str) {
-                out.push_str(&rel_str);
-                rendered_edges.insert(rel_str);
-            }
+            rendered_edges.insert(rel_str);
         }
+    }
+
+    for rel_str in &rendered_edges {
+        out.push_str(rel_str);
     }
 
     out

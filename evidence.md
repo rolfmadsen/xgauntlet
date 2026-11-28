@@ -319,6 +319,7 @@
 | `sess-19df4e37` | `TDD Craftsman` | `GREEN` | `19df4e3` | `2026-11-28T15:51:11Z` | `VALID` |
 | `sess-da847aa8` | `Software Engineer` | `DONE` | `da847aa` | `2026-11-28T16:20:11Z` | `VALID` |
 | `sess-991b7833` | `System Architect` | `SPEC` | `991b783` | `2026-11-28T16:32:34Z` | `VALID` |
+| `sess-bbc62c67` | `TDD Craftsman` | `RED` | `bbc62c6` | `2026-11-28T16:33:11Z` | `VALID` |
 
 ---
 
@@ -637,5 +638,8 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_ac1_mermaid_export_sorts_nodes_fields_variants_and_relations_deterministically` | `RedCheckpointVerified` | `c17e4053c7da5287...` | `2026-11-28T17:33:11+01:00` |
+| `test_ac1_scan_workspace_topology_emits_deterministic_edges_and_mermaid` | `RedCheckpointVerified` | `c17e4053c7da5287...` | `2026-11-28T17:33:11+01:00` |
+| `test_ac2_sync_workspace_diagrams_preserves_mtime_when_unchanged_and_updates_on_change` | `RedCheckpointVerified` | `c17e4053c7da5287...` | `2026-11-28T17:33:11+01:00` |
 
 ---
