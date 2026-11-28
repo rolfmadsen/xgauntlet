@@ -4,38 +4,37 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "111-antigravity-ui-control-allowlist-and-checkpoint-stdout-hygiene",
-    "task_title": "Task 111: Antigravity UI/Control Tool Allowlist & Checkpoint Stdout Hygiene",
-    "task_digest": "4de02cbce3e87b7dc157c1afc2226aa8ce6093cd8c67d029ca563f0bf9ac297c",
+    "task_id": "112-deterministic-topology-mermaid-and-write-if-changed",
+    "task_title": "Task 112: Deterministisk Sortering & Write-If-Changed i Topology/Mermaid",
+    "task_digest": "93f3cbb4ffd6454ac15c94e662149d26767001ad4a71c6c8ed32d253b8a577c5",
     "acceptance_criteria": [
-      "**AC1 (`update_focus` & `update_steps` i AntigravityAdapter, HarnessAdapter & delegation):** `AntigravityAdapter::normalize_tool_call` klassificerer `\"update_focus\"` og `\"update_steps\"` (case-insensitive) som `ToolActionType::ReadFile` med tom `target_resource`, `HarnessAdapter::evaluate_invocation` (`is_whitelisted_dialogue`) tillader tom sti for begge, og `delegation::is_read_only_tool_name` inkluderer dem. Begge tillades (exit 0, `decision: \"allow\"`) både under `Task: NONE` og med aktiv task.",
-      "**AC2 (`manage_task` med `list | status | kill` tilladt; `send_input` & ukendte actions fortsat fail-closed):** `AntigravityAdapter::normalize_tool_call` tillader `manage_task` med `Action` i `list | status | kill` (case-insensitive) som `ToolActionType::ReadFile` med tom `target_resource` på tværs af faser (`Task: NONE` og aktiv task), mens `send_input`, ukendte/manglende actions og ukendte tools fortsat normaliseres til `ToolActionType::Other` og afvises fail-closed (`4038`).",
-      "**AC3 (Ingen ukaptureret git-SHA i `checkpoint` stdout):** `stage_workspace_changes` og `commit_post_evidence_files` i `crates/xgauntlet-core/src/features/checkpoint/git.rs` bruger `.output()` (fremfor `.status()`) på samtlige interne `git`-kald (især `git rev-parse --verify --quiet HEAD`), så `xgauntlet checkpoint` aldrig udskriver en rå 40-tegns commit-SHA før `=== xGauntlet Phase Checkpoint Engine ===`.",
-      "**AC4 (Isolerede accepttests & opdaterede living specs):** Regressionstests i `crates/xgauntlet-core/tests/antigravity_adapter_test.rs` og `crates/xgauntlet-cli/tests/task_111_checkpoint_stdout_test.rs` dækker AC1–AC3, og `specs/adapters.md` + `specs/checkpoint.md` opdateres med Task 111."
+      "**AC1 (Deterministisk Mermaid-output):** Gentagne kald til `export_mermaid_class_diagram` og `export_feature_mermaid_class_diagram` på identiske eller omarrangerede `graph.edges`/`HashMap`-inputs producerer byte-for-byte identisk output med sorterede noder, felter og relationer.",
+      "**AC2 (Write-if-changed i `sync_workspace_diagrams`):** `architecture.mermaid`, `architecture.md` og `docs/architecture/*.md` overskrives kun, hvis filen ikke findes eller dens indhold afviger fra det nyrenderede indhold (bevarer mtime og undgår støj i git/fs).",
+      "**AC3 (Regressionstests):** Dedikerede tests beviser deterministisk relation-rækkefølge og uændrede fil-mtimes ved gentagen synkronisering uden kodeændringer."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "d574b64e5465603f7e56de1c6d2c743148e59e609586bd7ee85c55ff0392772d",
-    "source_manifest_digest_pre": "f368dd4084534ce28327d91ff7164c91d255d36fbce6b7da5bfbf3a0cebc6ae9",
-    "source_manifest_digest_post": "07914a98ca3d879869c14e620aecdb54617993520024a1659531369506eb6113",
+    "source_content_digest": "18dfbe199f998b14ede5a0712df6c48258d17f47bfa97ab61d2925c6db1594e9",
+    "source_manifest_digest_pre": "b326406756520322e64374303a7d98e4a3db82b65e8e99e5cea1299d526af260",
+    "source_manifest_digest_post": "b326406756520322e64374303a7d98e4a3db82b65e8e99e5cea1299d526af260",
     "config_digest": "dde597c234dba4b45d0f42f26c8dd085b7fac67f51630f037322f619223b2eee",
-    "task_digest": "4de02cbce3e87b7dc157c1afc2226aa8ce6093cd8c67d029ca563f0bf9ac297c",
+    "task_digest": "93f3cbb4ffd6454ac15c94e662149d26767001ad4a71c6c8ed32d253b8a577c5",
     "policy_digest": "228e31b1e6ebce541de3f0df9b09c0e2f15aad78d5e6009c8713db3394bccf01",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 356,
+    "included_files_count": 357,
     "vcs": {
       "type": "git",
-      "head": "da847aa",
-      "commit": "da847aa",
-      "is_dirty": false
+      "head": "e02c9aa",
+      "commit": "e02c9aa",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-11-28T16:18:42Z",
-    "finished_at": "2026-11-28T16:20:11Z",
-    "total_duration_seconds": 89.365091423,
+    "started_at": "2026-11-28T16:37:09Z",
+    "finished_at": "2026-11-28T16:38:38Z",
+    "total_duration_seconds": 88.857009737,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -48,16 +47,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.07757162,
+      "duration_seconds": 0.07830082,
       "optional": false,
       "passed": true,
-      "log_digest": "fd7b409a6522576a99f827d8c959dbac1c311f769b2ca7f6819470fec2367894"
+      "log_digest": "15369d559e2c9a7888ee83a8bbdb0a0f778195549c530d07edf6449111ea6ad5"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.291831436,
+      "duration_seconds": 0.313927036,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -66,43 +65,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.995959628,
+      "duration_seconds": 0.868207006,
       "optional": false,
       "passed": true,
-      "log_digest": "f28165fa34a91008ab0d40cc026957f312ac5498e011fa06da83755615a548cb"
+      "log_digest": "dbaf5d2cc98f52ded2c1edf9898c77a104a34265e834bd088f79d674a9a239d4"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 86.843521066,
+      "duration_seconds": 86.407562877,
       "optional": false,
       "passed": true,
-      "log_digest": "f96509b81c325f8faf2f1640701ab81d1a392bc6c4c28d5907c9c9e7c6887ee2"
+      "log_digest": "646aafed830c1ad002e64ab927c37c339ca6729d3f9a9af4cf743b16a40d13e8"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.908262256,
+      "duration_seconds": 0.918666796,
       "optional": false,
       "passed": true,
-      "log_digest": "71fccd5d417e3975ff0b713f07838bf798391b1c6aa5847cfdb5bc263e6204b7"
+      "log_digest": "eedcb7c951d0592cacd71ce1467b63947adfe90cbce9e96fb8f3b65e2d11c583"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.085930712,
+      "duration_seconds": 0.100420723,
       "optional": false,
       "passed": true,
-      "log_digest": "6421de4bc39f0d2e36a2e88ad32e52ab677361671d1d14a85dffcd3121e2fb7c"
+      "log_digest": "51f7d55a26ee823945d2c79fd0d7440058e661b117a7d4446b14277857c1fe7b"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.009488978,
+      "duration_seconds": 0.009897542,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2393,10 +2392,39 @@
         "commit_oid": "bbc62c67ea967b30e4c1608f98d2d860ea5b8fd6",
         "timestamp": "2026-11-28T16:33:11Z",
         "digest": "497ba5d6a6ac104c6d22d2cc81b08c766d6314af61d5b04ba11148be4f490e1d"
+      },
+      {
+        "session_nonce": "sess-e02c9aaf",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "e02c9aafab9b7472d2cac1e8af5ab8b4871d38ab",
+        "timestamp": "2026-11-28T16:34:13Z",
+        "digest": "efca2863b8b8d995f357ef9bda1cfc045d3bb830ad0978e007c9dda4686137a6"
       }
     ]
   },
   "test_provenance": [
+    {
+      "test_identifier": "test_ac1_mermaid_export_sorts_nodes_fields_variants_and_relations_deterministically",
+      "failure_output": "Verified in RED checkpoint commit bbc62c6",
+      "failure_digest": "c17e4053c7da528787cd53059dd9fb6ba1b2a47b59bd9361029a3d102bce76b2",
+      "verified_at": "2026-11-28T17:33:11+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac1_scan_workspace_topology_emits_deterministic_edges_and_mermaid",
+      "failure_output": "Verified in RED checkpoint commit bbc62c6",
+      "failure_digest": "c17e4053c7da528787cd53059dd9fb6ba1b2a47b59bd9361029a3d102bce76b2",
+      "verified_at": "2026-11-28T17:33:11+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac2_sync_workspace_diagrams_preserves_mtime_when_unchanged_and_updates_on_change",
+      "failure_output": "Verified in RED checkpoint commit bbc62c6",
+      "failure_digest": "c17e4053c7da528787cd53059dd9fb6ba1b2a47b59bd9361029a3d102bce76b2",
+      "verified_at": "2026-11-28T17:33:11+01:00",
+      "status": "red_checkpoint_verified"
+    },
     {
       "test_identifier": "test_task_111_checkpoint_stdout_does_not_leak_raw_git_sha",
       "failure_output": "Verified in RED checkpoint commit d3c1dd0",
@@ -4573,27 +4601,6 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
-    },
-    {
-      "test_identifier": "test_ac1_mermaid_export_sorts_nodes_fields_variants_and_relations_deterministically",
-      "failure_output": "Verified in RED checkpoint commit bbc62c6",
-      "failure_digest": "c17e4053c7da528787cd53059dd9fb6ba1b2a47b59bd9361029a3d102bce76b2",
-      "verified_at": "2026-11-28T17:33:11+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac1_scan_workspace_topology_emits_deterministic_edges_and_mermaid",
-      "failure_output": "Verified in RED checkpoint commit bbc62c6",
-      "failure_digest": "c17e4053c7da528787cd53059dd9fb6ba1b2a47b59bd9361029a3d102bce76b2",
-      "verified_at": "2026-11-28T17:33:11+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac2_sync_workspace_diagrams_preserves_mtime_when_unchanged_and_updates_on_change",
-      "failure_output": "Verified in RED checkpoint commit bbc62c6",
-      "failure_digest": "c17e4053c7da528787cd53059dd9fb6ba1b2a47b59bd9361029a3d102bce76b2",
-      "verified_at": "2026-11-28T17:33:11+01:00",
-      "status": "red_checkpoint_verified"
     }
   ]
 }

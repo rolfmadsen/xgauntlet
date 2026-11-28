@@ -15,121 +15,121 @@ classDiagram
     }
 
     class AdapterValidationResult {
-        +valid: bool
         +issues: Vec~ValidationIssue~
+        +valid: bool
     }
 
     class AdrReadinessReport {
-        +is_valid: bool
         +adr_id: String
         +diagnostics: Vec~DiagnosticFinding~
         +inspected_files: Vec~String~
+        +is_valid: bool
     }
 
     class AntigravityAdapter {
     }
 
     class ArchitectureConfig {
+        +exemptions: Vec~ArchitectureExemption~
+        +feature_root: String
+        +forbid_core_imports: Vec~String~
+        +forbidden_imports: Vec~String~
+        +forbidden_tokens: Vec~String~
+        +isolate_features: bool
+        +layers: Vec~String~
         +max_file_lines: Option~usize~
         +max_test_file_lines: Option~usize~
-        +forbidden_tokens: Vec~String~
-        +forbidden_imports: Vec~String~
-        +layers: Vec~String~
-        +feature_root: String
-        +isolate_features: bool
-        +forbid_core_imports: Vec~String~
-        +exemptions: Vec~ArchitectureExemption~
     }
 
     class ArchitectureExemption {
+        +adr: String
+        +allow_imports: Vec~String~
+        +max_lines: Option~usize~
         +path: String
         +reason: String
-        +adr: String
-        +max_lines: Option~usize~
-        +allow_imports: Vec~String~
     }
 
     class ArchitectureFinding {
+        +category: ArchitectureFindingCategory
         +file_path: String
         +line_number: Option~usize~
-        +category: ArchitectureFindingCategory
         +message: String
         +remediation_hint: String
     }
 
     class ArchitectureFindingCategory {
         <<enumeration>>
-        FileExceedsMaxLines
-        TestFileExceedsMaxLines
-        ExemptionCeilingExceeded
-        ForbiddenTokenDetected
-        ForbiddenImportDetected
-        ExemptionMissingAdr
-        ExemptionAdrNotFound
         ExemptionAdrNotAccepted
-        RatchetCeilingInflated
+        ExemptionAdrNotFound
+        ExemptionCeilingExceeded
+        ExemptionMissingAdr
+        FileExceedsMaxLines
+        ForbiddenImportDetected
+        ForbiddenTokenDetected
         RatchetBaselineUnreadable
+        RatchetCeilingInflated
+        TestFileExceedsMaxLines
     }
 
     class ArchitectureReport {
-        +is_valid: bool
         +files_scanned: usize
         +findings: Vec~ArchitectureFinding~
+        +is_valid: bool
         +notices: Vec~String~
     }
 
     class AttestationReport {
-        +bundle_path: String
-        +artifact_path: String
-        +artifact_digest: String
-        +verdict: VerificationVerdict
-        +attestation_status: AttestationStatus
-        +trust_decision: TrustDecision
-        +reasons: Vec~String~
-        +matched_subject: Option~String~
-        +claims: BTreeMap~String
         +String~
+        +artifact_digest: String
+        +artifact_path: String
+        +attestation_status: AttestationStatus
+        +bundle_path: String
+        +claims: BTreeMap~String
+        +matched_subject: Option~String~
+        +reasons: Vec~String~
+        +trust_decision: TrustDecision
+        +verdict: VerificationVerdict
     }
 
     class AttestationStatus {
         <<enumeration>>
         Absent
-        Valid
         Invalid
+        Valid
     }
 
     class BlastRadiusReport {
-        +target: String
         +affected_nodes: Vec~String~
         +direct_dependents: Vec~String~
         +indirect_dependents: Vec~String~
         +max_depth_reached: usize
+        +target: String
         +total_affected_count: usize
     }
 
     class CapabilityRequest {
         +action_type: ToolActionType
+        +payload_json: String
         +raw_tool_name: String
         +target_resource: String
-        +payload_json: String
     }
 
     class CheckStatus {
         <<enumeration>>
-        Passed
-        Failed
         Error
+        Failed
+        Passed
         Skipped
     }
 
     class CheckSummary {
-        +name: String
-        +status: CheckStatus
-        +exit_code: i32
         +duration_seconds: f64
+        +exit_code: i32
+        +log_digest: String
+        +name: String
         +optional: bool
         +passed: bool
-        +log_digest: String
+        +status: CheckStatus
     }
 
     class CheckpointConfig {
@@ -138,24 +138,24 @@ classDiagram
 
     class CheckpointPhase {
         <<enumeration>>
-        Spec
-        Red
-        Green
-        Refactor
         Done
+        Green
+        Red
+        Refactor
+        Spec
     }
 
     class CheckpointResult {
-        +phase: CheckpointPhase
-        +task_id: String
-        +commit_oid: Option~String~
+        +autonomous_transition: bool
         +commit_message: String
-        +staged_files: Vec~String~
-        +preflight_passed: bool
+        +commit_oid: Option~String~
         +details: Option~String~
         +handoff: Option~SessionHandoff~
         +next_phase: Option~String~
-        +autonomous_transition: bool
+        +phase: CheckpointPhase
+        +preflight_passed: bool
+        +staged_files: Vec~String~
+        +task_id: String
     }
 
     class ClaudeCodeAdapter {
@@ -165,11 +165,11 @@ classDiagram
     }
 
     class ConfigValidationIssue {
-        +severity: ValidationSeverity
         +code: String
-        +message: String
         +field: Option~String~
+        +message: String
         +remediation: Option~String~
+        +severity: ValidationSeverity
     }
 
     class ConfigValidationReport {
@@ -180,158 +180,158 @@ classDiagram
     class DecisionVerdict {
         <<enumeration>>
         Allow
-        Deny
         Ask
+        Deny
         ForceAsk
     }
 
     class DiagnosticFinding {
-        +finding_type: FindingType
-        +tool_name: String
-        +file_path: String
-        +line_number: Option~usize~
         +column_number: Option~usize~
+        +file_path: String
+        +finding_type: FindingType
+        +line_number: Option~usize~
         +message: String
-        +remediation_hint: String
         +raw_context: String
+        +remediation_hint: String
+        +tool_name: String
     }
 
     class DiagnosticReport {
-        +layer_name: String
-        +passed: bool
         +exit_code: i32
         +findings: Vec~DiagnosticFinding~
+        +layer_name: String
+        +passed: bool
         +summary: String
     }
 
     class DiscoveredHarness {
-        +name: String
-        +detected: bool
         +config_dir: PathBuf
-        +plugin_installed: bool
+        +detected: bool
+        +name: String
         +plugin_dir: PathBuf
+        +plugin_installed: bool
     }
 
     class DoctorCategory {
         <<enumeration>>
-        Host
+        Engine
         Git
         Governance
-        Toolchains
-        Engine
         Harnesses
+        Host
+        Toolchains
     }
 
     class DoctorCheckItem {
-        +name: String
         +category: DoctorCategory
-        +status: DoctorCheckStatus
-        +message: String
         +detail: Option~String~
-        +remediation: Option~String~
         +duration_ms: u64
+        +message: String
+        +name: String
+        +remediation: Option~String~
+        +status: DoctorCheckStatus
     }
 
     class DoctorCheckStatus {
         <<enumeration>>
-        Pass
-        Warn
         Fail
         Info
+        Pass
+        Warn
     }
 
     class DoctorReport {
-        +workspace: PathBuf
-        +timestamp: String
-        +engine_version: String
-        +target_platform: String
         +checks: Vec~DoctorCheckItem~
-        +passed_count: usize
-        +warn_count: usize
+        +duration_total_ms: u64
+        +engine_version: String
         +failed_count: usize
         +info_count: usize
-        +duration_total_ms: u64
+        +passed_count: usize
+        +target_platform: String
+        +timestamp: String
         +verdict: DoctorVerdict
+        +warn_count: usize
+        +workspace: PathBuf
     }
 
     class DoctorVerdict {
         <<enumeration>>
-        Healthy
-        Degraded
         Critical
+        Degraded
+        Healthy
     }
 
     class EdgeType {
         <<enumeration>>
-        Imports
         Calls
-        DependsOn
         Defines
+        DependsOn
         Exports
         Implements
+        Imports
     }
 
     class EnforcementContext {
-        +workspace_id: String
-        +has_active_task: bool
         +active_task_id: String
-        +read_only: bool
         +allowed_scopes: Vec~String~
         +allowed_test_targets: Vec~String~
+        +has_active_task: bool
+        +read_only: bool
+        +workspace_id: String
     }
 
     class ExecutionMetadata {
-        +started_at: String
-        +finished_at: String
-        +total_duration_seconds: f64
-        +environment: BTreeMap~String
         +String~
+        +environment: BTreeMap~String
+        +finished_at: String
+        +started_at: String
+        +total_duration_seconds: f64
     }
 
     class ExecutionOrigin {
         <<enumeration>>
-        Local
-        CiUnprivileged
         CiProtected
+        CiUnprivileged
+        Local
     }
 
     class FindingType {
         <<enumeration>>
-        LintError
-        TypeMismatch
-        TestFailure
-        PropertyViolation
-        MutantSurvived
         DriftDetected
-        InvariantViolation
         GeneralError
+        InvariantViolation
+        LintError
+        MutantSurvived
+        PropertyViolation
+        TestFailure
+        TypeMismatch
         Warning
     }
 
     class GauntletConfig {
-        +stack: String
-        +save_evidence: bool
-        +evidence_file: String
-        +evidence_markdown_file: String
-        +paths: PathsConfig
         +architecture: ArchitectureConfig
         +checkpoint: CheckpointConfig
-        +multi_agent: MultiAgentConfig
+        +evidence_file: String
+        +evidence_markdown_file: String
         +layers: Vec~LayerConfig~
+        +multi_agent: MultiAgentConfig
+        +paths: PathsConfig
+        +save_evidence: bool
+        +stack: String
     }
 
     class GauntletReport {
-        +success: bool
         +layers: Vec~LayerResult~
+        +success: bool
         +total_duration_seconds: f64
     }
 
     class GlossaryDriftReport {
+        +avoid_violations: Vec~DiagnosticFinding~
+        +diagnostics: Vec~DiagnosticFinding~
         +is_valid: bool
         +orphan_models: Vec~String~
         +phantom_terms: Vec~String~
-        +avoid_violations: Vec~DiagnosticFinding~
-        +diagnostics: Vec~DiagnosticFinding~
     }
 
     class HarnessAdapter {
@@ -339,58 +339,58 @@ classDiagram
     }
 
     class LayerConfig {
-        +name: String
         +command: Vec~String~
+        +fail_on_output: bool
+        +name: String
         +optional: bool
         +timeout_seconds: f64
-        +fail_on_output: bool
     }
 
     class LayerDefinition {
-        +name: String
         +command: Vec~String~
-        +optional: bool
-        +timeout_seconds: f64
         +fail_on_output: bool
+        +name: String
+        +optional: bool
         +requirement: LayerRequirement
+        +timeout_seconds: f64
     }
 
     class LayerExecutionStatus {
         <<enumeration>>
-        Passed
-        Failed
-        Skipped
-        Unavailable
-        TimedOut
         Error
+        Failed
+        Passed
+        Skipped
+        TimedOut
+        Unavailable
     }
 
     class LayerRequirement {
         <<enumeration>>
-        Required
         Optional
+        Required
     }
 
     class LayerResult {
-        +name: String
-        +exit_code: i32
-        +passed: bool
-        +output: String
-        +status: LayerExecutionStatus
         +duration_seconds: f64
+        +exit_code: i32
+        +name: String
+        +output: String
+        +passed: bool
         +requirement: LayerRequirement
+        +status: LayerExecutionStatus
     }
 
     class MigrationItem {
-        +file: PathBuf
-        +description: String
         +changes: Vec~String~
+        +description: String
+        +file: PathBuf
     }
 
     class MigrationReport {
+        +files_modified: Vec~PathBuf~
         +is_success: bool
         +items: Vec~MigrationItem~
-        +files_modified: Vec~PathBuf~
     }
 
     class MistralAdapter {
@@ -403,216 +403,216 @@ classDiagram
 
     class NodeType {
         <<enumeration>>
-        Package
-        Module
+        Class
         File
         Function
-        Struct
         Interface
-        Class
+        Module
+        Package
+        Struct
         Unknown
     }
 
     class NormalizedToolCall {
         +action_type: ToolActionType
-        +target_resource: String
-        +raw_tool_name: String
         +payload: Value
+        +raw_tool_name: String
+        +target_resource: String
     }
 
     class PathsConfig {
-        +tasks_dir: String
-        +spec_file: String
-        +context_file: String
         +coding_standards_file: String
+        +context_file: String
         +diagram_file: String
+        +spec_file: String
+        +tasks_dir: String
     }
 
     class PluginInstallReport {
-        +targets: Vec~PluginTargetInstallReport~
         +discovered_harnesses: Vec~DiscoveredHarness~
-        +success: bool
         +is_dry_run: bool
+        +success: bool
+        +targets: Vec~PluginTargetInstallReport~
     }
 
     class PluginInstallStatus {
         <<enumeration>>
-        Installed
-        UpToDate
-        SkippedExisting
         DryRunSimulated
+        Installed
+        SkippedExisting
+        UpToDate
     }
 
     class PluginTargetInstallReport {
-        +harness: String
-        +target_dir: PathBuf
-        +status: PluginInstallStatus
-        +files_written: Vec~PathBuf~
         +files_skipped: Vec~PathBuf~
+        +files_written: Vec~PathBuf~
+        +harness: String
+        +status: PluginInstallStatus
+        +target_dir: PathBuf
     }
 
     class PolicyDecision {
-        +verdict: DecisionVerdict
         +reason: String
         +reason_code: u32
+        +verdict: DecisionVerdict
     }
 
     class ReleaseFinding {
-        +file_path: String
         +category: ReleaseFindingCategory
+        +file_path: String
         +message: String
         +remediation_hint: String
     }
 
     class ReleaseFindingCategory {
         <<enumeration>>
-        ConfigVersionMismatch
-        MissingChangelog
         ChangelogVersionMismatch
-        UnreferencedAdr
-        MissingManifest
+        ConfigVersionMismatch
         DirtyWorktree
-        UnformattedCode
         GeneralError
+        MissingChangelog
+        MissingManifest
+        UnformattedCode
+        UnreferencedAdr
     }
 
     class ReleaseReadinessReport {
-        +is_ready: bool
-        +declared_version: String
-        +versions_by_source: BTreeMap~String
         +String~
-        +inspected_files: Vec~String~
         +changelog_versions: Vec~String~
-        +unreferenced_adrs: Vec~String~
+        +declared_version: String
         +diagnostics: Vec~ReleaseFinding~
         +duration_ms: u64
+        +inspected_files: Vec~String~
+        +is_ready: bool
+        +unreferenced_adrs: Vec~String~
+        +versions_by_source: BTreeMap~String
     }
 
     class ScaffoldAction {
         <<enumeration>>
         Created
-        Skipped
         Overwritten
+        Skipped
         WouldCreate
-        WouldSkip
         WouldOverwrite
+        WouldSkip
     }
 
     class ScaffoldFileReport {
-        +path: String
         +action: ScaffoldAction
+        +path: String
         +reason: Option~String~
     }
 
     class ScaffoldResult {
-        +workspace: PathBuf
-        +stack: String
-        +files: Vec~ScaffoldFileReport~
         +created_count: usize
-        +skipped_count: usize
-        +overwritten_count: usize
+        +files: Vec~ScaffoldFileReport~
         +is_success: bool
+        +overwritten_count: usize
+        +skipped_count: usize
+        +stack: String
+        +workspace: PathBuf
     }
 
     class SessionHandoff {
-        +task_id: String
         +branch: String
         +commit_oid: String
         +commits_ahead: usize
+        +formatted_card: String
         +is_clean: bool
         +next_role: String
-        +formatted_card: String
+        +task_id: String
     }
 
     class SpecReadinessReport {
-        +is_valid: bool
-        +task_id: String
+        +acceptance_criteria: Vec~String~
         +diagnostics: Vec~DiagnosticFinding~
         +inspected_files: Vec~String~
+        +is_valid: bool
         +must_not_rules: Vec~String~
-        +acceptance_criteria: Vec~String~
+        +task_id: String
     }
 
     class StackProfile {
-        +name: String
+        +default_layers: Vec~LayerConfig~
         +description: String
         +detection_files: Vec~String~
-        +default_layers: Vec~LayerConfig~
+        +name: String
     }
 
     class TaskContract {
+        +acceptance_criteria: Vec~String~
+        +task_digest: String
         +task_id: String
         +task_title: String
-        +task_digest: String
-        +acceptance_criteria: Vec~String~
         +unresolved_criteria: Vec~String~
     }
 
     class TaskPackageInfo {
-        +task_id: String
-        +title: String
-        +status: TaskStatus
-        +intent: Option~String~
-        +purpose: String
         +acceptance_criteria: Vec~String~
-        +unresolved_criteria: Vec~String~
-        +must_not: Vec~String~
-        +scope: Vec~String~
-        +test_refs: Vec~String~
         +domain: Option~String~
         +feature: Option~String~
-        +spec_ref: Option~String~
+        +intent: Option~String~
         +metadata: Option~OkfMetadata~
+        +must_not: Vec~String~
+        +purpose: String
+        +scope: Vec~String~
+        +spec_ref: Option~String~
+        +status: TaskStatus
+        +task_id: String
+        +test_refs: Vec~String~
+        +title: String
+        +unresolved_criteria: Vec~String~
     }
 
     class TaskStatus {
         <<enumeration>>
-        Draft
         Active
-        InProgress
-        Wip
-        Todo
-        Reopened
-        Done
         Completed
         Deprecated
-        Superseded
+        Done
+        Draft
+        InProgress
         Rejected
+        Reopened
+        Superseded
+        Todo
         Unknown
+        Wip
     }
 
     class ToolActionType {
         <<enumeration>>
+        Delegate
+        ExecuteCommand
+        Other
         ReadFile
         WriteFile
-        ExecuteCommand
-        Delegate
-        Other
     }
 
     class TopologyEdge {
-        +from: String
-        +to: String
-        +edge_type: EdgeType
-        +weight: Option~u32~
-        +metadata: HashMap~String
         +String~
+        +edge_type: EdgeType
+        +from: String
+        +metadata: HashMap~String
+        +to: String
+        +weight: Option~u32~
     }
 
     class TopologyGraph {
-        +nodes: HashMap~String
         +TopologyNode~
-        +edges: Vec~TopologyEdge~
         +blast_radius: Option~BlastRadiusReport~
+        +edges: Vec~TopologyEdge~
+        +nodes: HashMap~String
     }
 
     class TopologyNode {
+        +String~
         +id: String
+        +metadata: HashMap~String
         +name: String
         +node_type: NodeType
         +path: String
-        +metadata: HashMap~String
-        +String~
     }
 
     class TrustDecision {
@@ -622,9 +622,9 @@ classDiagram
     }
 
     class ValidationIssue {
-        +severity: ValidationSeverity
-        +path: String
         +message: String
+        +path: String
+        +severity: ValidationSeverity
     }
 
     class ValidationSeverity {
@@ -634,112 +634,112 @@ classDiagram
     }
 
     class VcsMetadata {
-        +vcs_type: String
-        +head: String
         +commit: String
+        +head: String
         +is_dirty: bool
+        +vcs_type: String
     }
 
     class VerificationReport {
-        +schema: String
-        +schema_version: String
-        +execution_origin: ExecutionOrigin
-        +verdict: VerificationVerdict
-        +task_contract: TaskContract
-        +workspace_state: WorkspaceState
-        +execution_metadata: ExecutionMetadata
+        +attestation: Option~AttestationReport~
         +checks: Vec~CheckSummary~
         +diagnostics: Vec~DiagnosticFinding~
+        +execution_metadata: ExecutionMetadata
+        +execution_origin: ExecutionOrigin
         +lineage: SessionLineageTrail~
-        +test_provenance: TestProvenanceEvidence~~
         +proof_mode: Option~String~
-        +attestation: Option~AttestationReport~
+        +schema: String
+        +schema_version: String
+        +task_contract: TaskContract
+        +test_provenance: TestProvenanceEvidence~~
+        +verdict: VerificationVerdict
+        +workspace_state: WorkspaceState
     }
 
     class VerificationVerdict {
         <<enumeration>>
-        Passed
-        Failed
         Error
+        Failed
         Incomplete
         Partial
+        Passed
         Skipped
     }
 
     class WorkspaceState {
-        +manifest_version: String
-        +source_content_digest: String
-        +source_manifest_digest_pre: String
-        +source_manifest_digest_post: String
-        +config_digest: String
-        +task_digest: String
-        +policy_digest: String
         +check_definitions_digest: String
+        +config_digest: String
         +included_files_count: usize
+        +manifest_version: String
+        +policy_digest: String
+        +source_content_digest: String
+        +source_manifest_digest_post: String
+        +source_manifest_digest_pre: String
+        +task_digest: String
         +vcs: Option~VcsMetadata~
     }
 
-    ClaudeCodeAdapter ..|> HarnessAdapter
-    AntigravityAdapter ..|> HarnessAdapter
-    MistralAdapter ..|> HarnessAdapter
-    CodexAdapter ..|> HarnessAdapter
-    TopologyNode *-- NodeType : node_type
-    LayerDefinition *-- LayerRequirement : requirement
-    ValidationIssue *-- ValidationSeverity : severity
-    ConfigValidationReport *-- ConfigValidationIssue : issues
-    ReleaseFinding *-- ReleaseFindingCategory : category
-    ArchitectureFinding *-- ArchitectureFindingCategory : category
-    MigrationReport *-- MigrationItem : items
-    AdrReadinessReport *-- DiagnosticFinding : diagnostics
     AdapterHookVerdict *-- DecisionVerdict : decision
-    PolicyDecision *-- DecisionVerdict : verdict
-    PolicyDecision *-- EnforcementContext : context
-    PluginTargetInstallReport *-- PluginInstallStatus : status
-    GauntletConfig *-- PathsConfig : paths
-    GauntletConfig *-- ArchitectureConfig : architecture
-    GauntletConfig *-- CheckpointConfig : checkpoint
-    GauntletConfig *-- MultiAgentConfig : multi_agent
-    GauntletConfig *-- LayerConfig : layers
-    GlossaryDriftReport *-- DiagnosticFinding : avoid_violations
-    GlossaryDriftReport *-- DiagnosticFinding : diagnostics
-    ConfigValidationIssue *-- ValidationSeverity : severity
-    DoctorReport *-- DoctorCheckItem : checks
-    DoctorReport *-- DoctorVerdict : verdict
-    AttestationReport *-- VerificationVerdict : verdict
+    AdapterValidationResult *-- ValidationIssue : issues
+    AdrReadinessReport *-- DiagnosticFinding : diagnostics
+    AntigravityAdapter ..|> HarnessAdapter
+    ArchitectureConfig *-- ArchitectureExemption : exemptions
+    ArchitectureFinding *-- ArchitectureFindingCategory : category
+    ArchitectureReport *-- ArchitectureFinding : findings
     AttestationReport *-- AttestationStatus : attestation_status
     AttestationReport *-- TrustDecision : trust_decision
-    WorkspaceState *-- VcsMetadata : vcs
+    AttestationReport *-- VerificationVerdict : verdict
+    CapabilityRequest *-- ToolActionType : action_type
+    CheckSummary *-- CheckStatus : status
     CheckpointResult *-- CheckpointPhase : phase
     CheckpointResult *-- SessionHandoff : handoff
+    ClaudeCodeAdapter ..|> HarnessAdapter
+    CodexAdapter ..|> HarnessAdapter
+    ConfigValidationIssue *-- ValidationSeverity : severity
+    ConfigValidationReport *-- ConfigValidationIssue : issues
     DiagnosticFinding *-- FindingType : finding_type
-    TopologyGraph *-- TopologyEdge : edges
-    TopologyGraph *-- BlastRadiusReport : blast_radius
-    StackProfile *-- LayerConfig : default_layers
-    CapabilityRequest *-- ToolActionType : action_type
-    ArchitectureConfig *-- ArchitectureExemption : exemptions
     DiagnosticReport *-- DiagnosticFinding : findings
-    ReleaseReadinessReport *-- ReleaseFinding : diagnostics
-    NormalizedToolCall *-- ToolActionType : action_type
-    VerificationReport *-- ExecutionOrigin : execution_origin
-    VerificationReport *-- VerificationVerdict : verdict
-    VerificationReport *-- TaskContract : task_contract
-    VerificationReport *-- WorkspaceState : workspace_state
-    VerificationReport *-- ExecutionMetadata : execution_metadata
-    VerificationReport *-- CheckSummary : checks
-    VerificationReport *-- DiagnosticFinding : diagnostics
-    VerificationReport *-- AttestationReport : attestation
-    ScaffoldFileReport *-- ScaffoldAction : action
-    TaskPackageInfo *-- TaskStatus : status
     DoctorCheckItem *-- DoctorCategory : category
     DoctorCheckItem *-- DoctorCheckStatus : status
-    TopologyEdge *-- EdgeType : edge_type
+    DoctorReport *-- DoctorCheckItem : checks
+    DoctorReport *-- DoctorVerdict : verdict
+    GauntletConfig *-- ArchitectureConfig : architecture
+    GauntletConfig *-- CheckpointConfig : checkpoint
+    GauntletConfig *-- LayerConfig : layers
+    GauntletConfig *-- MultiAgentConfig : multi_agent
+    GauntletConfig *-- PathsConfig : paths
     GauntletReport *-- LayerResult : layers
-    CheckSummary *-- CheckStatus : status
-    AdapterValidationResult *-- ValidationIssue : issues
-    PluginInstallReport *-- PluginTargetInstallReport : targets
-    PluginInstallReport *-- DiscoveredHarness : discovered_harnesses
+    GlossaryDriftReport *-- DiagnosticFinding : avoid_violations
+    GlossaryDriftReport *-- DiagnosticFinding : diagnostics
+    LayerDefinition *-- LayerRequirement : requirement
     LayerResult *-- LayerExecutionStatus : status
     LayerResult *-- LayerRequirement : requirement
-    SpecReadinessReport *-- DiagnosticFinding : diagnostics
+    MigrationReport *-- MigrationItem : items
+    MistralAdapter ..|> HarnessAdapter
+    NormalizedToolCall *-- ToolActionType : action_type
+    PluginInstallReport *-- DiscoveredHarness : discovered_harnesses
+    PluginInstallReport *-- PluginTargetInstallReport : targets
+    PluginTargetInstallReport *-- PluginInstallStatus : status
+    PolicyDecision *-- DecisionVerdict : verdict
+    PolicyDecision *-- EnforcementContext : context
+    ReleaseFinding *-- ReleaseFindingCategory : category
+    ReleaseReadinessReport *-- ReleaseFinding : diagnostics
+    ScaffoldFileReport *-- ScaffoldAction : action
     ScaffoldResult *-- ScaffoldFileReport : files
-    ArchitectureReport *-- ArchitectureFinding : findings
+    SpecReadinessReport *-- DiagnosticFinding : diagnostics
+    StackProfile *-- LayerConfig : default_layers
+    TaskPackageInfo *-- TaskStatus : status
+    TopologyEdge *-- EdgeType : edge_type
+    TopologyGraph *-- BlastRadiusReport : blast_radius
+    TopologyGraph *-- TopologyEdge : edges
+    TopologyNode *-- NodeType : node_type
+    ValidationIssue *-- ValidationSeverity : severity
+    VerificationReport *-- AttestationReport : attestation
+    VerificationReport *-- CheckSummary : checks
+    VerificationReport *-- DiagnosticFinding : diagnostics
+    VerificationReport *-- ExecutionMetadata : execution_metadata
+    VerificationReport *-- ExecutionOrigin : execution_origin
+    VerificationReport *-- TaskContract : task_contract
+    VerificationReport *-- VerificationVerdict : verdict
+    VerificationReport *-- WorkspaceState : workspace_state
+    WorkspaceState *-- VcsMetadata : vcs

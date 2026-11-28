@@ -1,20 +1,19 @@
 # Verification Report
 
-**Task ID**: `111-antigravity-ui-control-allowlist-and-checkpoint-stdout-hygiene`  
-**Task Title**: Task 111: Antigravity UI/Control Tool Allowlist & Checkpoint Stdout Hygiene  
+**Task ID**: `112-deterministic-topology-mermaid-and-write-if-changed`  
+**Task Title**: Task 112: Deterministisk Sortering & Write-If-Changed i Topology/Mermaid  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `07914a98ca3d879869c14e620aecdb54617993520024a1659531369506eb6113`  
-**Timestamp**: `2026-11-28T16:20:11Z`  
-**Head**: `da847aa`  
-**Commit**: `da847aa`  
+**Source Manifest Digest**: `b326406756520322e64374303a7d98e4a3db82b65e8e99e5cea1299d526af260`  
+**Timestamp**: `2026-11-28T16:38:38Z`  
+**Head**: `e02c9aa`  
+**Commit**: `e02c9aa`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 (`update_focus` & `update_steps` i AntigravityAdapter, HarnessAdapter & delegation):** `AntigravityAdapter::normalize_tool_call` klassificerer `"update_focus"` og `"update_steps"` (case-insensitive) som `ToolActionType::ReadFile` med tom `target_resource`, `HarnessAdapter::evaluate_invocation` (`is_whitelisted_dialogue`) tillader tom sti for begge, og `delegation::is_read_only_tool_name` inkluderer dem. Begge tillades (exit 0, `decision: "allow"`) både under `Task: NONE` og med aktiv task.
-- [x] **AC2 (`manage_task` med `list | status | kill` tilladt; `send_input` & ukendte actions fortsat fail-closed):** `AntigravityAdapter::normalize_tool_call` tillader `manage_task` med `Action` i `list | status | kill` (case-insensitive) som `ToolActionType::ReadFile` med tom `target_resource` på tværs af faser (`Task: NONE` og aktiv task), mens `send_input`, ukendte/manglende actions og ukendte tools fortsat normaliseres til `ToolActionType::Other` og afvises fail-closed (`4038`).
-- [x] **AC3 (Ingen ukaptureret git-SHA i `checkpoint` stdout):** `stage_workspace_changes` og `commit_post_evidence_files` i `crates/xgauntlet-core/src/features/checkpoint/git.rs` bruger `.output()` (fremfor `.status()`) på samtlige interne `git`-kald (især `git rev-parse --verify --quiet HEAD`), så `xgauntlet checkpoint` aldrig udskriver en rå 40-tegns commit-SHA før `=== xGauntlet Phase Checkpoint Engine ===`.
-- [x] **AC4 (Isolerede accepttests & opdaterede living specs):** Regressionstests i `crates/xgauntlet-core/tests/antigravity_adapter_test.rs` og `crates/xgauntlet-cli/tests/task_111_checkpoint_stdout_test.rs` dækker AC1–AC3, og `specs/adapters.md` + `specs/checkpoint.md` opdateres med Task 111.
+- [x] **AC1 (Deterministisk Mermaid-output):** Gentagne kald til `export_mermaid_class_diagram` og `export_feature_mermaid_class_diagram` på identiske eller omarrangerede `graph.edges`/`HashMap`-inputs producerer byte-for-byte identisk output med sorterede noder, felter og relationer.
+- [x] **AC2 (Write-if-changed i `sync_workspace_diagrams`):** `architecture.mermaid`, `architecture.md` og `docs/architecture/*.md` overskrives kun, hvis filen ikke findes eller dens indhold afviger fra det nyrenderede indhold (bevarer mtime og undgår støj i git/fs).
+- [x] **AC3 (Regressionstests):** Dedikerede tests beviser deterministisk relation-rækkefølge og uændrede fil-mtimes ved gentagen synkronisering uden kodeændringer.
 
 ---
 
@@ -23,12 +22,12 @@
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
 | `architecture` | `PASSED` | `0` | `0.078s` |
-| `format` | `PASSED` | `0` | `0.292s` |
-| `lint` | `PASSED` | `0` | `0.996s` |
-| `unit` | `PASSED` | `0` | `86.844s` |
-| `npm` | `PASSED` | `0` | `0.908s` |
-| `invariants` | `PASSED` | `0` | `0.086s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.009s` |
+| `format` | `PASSED` | `0` | `0.314s` |
+| `lint` | `PASSED` | `0` | `0.868s` |
+| `unit` | `PASSED` | `0` | `86.408s` |
+| `npm` | `PASSED` | `0` | `0.919s` |
+| `invariants` | `PASSED` | `0` | `0.100s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.010s` |
 
 ---
 
@@ -320,6 +319,7 @@
 | `sess-da847aa8` | `Software Engineer` | `DONE` | `da847aa` | `2026-11-28T16:20:11Z` | `VALID` |
 | `sess-991b7833` | `System Architect` | `SPEC` | `991b783` | `2026-11-28T16:32:34Z` | `VALID` |
 | `sess-bbc62c67` | `TDD Craftsman` | `RED` | `bbc62c6` | `2026-11-28T16:33:11Z` | `VALID` |
+| `sess-e02c9aaf` | `TDD Craftsman` | `GREEN` | `e02c9aa` | `2026-11-28T16:34:13Z` | `VALID` |
 
 ---
 
@@ -327,6 +327,9 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_ac1_mermaid_export_sorts_nodes_fields_variants_and_relations_deterministically` | `RedCheckpointVerified` | `c17e4053c7da5287...` | `2026-11-28T17:33:11+01:00` |
+| `test_ac1_scan_workspace_topology_emits_deterministic_edges_and_mermaid` | `RedCheckpointVerified` | `c17e4053c7da5287...` | `2026-11-28T17:33:11+01:00` |
+| `test_ac2_sync_workspace_diagrams_preserves_mtime_when_unchanged_and_updates_on_change` | `RedCheckpointVerified` | `c17e4053c7da5287...` | `2026-11-28T17:33:11+01:00` |
 | `test_task_111_checkpoint_stdout_does_not_leak_raw_git_sha` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
 | `test_antigravity_2_6_tools_normalization` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
 | `test_antigravity_2_6_hook_handler_protocol` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
@@ -638,8 +641,5 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
-| `test_ac1_mermaid_export_sorts_nodes_fields_variants_and_relations_deterministically` | `RedCheckpointVerified` | `c17e4053c7da5287...` | `2026-11-28T17:33:11+01:00` |
-| `test_ac1_scan_workspace_topology_emits_deterministic_edges_and_mermaid` | `RedCheckpointVerified` | `c17e4053c7da5287...` | `2026-11-28T17:33:11+01:00` |
-| `test_ac2_sync_workspace_diagrams_preserves_mtime_when_unchanged_and_updates_on_change` | `RedCheckpointVerified` | `c17e4053c7da5287...` | `2026-11-28T17:33:11+01:00` |
 
 ---

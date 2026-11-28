@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 112: Deterministisk Sortering & Write-If-Changed i Topology/Mermaid"
 description: "Sortér Mermaid-relationer og AST-afledte felter deterministisk (BTreeSet/BTreeMap) i topology-generatoren og skriv kun architecture.mermaid, architecture.md og docs/architecture/*.md til disk ved reelle indholdsændringer."
-status: active
+status: done
 intent: bug
 feature: topology
 spec_ref: "specs/topology.md"
@@ -20,7 +20,7 @@ test_refs:
 
 # Task 112: Deterministisk Sortering & Write-If-Changed i Topology/Mermaid
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🐛 BUG FIX`
 **Oprettet**: `2026-11-28`
 
@@ -54,6 +54,7 @@ Eliminér tilfældig rækkefølge i autogenererede arkitekturdiagrammer (`archit
 - 2026-11-28: Oprettet draft-opgavepakke for deterministisk topology/Mermaid-eksport og write-if-changed.
 - 2026-11-28: Aktiveret opgavepakke efter Gate 1-godkendelse (alfabetisk sortering af noder, felter, varianter og relationer).
 - 2026-11-28: Implementeret deterministisk sortering i `mermaid.rs` og `parser.rs`, tilføjet `write_if_changed` i `markdown.rs`, opdateret `specs/topology.md` og bestået regressionstests (`topology_mermaid_determinism_test`).
+- 2026-11-28: Gate 2 godkendt; verificeret og forseglet som DONE.
 
 ---
 
