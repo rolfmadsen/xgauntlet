@@ -299,6 +299,23 @@ _Avoid_: Implicit-task-pick, shared-checkout-lock, global-active-task.
 A classified harness orchestration capability, that distinguishes read-only subagent inspection from isolated worktree worker spawning across Antigravity, Claude Code, Codex, and Mistral Vibe.
 _Avoid_: Unisolated-subagent, shared-checkout-swarm, raw-orchestration-passthrough.
 
+**Production SLOC (StructuralMetrics)**:
+A normalized code volume metric, that counts effective non-blank, non-comment production source lines per file across supported languages while excluding inline test modules (`#[cfg(test)]`) and documentation comments.
+_Avoid_: Raw line count, file length, comment-penalizing metric.
+
+**Internal Import Fan-Out**:
+A structural coupling metric, that counts distinct internal workspace modules or features imported by a single source file while ignoring standard library and external package dependencies.
+_Avoid_: Total import lines, external dependency count, raw grep count.
+
+**Cohesion Cluster (CohesionCluster)**:
+A connected component of mutually referencing types, fields, and functions within a source file (LCOM4), that identifies independent responsibilities suitable for domain-aligned module decomposition.
+_Avoid_: Arbitrary line chunk, mechanical helper split, function count.
+
+**Structural God-File Gate**:
+A composite deterministic architectural gate, that flags a production source file only when it exceeds the Production SLOC threshold while simultaneously breaching either the Internal Import Fan-Out ceiling or the Cohesion Cluster ceiling.
+_Avoid_: Naive line limit, Goodhart split trigger, stochastic complexity score.
+
+
 
 
 
