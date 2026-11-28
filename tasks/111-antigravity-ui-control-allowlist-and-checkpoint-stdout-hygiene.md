@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 111: Antigravity UI/Control Tool Allowlist & Checkpoint Stdout Hygiene"
 description: "Whitelist Antigravitys ikke-muterende UI- og oprydningsværktøjer (update_focus, update_steps samt manage_task med list/status/kill) i PreToolUse på tværs af faser (behold send_input fail-closed), og fjern ukaptureret 40-tegns git rev-parse SHA-læk i checkpoint stdout."
-status: active
+status: done
 intent: enhancement
 feature: adapters
 spec_ref: "specs/adapters.md"
@@ -23,7 +23,7 @@ test_refs:
 
 # Task 111: Antigravity UI/Control Tool Allowlist & Checkpoint Stdout Hygiene
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-28`
 
@@ -39,10 +39,10 @@ Fjern tilbagevendende friktion i Antigravity-sessioner og `xgauntlet checkpoint`
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 (`update_focus` & `update_steps` i AntigravityAdapter, HarnessAdapter & delegation):** `AntigravityAdapter::normalize_tool_call` klassificerer `"update_focus"` og `"update_steps"` (case-insensitive) som `ToolActionType::ReadFile` med tom `target_resource`, `HarnessAdapter::evaluate_invocation` (`is_whitelisted_dialogue`) tillader tom sti for begge, og `delegation::is_read_only_tool_name` inkluderer dem. Begge tillades (exit 0, `decision: "allow"`) både under `Task: NONE` og med aktiv task.
-- [ ] **AC2 (`manage_task` med `list | status | kill` tilladt; `send_input` & ukendte actions fortsat fail-closed):** `AntigravityAdapter::normalize_tool_call` tillader `manage_task` med `Action` i `list | status | kill` (case-insensitive) som `ToolActionType::ReadFile` med tom `target_resource` på tværs af faser (`Task: NONE` og aktiv task), mens `send_input`, ukendte/manglende actions og ukendte tools fortsat normaliseres til `ToolActionType::Other` og afvises fail-closed (`4038`).
-- [ ] **AC3 (Ingen ukaptureret git-SHA i `checkpoint` stdout):** `stage_workspace_changes` og `commit_post_evidence_files` i `crates/xgauntlet-core/src/features/checkpoint/git.rs` bruger `.output()` (fremfor `.status()`) på samtlige interne `git`-kald (især `git rev-parse --verify --quiet HEAD`), så `xgauntlet checkpoint` aldrig udskriver en rå 40-tegns commit-SHA før `=== xGauntlet Phase Checkpoint Engine ===`.
-- [ ] **AC4 (Isolerede accepttests & opdaterede living specs):** Regressionstests i `crates/xgauntlet-core/tests/antigravity_adapter_test.rs` og `crates/xgauntlet-cli/tests/task_111_checkpoint_stdout_test.rs` dækker AC1–AC3, og `specs/adapters.md` + `specs/checkpoint.md` opdateres med Task 111.
+- [x] **AC1 (`update_focus` & `update_steps` i AntigravityAdapter, HarnessAdapter & delegation):** `AntigravityAdapter::normalize_tool_call` klassificerer `"update_focus"` og `"update_steps"` (case-insensitive) som `ToolActionType::ReadFile` med tom `target_resource`, `HarnessAdapter::evaluate_invocation` (`is_whitelisted_dialogue`) tillader tom sti for begge, og `delegation::is_read_only_tool_name` inkluderer dem. Begge tillades (exit 0, `decision: "allow"`) både under `Task: NONE` og med aktiv task.
+- [x] **AC2 (`manage_task` med `list | status | kill` tilladt; `send_input` & ukendte actions fortsat fail-closed):** `AntigravityAdapter::normalize_tool_call` tillader `manage_task` med `Action` i `list | status | kill` (case-insensitive) som `ToolActionType::ReadFile` med tom `target_resource` på tværs af faser (`Task: NONE` og aktiv task), mens `send_input`, ukendte/manglende actions og ukendte tools fortsat normaliseres til `ToolActionType::Other` og afvises fail-closed (`4038`).
+- [x] **AC3 (Ingen ukaptureret git-SHA i `checkpoint` stdout):** `stage_workspace_changes` og `commit_post_evidence_files` i `crates/xgauntlet-core/src/features/checkpoint/git.rs` bruger `.output()` (fremfor `.status()`) på samtlige interne `git`-kald (især `git rev-parse --verify --quiet HEAD`), så `xgauntlet checkpoint` aldrig udskriver en rå 40-tegns commit-SHA før `=== xGauntlet Phase Checkpoint Engine ===`.
+- [x] **AC4 (Isolerede accepttests & opdaterede living specs):** Regressionstests i `crates/xgauntlet-core/tests/antigravity_adapter_test.rs` og `crates/xgauntlet-cli/tests/task_111_checkpoint_stdout_test.rs` dækker AC1–AC3, og `specs/adapters.md` + `specs/checkpoint.md` opdateres med Task 111.
 
 ---
 
@@ -56,6 +56,7 @@ Fjern tilbagevendende friktion i Antigravity-sessioner og `xgauntlet checkpoint`
 ## 📝 Revisions
 
 - 2026-11-28: Oprettet aktiv opgavepakke for Task 111.
+- 2026-11-28: Implementeret allowlist for `update_focus`, `update_steps` og `manage_task(list|status|kill)`, rettet rå `git rev-parse` SHA-læk i `checkpoint/git.rs`, opdateret `specs/adapters.md` + `specs/checkpoint.md`, og bestået regressionstests + `fmt` + `clippy`.
 
 ---
 

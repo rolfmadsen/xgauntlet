@@ -1,20 +1,20 @@
 # Verification Report
 
-**Task ID**: `110-bundle-global-plugin-rules-agents-md`  
-**Task Title**: Task 110: Bundle Global Plugin `rules/AGENTS.md` & Slim Repo-Local `AGENTS.md`  
+**Task ID**: `111-antigravity-ui-control-allowlist-and-checkpoint-stdout-hygiene`  
+**Task Title**: Task 111: Antigravity UI/Control Tool Allowlist & Checkpoint Stdout Hygiene  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `9d0e9f3b6c129e834b3b9f55c4f53ac4dc1c84c67e9b6e81729f78932bb3a580`  
-**Timestamp**: `2026-11-22T19:46:36Z`  
-**Head**: `30c444a`  
-**Commit**: `30c444a`  
+**Source Manifest Digest**: `f368dd4084534ce28327d91ff7164c91d255d36fbce6b7da5bfbf3a0cebc6ae9`  
+**Timestamp**: `2026-11-28T16:20:11Z`  
+**Head**: `19df4e3`  
+**Commit**: `19df4e3`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 (Kanonisk Plugin-regel & Embedding i `bundle.rs`)**: Opret `.agents/plugins/xgauntlet/rules/AGENTS.md` i ren Markdown (uden YAML frontmatter, < 24.000 bytes, repo-agnostisk med generiske kommandoer som `xgauntlet verify` og uden døde relative links som `.agents/plugins/xgauntlet/skills/...` eller `docs/adr/0003-...`) med de komplette, opdaterede xGauntlet-procesregler inkl. aktuel 5-linjers HUD-skabelon (`Session:` + `🗺️ [Arch]`), og eksponér den via `include_str!` i `crates/xgauntlet-core/src/features/plugin/bundle.rs` (`get_embedded_rules_agents_md()`, re-eksporteret i `plugin/mod.rs` og `lib.rs`).
-- [x] **AC2 (Installation & Auto-Sync i `installer.rs` + Validering i `validation.rs`)**: `install_into_directory_with_exe` i `crates/xgauntlet-core/src/features/plugin/installer.rs` installerer `rules/AGENTS.md` i plugin-målmappen og auto-opdaterer den ved indholdsændring på linje med `plugin.json`/`hooks.json` (respekterer `dry_run`, mens `skills/` fortsat bevares uden `--force`), så opgraderinger automatisk ruller ud ved `xgauntlet plugin install`. `crates/xgauntlet-core/src/features/adapters/antigravity/validation.rs` validerer `rules/`, når `rules/` findes (kræver ikke-tom `rules/AGENTS.md` eller `rules/GEMINI.md`, fejler ved YAML frontmatter, og advarer hvis > 24.000 bytes).
-- [x] **AC3 (Slank lokal `.agents/AGENTS.md` & `--standalone` i `xgauntlet init`)**: Udvid `ScaffoldOptions` (`standalone: bool` i `crates/xgauntlet-core/src/features/scaffold/models.rs`), `run_scaffold`/`templates.rs` (`generate_templates_for_workspace_with_options`) og `Commands::Init` (`--standalone` i `crates/xgauntlet-cli/src/main.rs`): standard-scaffoldet `.agents/AGENTS.md` er slank (~15–25 linjer med projekt-specifik kontekst uden lokal HUD-blockquote, så `doctor` giver nul advarsler) og henviser til global xGauntlet-plugin-regel, mens `--standalone` sammensætter den fulde selvstændige `.agents/AGENTS.md` direkte fra `get_embedded_rules_agents_md()` (Single Source of Truth), inkl. dogfooding af xGauntlets egen slanke `.agents/AGENTS.md` og opdatering af berørte tests.
-- [x] **AC4 (Isolerede tests & Living Spec ved aktivering)**: Dedikerede tests i `crates/xgauntlet-core/tests/task_110_plugin_rules_bundle_test.rs` verificerer embedded `rules/AGENTS.md`-indhold (inkl. `Session:`, `🗺️ [Arch]`, uden frontmatter, < 24.000 bytes), installation/opdatering i temp-target-dir, plugin-validering samt slank vs. `--standalone` scaffolding i `xgauntlet init`; ved aktivering bindes opgaven til `specs/plugin.md` (samt opdatering af `specs/plugin.md` og `specs/adapters.md`) jf. ADR 0013.
+- [x] **AC1 (`update_focus` & `update_steps` i AntigravityAdapter, HarnessAdapter & delegation):** `AntigravityAdapter::normalize_tool_call` klassificerer `"update_focus"` og `"update_steps"` (case-insensitive) som `ToolActionType::ReadFile` med tom `target_resource`, `HarnessAdapter::evaluate_invocation` (`is_whitelisted_dialogue`) tillader tom sti for begge, og `delegation::is_read_only_tool_name` inkluderer dem. Begge tillades (exit 0, `decision: "allow"`) både under `Task: NONE` og med aktiv task.
+- [x] **AC2 (`manage_task` med `list | status | kill` tilladt; `send_input` & ukendte actions fortsat fail-closed):** `AntigravityAdapter::normalize_tool_call` tillader `manage_task` med `Action` i `list | status | kill` (case-insensitive) som `ToolActionType::ReadFile` med tom `target_resource` på tværs af faser (`Task: NONE` og aktiv task), mens `send_input`, ukendte/manglende actions og ukendte tools fortsat normaliseres til `ToolActionType::Other` og afvises fail-closed (`4038`).
+- [x] **AC3 (Ingen ukaptureret git-SHA i `checkpoint` stdout):** `stage_workspace_changes` og `commit_post_evidence_files` i `crates/xgauntlet-core/src/features/checkpoint/git.rs` bruger `.output()` (fremfor `.status()`) på samtlige interne `git`-kald (især `git rev-parse --verify --quiet HEAD`), så `xgauntlet checkpoint` aldrig udskriver en rå 40-tegns commit-SHA før `=== xGauntlet Phase Checkpoint Engine ===`.
+- [x] **AC4 (Isolerede accepttests & opdaterede living specs):** Regressionstests i `crates/xgauntlet-core/tests/antigravity_adapter_test.rs` og `crates/xgauntlet-cli/tests/task_111_checkpoint_stdout_test.rs` dækker AC1–AC3, og `specs/adapters.md` + `specs/checkpoint.md` opdateres med Task 111.
 
 ---
 
@@ -22,13 +22,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.079s` |
-| `format` | `PASSED` | `0` | `0.295s` |
-| `lint` | `PASSED` | `0` | `0.892s` |
-| `unit` | `PASSED` | `0` | `79.404s` |
-| `npm` | `PASSED` | `0` | `0.858s` |
-| `invariants` | `PASSED` | `0` | `0.063s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.011s` |
+| `architecture` | `PASSED` | `0` | `0.078s` |
+| `format` | `PASSED` | `0` | `0.292s` |
+| `lint` | `PASSED` | `0` | `0.996s` |
+| `unit` | `PASSED` | `0` | `86.844s` |
+| `npm` | `PASSED` | `0` | `0.908s` |
+| `invariants` | `PASSED` | `0` | `0.086s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.009s` |
 
 ---
 
@@ -316,6 +316,7 @@
 | `sess-30c444a8` | `Software Engineer` | `DONE` | `30c444a` | `2026-11-22T19:46:36Z` | `VALID` |
 | `sess-cf86125d` | `System Architect` | `SPEC` | `cf86125` | `2026-11-28T15:48:16Z` | `VALID` |
 | `sess-d3c1dd02` | `TDD Craftsman` | `RED` | `d3c1dd0` | `2026-11-28T15:49:24Z` | `VALID` |
+| `sess-19df4e37` | `TDD Craftsman` | `GREEN` | `19df4e3` | `2026-11-28T15:51:11Z` | `VALID` |
 
 ---
 
@@ -323,6 +324,14 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_task_111_checkpoint_stdout_does_not_leak_raw_git_sha` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
+| `test_antigravity_2_6_tools_normalization` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
+| `test_antigravity_2_6_hook_handler_protocol` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
+| `test_antigravity_resolve_effective_workspace_and_containment` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
+| `test_antigravity_workspace_containment_denies_outside_repo` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
+| `test_antigravity_exit_plan_mode_whitelist_and_fail_closed_other` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
+| `test_antigravity_enter_plan_mode_whitelist_and_fail_closed_other` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
+| `test_task_111_antigravity_ui_control_and_manage_task_kill_allowlist` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
 | `test_ac1_embedded_rules_agents_md_content_and_antigravity_constraints` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
 | `test_ac2_plugin_install_writes_and_auto_syncs_rules_agents_md_respecting_dry_run` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
 | `test_ac2_antigravity_validate_plugin_validates_rules_directory` | `RedCheckpointVerified` | `db989727c6e454ca...` | `2026-11-22T20:37:39+01:00` |
@@ -346,12 +355,6 @@
 | `test_ac4_doctor_warns_on_stale_active_task_binding_done_and_missing` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
 | `test_ac4_doctor_warns_on_outdated_local_hud_template_without_session` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
 | `test_end_to_end_run_doctor_detects_all_four_drift_conditions_side_effect_free` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
-| `test_antigravity_2_6_tools_normalization` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
-| `test_antigravity_2_6_hook_handler_protocol` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
-| `test_antigravity_resolve_effective_workspace_and_containment` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
-| `test_antigravity_workspace_containment_denies_outside_repo` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
-| `test_antigravity_exit_plan_mode_whitelist_and_fail_closed_other` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
-| `test_antigravity_enter_plan_mode_whitelist_and_fail_closed_other` | `RedCheckpointVerified` | `bf374de077e81729...` | `2026-11-22T16:53:23+01:00` |
 | `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
 | `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
 | `test_workspace_manifests_synchronized_to_version_0_16_3` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
@@ -632,7 +635,5 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
-| `test_task_111_checkpoint_stdout_does_not_leak_raw_git_sha` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
-| `test_task_111_antigravity_ui_control_and_manage_task_kill_allowlist` | `RedCheckpointVerified` | `b930de56d0d706e0...` | `2026-11-28T16:49:24+01:00` |
 
 ---
