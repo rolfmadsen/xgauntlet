@@ -1,20 +1,19 @@
 # Verification Report
 
-**Task ID**: `114-structural-god-file-detection`  
-**Task Title**: Task 114: Deterministisk Strukturel God-File Detektion (SLOC, Fan-Out & AST-Kohæsion)  
+**Task ID**: `115-prepare-v0-17-0-release`  
+**Task Title**: Task 115: Prepare Minor Release v0.17.0 (Structural God-File Gate, Verify Tail-Logs & Plugin/Worktree Hardening)  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `c3a3b34aa260ecb750ec984efc6f5026dc1f5ba0ebb13b4a88afee55d0d0bf96`  
-**Timestamp**: `2026-11-28T20:44:28Z`  
-**Head**: `7187203`  
-**Commit**: `7187203`  
+**Source Manifest Digest**: `fdeb6ef5043f46e537c669e738662e2debbfecbcfd4455048f4c5dc169e1befb`  
+**Timestamp**: `2026-11-28T21:00:11Z`  
+**Head**: `0d9d6b7`  
+**Commit**: `0d9d6b7`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 (Discover & ADR 0015-godkendelse):** Discover-sparring gennemført, `CONTEXT.md` opdateret med nye domænebegreber, og `ADR 0015` godkendt (`status: accepted`) med klare grænser (`400` SLOC, `10` interne imports, `3` klynger) og eksplicit exemptions-model.
-- [x] **AC2 (Polyglot Produktions-SLOC & Intern Import Fan-Out):** Deterministisk SLOC-analyse (ekskl. blanklinjer, kommentarer, Python-docstrings og Rust `#[cfg(test)]`-blokke) og unik intern import-fan-out for alle 5 sprog (Rust, TypeScript/JS, Python, Go, Java).
-- [x] **AC3 (Polyglot LCOM4 Ansvarsklynger & Komposit God-File Gate):** Deterministisk klynge-analyse (LCOM4 connected components) for alle 5 sprog + komposit AND-gate (`production_sloc > max_production_sloc` OG [`internal_import_fan_out > max_internal_imports` ELLER `cohesion_clusters > max_cohesion_clusters`]) med ny `ArchitectureFindingCategory::StructuralGodFileDetected` og konkrete split-hints (klyngenavne + koblede interne moduler).
-- [x] **AC4 (Bagudkompatibel gauntlet.toml, ADR 0015-ratchets & Dogfooding):** Nye felter i `[architecture]` og `[[architecture.exemptions]]` understøttes i `parse_toml`/`render_toml`, eksisterende `max_file_lines`-tests forbliver grønne, god-file-ratchets valideres monotont jf. ADR 0015, og gaten aktiveres i `xgauntlet`s egen `gauntlet.toml`.
+- [x] **AC1 — Manifest-paritetstest opdateret til `0.17.0` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_17_0` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.17.0` (bevist rød før version bump).
+- [x] **AC2 — Manifest-, WASM-, Archive- & Changelog-synkronisering til `0.17.0`**: `xgauntlet release bump minor` synkroniserer alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`), genopbygger `gauntlet_policy.wasm` (`0.17.0`), roterer `CHANGELOG.md` (`[0.17.0] - 2026-11-28`), og arkiverer afsluttede Tasks `105`–`114` til `tasks/archive/`.
+- [x] **AC3 — Release Gatekeeper & Gauntlet Grøn uden `git push`**: `cargo run -p xgauntlet-cli -- check-release --strict`, `cargo test --workspace` og `checkpoint --phase done` passerer uden fejl eller drift.
 
 ---
 
@@ -22,12 +21,12 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.288s` |
-| `format` | `PASSED` | `0` | `0.305s` |
-| `lint` | `PASSED` | `0` | `0.117s` |
-| `unit` | `PASSED` | `0` | `84.584s` |
-| `npm` | `PASSED` | `0` | `0.893s` |
-| `invariants` | `PASSED` | `0` | `0.064s` |
+| `architecture` | `PASSED` | `0` | `1.531s` |
+| `format` | `PASSED` | `0` | `0.333s` |
+| `lint` | `PASSED` | `0` | `1.376s` |
+| `unit` | `PASSED` | `0` | `89.877s` |
+| `npm` | `PASSED` | `0` | `1.036s` |
+| `invariants` | `PASSED` | `0` | `0.109s` |
 | `mutation-testing-gauntlet` | `FAILED` | `101` | `0.013s` |
 
 ---
@@ -331,6 +330,7 @@
 | `sess-1162db27` | `TDD Craftsman` | `GREEN` | `1162db2` | `2026-11-28T20:39:50Z` | `VALID` |
 | `sess-71872030` | `Software Engineer` | `DONE` | `7187203` | `2026-11-28T20:44:28Z` | `VALID` |
 | `sess-f96c01bc` | `System Architect` | `SPEC` | `f96c01b` | `2026-11-28T20:54:09Z` | `VALID` |
+| `sess-0d9d6b70` | `TDD Craftsman` | `RED` | `0d9d6b7` | `2026-11-28T20:54:25Z` | `VALID` |
 
 ---
 
@@ -338,6 +338,10 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `7f2380adc915f258...` | `2026-11-28T21:54:25+01:00` |
+| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `7f2380adc915f258...` | `2026-11-28T21:54:25+01:00` |
+| `test_workspace_manifests_synchronized_to_version_0_17_0` | `RedCheckpointVerified` | `7f2380adc915f258...` | `2026-11-28T21:54:25+01:00` |
+| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `7f2380adc915f258...` | `2026-11-28T21:54:25+01:00` |
 | `test_rust_production_sloc_excludes_comments_and_inline_cfg_test` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
 | `test_polyglot_sloc_and_internal_fan_out_across_ts_py_go_java` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
 | `test_rust_internal_import_fan_out_normalizes_modules_and_triggers_gate` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
@@ -395,10 +399,7 @@
 | `test_ac4_doctor_warns_on_stale_active_task_binding_done_and_missing` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
 | `test_ac4_doctor_warns_on_outdated_local_hud_template_without_session` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
 | `test_end_to_end_run_doctor_detects_all_four_drift_conditions_side_effect_free` | `RedCheckpointVerified` | `b4b2b2f5d60e403c...` | `2026-11-22T17:19:25+01:00` |
-| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
-| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
 | `test_workspace_manifests_synchronized_to_version_0_16_3` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
-| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `4afb85f52ebae4a7...` | `2026-11-21T18:23:04+01:00` |
 | `test_ac1_extended_read_only_allowlist_under_task_none` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
 | `test_ac2_composable_pipelines_and_chains_under_task_none` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
 | `test_ac3_actionable_reason_and_recovery_messages` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |

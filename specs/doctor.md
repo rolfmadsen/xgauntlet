@@ -22,4 +22,4 @@ The `doctor` feature provides fast (<50ms), side-effect-free host, repository, g
 - Keep individual source files within `max_file_lines = 800`.
 
 ## 📋 Relaterede Tasks
-- [Task 107: Unpinned Plugin Hook Paths & Extended Doctor Drift Diagnostics](../tasks/107-plugin-unpinned-hooks-and-doctor-drift-diagnostics.md)
+- [Task 107: Unpinned Plugin Hook Paths & Extended Doctor Drift Diagnostics](../tasks/archive/107-plugin-unpinned-hooks-and-doctor-drift-diagnostics.md)

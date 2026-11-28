@@ -47,9 +47,9 @@ Klargøre minor release **xGauntlet v0.17.0** efter Tasks 106–114 (herunder AD
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 — Manifest-paritetstest opdateret til `0.17.0` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_17_0` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.17.0` (bevist rød før version bump).
-- [ ] **AC2 — Manifest-, WASM-, Archive- & Changelog-synkronisering til `0.17.0`**: `xgauntlet release bump minor` synkroniserer alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`), genopbygger `gauntlet_policy.wasm` (`0.17.0`), roterer `CHANGELOG.md` (`[0.17.0] - 2026-11-28`), og arkiverer afsluttede Tasks `105`–`114` til `tasks/archive/`.
-- [ ] **AC3 — Release Gatekeeper & Gauntlet Grøn uden `git push`**: `cargo run -p xgauntlet-cli -- check-release --strict`, `cargo test --workspace` og `checkpoint --phase done` passerer uden fejl eller drift.
+- [x] **AC1 — Manifest-paritetstest opdateret til `0.17.0` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_17_0` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.17.0` (bevist rød før version bump).
+- [x] **AC2 — Manifest-, WASM-, Archive- & Changelog-synkronisering til `0.17.0`**: `xgauntlet release bump minor` synkroniserer alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`), genopbygger `gauntlet_policy.wasm` (`0.17.0`), roterer `CHANGELOG.md` (`[0.17.0] - 2026-11-28`), og arkiverer afsluttede Tasks `105`–`114` til `tasks/archive/`.
+- [x] **AC3 — Release Gatekeeper & Gauntlet Grøn uden `git push`**: `cargo run -p xgauntlet-cli -- check-release --strict`, `cargo test --workspace` og `checkpoint --phase done` passerer uden fejl eller drift.
 
 ---
 

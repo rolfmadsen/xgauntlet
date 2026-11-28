@@ -9,6 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-11-28
+
+### 🚀 Added & Enhanced
+- **Deterministic Structural God-File Detection (`Task 114`, `ADR 0015`, `crates/xgauntlet-core`, `crates/gauntlet-policy-engine`, `crates/xgauntlet-cli`)**:
+  - Added a zero-dependency polyglot structural scanner calculating Production SLOC (excluding blank lines, comments, Python docstrings, and Rust `#[cfg(test)]` blocks), Internal Import Fan-Out, and LCOM4 Cohesion Clusters across Rust, TypeScript/JS, Python, Go, and Java.
+  - Enforced the composite AND-gate (`max_production_sloc = 400` AND [`max_internal_imports = 10` OR `max_cohesion_clusters = 3`]) alongside preserved raw `max_file_lines = 800`, explicit ADR 0015 god-file ratchets, and dogfooding in `gauntlet.toml`.
+  - Decomposed `crates/gauntlet-policy-engine/src/command.rs`, `crates/xgauntlet-cli/src/render.rs`, and `crates/xgauntlet-cli/src/checkers.rs` into domain-aligned submodules so the entire workspace passes with zero structural god-file violations.
+- **Verify `[INCOMPLETE]` Reasons, Timeout/Failure Tail-Logs & 85% Margin Warning (`Task 113`, `crates/xgauntlet-core`, `crates/xgauntlet-cli`)**:
+  - Prints concrete `unresolved_criteria` when `xgauntlet verify` yields `INCOMPLETE` (plus an early warning if criteria remain unchecked).
+  - Streams child stdout/stderr continuously into `.xgauntlet/logs/` so both failures and timeouts (`exit 124`) retain output and display the last ~25–30 lines + log path, warns at `>= 85%` of `timeout_seconds`, and uses configured layer counts in `Invariants: X/Y`.
+- **Bundled Global Plugin `rules/AGENTS.md` & `--standalone` Init (`Task 110`, `crates/xgauntlet-core`, `.agents/`)**:
+  - Bundled global `rules/AGENTS.md` in the xGauntlet plugin installer and slimmed repo-local `.agents/AGENTS.md` while adding `--standalone` support to `xgauntlet init`.
+- **Secure Multi-Root Workspace Resolution & Antigravity Hook Hardening (`Task 106`, `Task 109`, `Task 111`, `crates/xgauntlet-core`)**:
+  - Extended `resolve_effective_workspace` for safe multi-root `workspacePaths` resolution in Antigravity, allowlisted non-mutating UI/control tools (`enter_plan_mode`, `update_focus`, `update_steps`, `manage_task` list/status/kill), and removed raw 40-char git SHA leaks from checkpoint stdout.
+- **Unpinned Plugin Hook Paths & Extended `doctor` Drift Diagnostics (`Task 107`, `crates/xgauntlet-core`)**:
+  - Avoids version-pinned `~/.cache/xgauntlet/vX.Y.Z/` paths in `plugin install` and expands `xgauntlet doctor` to detect plugin drift, duplicate hooks, stale `.xgauntlet/active_task` bindings, and outdated HUD templates.
+
+### 🔒 Security
+- **Human-Only `task bind`/`unbind` Policy & Safe Primary Checkout Fallback (`Task 108`, `ADR 0014`, `crates/gauntlet-policy-engine`, `crates/xgauntlet-core`)**:
+  - Blocked agent invocation of `xgauntlet task bind` and `task unbind` across `xgauntlet`, `npx`, `cargo run`, and `node` while keeping `task list`/`status` read-only and adding deterministic primary-checkout fallback for stale terminal task bindings.
+
+### 🐛 Fixed
+- **Deterministic Topology Mermaid Sorting & Write-If-Changed (`Task 112`, `crates/xgauntlet-core`)**:
+  - Sorted AST-derived Mermaid fields, variants, and dependency edges deterministically via `BTreeMap`/`BTreeSet` and updated `architecture.mermaid`, `architecture.md`, and `docs/architecture/*.md` only on actual content changes.
+
 ## [0.16.3] - 2026-11-21
 
 ### 🚀 Added & Enhanced

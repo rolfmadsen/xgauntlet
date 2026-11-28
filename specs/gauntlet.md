@@ -20,4 +20,4 @@ The `gauntlet` feature executes sequential, fail-closed multi-layer verification
 - Fails closed on required layer failure, timeout, or workspace self-mutation.
 
 ## 📋 Relaterede Tasks
-- [Task 113: Verify `[INCOMPLETE]`-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel](../tasks/113-verify-incomplete-reasons-and-timeout-tail-logs.md)
+- [Task 113: Verify `[INCOMPLETE]`-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel](../tasks/archive/113-verify-incomplete-reasons-and-timeout-tail-logs.md)

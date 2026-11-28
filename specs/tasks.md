@@ -27,5 +27,5 @@ The `tasks` feature owns OKF v0.2 task parsing, specification readiness validati
 - [Task 088: Worktree-Isolated Multi-Agent & Subagent Supervision](../tasks/archive/088-worktree-isolated-multi-agent-supervision.md)
 - [Task 093: Multi-Agent Worktree Workflow, Coexistence Policy & Runtime/Evidence Hygiene](../tasks/archive/093-multi-agent-worktree-and-runtime-hygiene.md)
 - [Task 100: Auto-unbind done active_task and prevent hook deadlock on Task NONE](../tasks/archive/100-auto-unbind-done-task-and-avoid-hook-deadlock.md)
-- [Task 108: Human-Only task bind/unbind Policy & Safe Primary Checkout Fallback](../tasks/108-human-only-task-bind-and-safe-primary-fallback.md)
+- [Task 108: Human-Only task bind/unbind Policy & Safe Primary Checkout Fallback](../tasks/archive/108-human-only-task-bind-and-safe-primary-fallback.md)
 

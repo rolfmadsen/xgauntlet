@@ -27,4 +27,4 @@ The `topology` feature provides sub-5ms deterministic code topology analysis, AS
 - [Task 074: Domain Relationship Completeness and Trait Realization](../tasks/archive/074-domain-relationship-completeness-and-trait-realization.md)
 - [Task 075: Domain Orphan Resolution and AST Symbol Unification](../tasks/archive/075-domain-orphan-resolution-and-ast-symbol-unification.md)
 - [Task 095: 1-Klik Mermaid DX, Feature-Scoped Diagrammer, Pele Viewer & HUD Links](../tasks/archive/095-mermaid-dx-markdown-scope-and-pele-viewer.md)
-- [Task 112: Deterministisk Sortering & Write-If-Changed i Topology/Mermaid](../tasks/112-deterministic-topology-mermaid-and-write-if-changed.md)
+- [Task 112: Deterministisk Sortering & Write-If-Changed i Topology/Mermaid](../tasks/archive/112-deterministic-topology-mermaid-and-write-if-changed.md)

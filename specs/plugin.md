@@ -21,5 +21,5 @@ The `plugin` feature packages and distributes xGauntlet's embedded sovereign ski
 - `dry_run = true` performs zero filesystem writes.
 
 ## 📋 Relaterede Tasks
-- [Task 107: Unpinned Plugin Hook Paths & Extended Doctor Drift Diagnostics](../tasks/107-plugin-unpinned-hooks-and-doctor-drift-diagnostics.md)
-- [Task 110: Bundle Global Plugin rules/AGENTS.md & Slim Repo-Local AGENTS.md](../tasks/110-bundle-global-plugin-rules-agents-md.md)
+- [Task 107: Unpinned Plugin Hook Paths & Extended Doctor Drift Diagnostics](../tasks/archive/107-plugin-unpinned-hooks-and-doctor-drift-diagnostics.md)
+- [Task 110: Bundle Global Plugin rules/AGENTS.md & Slim Repo-Local AGENTS.md](../tasks/archive/110-bundle-global-plugin-rules-agents-md.md)
