@@ -99,12 +99,16 @@ fn test_rust_production_sloc_excludes_comments_and_inline_cfg_test() {
     content.push_str("pub struct Ledger { pub total: i64 }\n");
     content.push_str("impl Ledger {\n");
     for i in 0..20 {
-        content.push_str(&format!("    pub fn add_{i}(&mut self) {{ self.total += {i}; }}\n"));
+        content.push_str(&format!(
+            "    pub fn add_{i}(&mut self) {{ self.total += {i}; }}\n"
+        ));
     }
     content.push_str("}\n\n");
     content.push_str("#[cfg(test)]\nmod tests {\n    use crate::features::other::Helper;\n");
     for i in 0..500 {
-        content.push_str(&format!("    #[test] fn t_{i}() {{ let _h = Helper::new(); assert_eq!({i}, {i}); }}\n"));
+        content.push_str(&format!(
+            "    #[test] fn t_{i}() {{ let _h = Helper::new(); assert_eq!({i}, {i}); }}\n"
+        ));
     }
     content.push_str("}\n");
 
@@ -127,7 +131,11 @@ fn test_rust_production_sloc_excludes_comments_and_inline_cfg_test() {
         ..default_god_file_cfg()
     };
     let report = run_architecture_check(ws, &cfg).unwrap();
-    assert!(report.is_valid, "Expected no findings: {:?}", report.findings);
+    assert!(
+        report.is_valid,
+        "Expected no findings: {:?}",
+        report.findings
+    );
 }
 
 #[test]
@@ -209,7 +217,11 @@ public class OrderService {
     }
 }
 "#;
-    write_file(ws, "src/main/java/com/acme/orders/OrderService.java", java_content);
+    write_file(
+        ws,
+        "src/main/java/com/acme/orders/OrderService.java",
+        java_content,
+    );
     let java_metrics = analyze_file_structure(
         ws,
         "src/main/java/com/acme/orders/OrderService.java",
@@ -226,8 +238,11 @@ fn test_rust_internal_import_fan_out_normalizes_modules_and_triggers_gate() {
 
     let mut content = String::new();
     for i in 0..12 {
-        content.push_str(&format!("use crate::features::mod_{i}::{{Alpha{i}, Beta{i}}};\n"));
+        content.push_str(&format!(
+            "use crate::features::mod_{i}::{{Alpha{i}, Beta{i}}};\n"
+        ));
     }
+    content.push_str("use crate::features::tasks::cockpit::{collect_git_details, evaluate_scope_hygiene, CockpitTelemetry};\n");
     content.push_str("use std::fs;\n");
     content.push_str("pub struct Hub;\nimpl Hub {\n    pub fn run() {\n");
     content.push_str(&make_long_body("step", 410, ";"));
@@ -236,7 +251,7 @@ fn test_rust_internal_import_fan_out_normalizes_modules_and_triggers_gate() {
     let rel = "src/hub.rs";
     write_file(ws, rel, &content);
     let metrics = analyze_file_structure(ws, rel, &content);
-    assert_eq!(metrics.internal_imports.len(), 12);
+    assert_eq!(metrics.internal_imports.len(), 13);
     assert!(metrics.production_sloc > 400);
     assert!(metrics.cohesion_clusters.len() <= 1);
 
@@ -296,7 +311,12 @@ fn test_polyglot_lcom4_cohesion_clusters_detect_god_files_in_all_5_languages() {
 
     // 2. TypeScript: 4 disjoint functions + >400 SLOC
     let mut ts = String::new();
-    for c in ["alphaHandler", "betaHandler", "gammaHandler", "deltaHandler"] {
+    for c in [
+        "alphaHandler",
+        "betaHandler",
+        "gammaHandler",
+        "deltaHandler",
+    ] {
         ts.push_str(&format!(
             "export function {c}() {{\n{}\n    return 1;\n}}\n",
             make_long_body(c, 110, ";")
@@ -396,9 +416,18 @@ max_cohesion_clusters = 8
     assert_eq!(parsed.architecture.max_production_sloc, Some(420));
     assert_eq!(parsed.architecture.max_internal_imports, Some(12));
     assert_eq!(parsed.architecture.max_cohesion_clusters, Some(4));
-    assert_eq!(parsed.architecture.exemptions[0].max_production_sloc, Some(1500));
-    assert_eq!(parsed.architecture.exemptions[0].max_internal_imports, Some(25));
-    assert_eq!(parsed.architecture.exemptions[0].max_cohesion_clusters, Some(8));
+    assert_eq!(
+        parsed.architecture.exemptions[0].max_production_sloc,
+        Some(1500)
+    );
+    assert_eq!(
+        parsed.architecture.exemptions[0].max_internal_imports,
+        Some(25)
+    );
+    assert_eq!(
+        parsed.architecture.exemptions[0].max_cohesion_clusters,
+        Some(8)
+    );
 
     let rendered = parsed.render_toml();
     let reparsed = load_config_from_str(&rendered, Path::new("gauntlet.toml")).unwrap();
@@ -479,7 +508,8 @@ max_cohesion_clusters = 6
     run_git(ws, &["add", "-A"]);
     run_git(ws, &["commit", "-m", "explicit god-file baseline"]);
 
-    let inflated_toml = explicit_toml.replace("max_production_sloc = 600", "max_production_sloc = 900");
+    let inflated_toml =
+        explicit_toml.replace("max_production_sloc = 600", "max_production_sloc = 900");
     write_file(ws, "gauntlet.toml", &inflated_toml);
     let cfg_inflated = load_config(ws).unwrap();
     let report_inflated = run_architecture_check(ws, &cfg_inflated.architecture).unwrap();

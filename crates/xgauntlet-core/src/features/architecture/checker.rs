@@ -13,391 +13,10 @@ pub fn run_architecture_check(
     config: &ArchitectureConfig,
 ) -> Result<ArchitectureReport, std::io::Error> {
     let mut report = ArchitectureReport::new();
-    validate_exemptions(workspace, config, &mut report);
-    validate_ratchets(workspace, config, &mut report);
+    super::ratchets::validate_exemptions(workspace, config, &mut report);
+    super::ratchets::validate_ratchets(workspace, config, &mut report);
     scan_dir(workspace, workspace, config, &mut report)?;
     Ok(report)
-}
-
-fn validate_exemptions(
-    workspace: &Path,
-    config: &ArchitectureConfig,
-    report: &mut ArchitectureReport,
-) {
-    for ex in &config.exemptions {
-        let trimmed_adr = ex.adr.trim();
-        if trimmed_adr.is_empty() {
-            report.add_finding(ArchitectureFinding {
-                file_path: ex.path.clone(),
-                line_number: None,
-                category: ArchitectureFindingCategory::ExemptionMissingAdr,
-                message: format!(
-                    "Exemption for '{}' is missing mandatory 'adr' field. All architectural exemptions must reference an accepted ADR.",
-                    ex.path
-                ),
-                remediation_hint: "Add 'adr = \"docs/adr/<adr-file>.md\"' to [[architecture.exemptions]] in gauntlet.toml pointing to an accepted ADR.".into(),
-            });
-            continue;
-        }
-
-        let adr_path = if Path::new(trimmed_adr).is_absolute() {
-            std::path::PathBuf::from(trimmed_adr)
-        } else {
-            workspace.join(trimmed_adr)
-        };
-
-        if !adr_path.is_file() {
-            report.add_finding(ArchitectureFinding {
-                file_path: ex.path.clone(),
-                line_number: None,
-                category: ArchitectureFindingCategory::ExemptionAdrNotFound,
-                message: format!(
-                    "Exemption for '{}' references non-existent ADR file '{}'.",
-                    ex.path, trimmed_adr
-                ),
-                remediation_hint: format!(
-                    "Ensure ADR file '{}' exists and is committed to docs/adr/.",
-                    trimmed_adr
-                ),
-            });
-            continue;
-        }
-
-        let adr_content = match fs::read_to_string(&adr_path) {
-            Ok(c) => c,
-            Err(e) => {
-                report.add_finding(ArchitectureFinding {
-                    file_path: ex.path.clone(),
-                    line_number: None,
-                    category: ArchitectureFindingCategory::ExemptionAdrNotFound,
-                    message: format!(
-                        "Exemption for '{}' failed to read ADR file '{}': {}",
-                        ex.path, trimmed_adr, e
-                    ),
-                    remediation_hint: "Ensure ADR file is readable.".into(),
-                });
-                continue;
-            }
-        };
-
-        let status = extract_adr_status(&adr_content);
-        let status_lower = status.to_ascii_lowercase();
-        if status_lower != "accepted" && status_lower != "stable" {
-            report.add_finding(ArchitectureFinding {
-                file_path: ex.path.clone(),
-                line_number: None,
-                category: ArchitectureFindingCategory::ExemptionAdrNotAccepted,
-                message: format!(
-                    "Exemption for '{}' references ADR '{}' with status '{}'. Only 'accepted' or 'stable' ADRs may grant architectural exemptions.",
-                    ex.path, trimmed_adr, status
-                ),
-                remediation_hint: format!(
-                    "Update frontmatter of ADR '{}' to 'status: accepted' once the architectural decision has been approved.",
-                    trimmed_adr
-                ),
-            });
-        }
-    }
-}
-
-/// Mechanically validates architectural exemption ceilings against the baseline `gauntlet.toml`.
-///
-/// Enforces Task 049 (AC1-AC4) and ADR 0010: monotonic ratchet lofter må ikke hæves
-/// uden en eksplicit autorisation i den refererede ADR på formen:
-/// `ratchet: <path> <= <ny værdi>`.
-fn validate_ratchets(
-    workspace: &Path,
-    config: &ArchitectureConfig,
-    report: &mut ArchitectureReport,
-) {
-    // 1. Workspace-agnosticism: if not a git repository, skip with explicit notice
-    if !is_git_workspace(workspace) {
-        report.add_notice(
-            "No Git repository detected; architectural ratchet baseline comparison skipped.",
-        );
-        return;
-    }
-
-    // 2. Resolve baseline commit: merge-base with upstream (@{upstream}), otherwise HEAD
-    let base_commit = match resolve_baseline_commit(workspace) {
-        Some(c) => c,
-        None => {
-            report.add_finding(ArchitectureFinding {
-                file_path: "gauntlet.toml".to_string(),
-                line_number: None,
-                category: ArchitectureFindingCategory::RatchetBaselineUnreadable,
-                message: "Git repository detected, but baseline commit (merge-base with upstream or HEAD) could not be resolved.".to_string(),
-                remediation_hint: "Ensure the repository has at least one committed revision.".to_string(),
-            });
-            return;
-        }
-    };
-
-    // 3. Read baseline gauntlet.toml from base_commit
-    let rel_gauntlet = resolve_git_relative_path(workspace, "gauntlet.toml");
-    let show_arg = format!("{}:{}", base_commit, rel_gauntlet);
-    let show_res = std::process::Command::new("git")
-        .arg("-C")
-        .arg(workspace)
-        .args(["show", &show_arg])
-        .output();
-
-    let baseline_content = match show_res {
-        Ok(out) if out.status.success() => String::from_utf8_lossy(&out.stdout).to_string(),
-        Ok(out) => {
-            let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
-            report.add_finding(ArchitectureFinding {
-                file_path: "gauntlet.toml".to_string(),
-                line_number: None,
-                category: ArchitectureFindingCategory::RatchetBaselineUnreadable,
-                message: format!(
-                    "Failed to read baseline '{}' from commit '{}': {}",
-                    rel_gauntlet, base_commit, stderr
-                ),
-                remediation_hint:
-                    "Ensure baseline commit contains a valid gauntlet.toml or rebase onto upstream."
-                        .to_string(),
-            });
-            return;
-        }
-        Err(e) => {
-            report.add_finding(ArchitectureFinding {
-                file_path: "gauntlet.toml".to_string(),
-                line_number: None,
-                category: ArchitectureFindingCategory::RatchetBaselineUnreadable,
-                message: format!("Failed to execute 'git show {}': {}", show_arg, e),
-                remediation_hint: "Ensure git binary is operational.".to_string(),
-            });
-            return;
-        }
-    };
-
-    // 4. Parse baseline gauntlet.toml
-    let baseline_cfg = match crate::features::config::loader::parse_toml(&baseline_content) {
-        Ok(c) => c,
-        Err(e) => {
-            report.add_finding(ArchitectureFinding {
-                file_path: "gauntlet.toml".to_string(),
-                line_number: None,
-                category: ArchitectureFindingCategory::RatchetBaselineUnreadable,
-                message: format!(
-                    "Failed to parse baseline gauntlet.toml from commit '{}': {}",
-                    base_commit, e
-                ),
-                remediation_hint: "Ensure baseline gauntlet.toml has valid TOML syntax."
-                    .to_string(),
-            });
-            return;
-        }
-    };
-
-    // 5. Compare each exemption against baseline
-    for ex in &config.exemptions {
-        let baseline_ex = baseline_cfg
-            .architecture
-            .exemptions
-            .iter()
-            .find(|b| b.path == ex.path);
-
-        let base_max = match baseline_ex {
-            Some(b) => b.max_lines,
-            None => {
-                // AC3: New exemptions with valid ADR pass.
-                continue;
-            }
-        };
-
-        match (ex.max_lines, base_max) {
-            (Some(curr), Some(base)) if curr > base => {
-                // Ceiling inflated: check ADR authorization
-                let trimmed_adr = ex.adr.trim();
-                let adr_path = if Path::new(trimmed_adr).is_absolute() {
-                    std::path::PathBuf::from(trimmed_adr)
-                } else {
-                    workspace.join(trimmed_adr)
-                };
-
-                let is_authorized = match fs::read_to_string(&adr_path) {
-                    Ok(content) => has_ratchet_authorization(&content, &ex.path, curr),
-                    Err(_) => false,
-                };
-
-                if !is_authorized {
-                    report.add_finding(ArchitectureFinding {
-                        file_path: ex.path.clone(),
-                        line_number: None,
-                        category: ArchitectureFindingCategory::RatchetCeilingInflated,
-                        message: format!(
-                            "Exemption ceiling for '{}' inflated from {} to {} lines without explicit ADR authorization.",
-                            ex.path, base, curr
-                        ),
-                        remediation_hint: format!(
-                            "Keep ratchet ceiling <= {} or document explicit authorization in '{}' with line 'ratchet: {} <= {}'.",
-                            base, ex.adr, ex.path, curr
-                        ),
-                    });
-                }
-            }
-            (None, Some(base)) => {
-                // Removed max_lines ceiling altogether (infinite inflation)
-                report.add_finding(ArchitectureFinding {
-                    file_path: ex.path.clone(),
-                    line_number: None,
-                    category: ArchitectureFindingCategory::RatchetCeilingInflated,
-                    message: format!(
-                        "Exemption ceiling for '{}' removed entirely (previously {} lines) without authorization.",
-                        ex.path, base
-                    ),
-                    remediation_hint: format!(
-                        "Retain a bounded max_lines ceiling <= {} in gauntlet.toml.",
-                        base
-                    ),
-                });
-            }
-            _ => {
-                // AC3: Unchanged or lowered ceilings pass
-            }
-        }
-    }
-}
-
-/// Checks whether the target workspace is located inside a valid Git work tree.
-fn is_git_workspace(workspace: &Path) -> bool {
-    let output = std::process::Command::new("git")
-        .arg("-C")
-        .arg(workspace)
-        .args(["rev-parse", "--is-inside-work-tree"])
-        .output();
-    match output {
-        Ok(out) if out.status.success() => String::from_utf8_lossy(&out.stdout).trim() == "true",
-        _ => false,
-    }
-}
-
-/// Resolves baseline commit by checking merge-base with upstream (@{upstream}), falling back to HEAD.
-fn resolve_baseline_commit(workspace: &Path) -> Option<String> {
-    // 1. Try merge-base with upstream (@{upstream})
-    let upstream_res = std::process::Command::new("git")
-        .arg("-C")
-        .arg(workspace)
-        .args(["merge-base", "HEAD", "@{upstream}"])
-        .output();
-
-    if let Ok(out) = upstream_res {
-        if out.status.success() {
-            let commit = String::from_utf8_lossy(&out.stdout).trim().to_string();
-            if !commit.is_empty() {
-                return Some(commit);
-            }
-        }
-    }
-
-    // 2. Fallback to HEAD
-    let head_res = std::process::Command::new("git")
-        .arg("-C")
-        .arg(workspace)
-        .args(["rev-parse", "HEAD"])
-        .output();
-
-    if let Ok(out) = head_res {
-        if out.status.success() {
-            let commit = String::from_utf8_lossy(&out.stdout).trim().to_string();
-            if !commit.is_empty() {
-                return Some(commit);
-            }
-        }
-    }
-
-    None
-}
-
-/// Resolves relative path of a workspace file with respect to the Git repository root.
-fn resolve_git_relative_path(workspace: &Path, file_name: &str) -> String {
-    let toplevel_out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(workspace)
-        .args(["rev-parse", "--show-toplevel"])
-        .output();
-
-    if let Ok(out) = toplevel_out {
-        if out.status.success() {
-            let toplevel_str = String::from_utf8_lossy(&out.stdout).trim().to_string();
-            let toplevel_path = Path::new(&toplevel_str);
-            let full_path = workspace.join(file_name);
-            if let Ok(rel) = full_path.strip_prefix(toplevel_path) {
-                return rel.to_string_lossy().replace('\\', "/");
-            }
-        }
-    }
-    file_name.to_string()
-}
-
-/// Parses ADR markdown content and verifies whether an explicit line authorizes an exemption ceiling.
-fn has_ratchet_authorization(adr_content: &str, target_path: &str, requested_limit: usize) -> bool {
-    let norm_target = target_path.replace('\\', "/");
-    for line in adr_content.lines() {
-        let trimmed = line.trim();
-        let lower = trimmed.to_ascii_lowercase();
-        if let Some(idx) = lower.find("ratchet:") {
-            let after_keyword = &trimmed[idx + "ratchet:".len()..];
-            if let Some((path_part, limit_part)) = after_keyword.split_once("<=") {
-                let p = path_part
-                    .trim()
-                    .trim_matches('`')
-                    .trim_matches('"')
-                    .trim_matches('\'')
-                    .trim()
-                    .replace('\\', "/");
-
-                let val_str = limit_part
-                    .trim()
-                    .trim_matches('`')
-                    .trim_matches('"')
-                    .trim_matches('\'')
-                    .trim();
-
-                let authorized_limit = val_str
-                    .split_whitespace()
-                    .next()
-                    .and_then(|s| s.parse::<usize>().ok());
-
-                if let Some(limit) = authorized_limit {
-                    let matches_path =
-                        p == norm_target || norm_target.ends_with(&p) || p.ends_with(&norm_target);
-
-                    if matches_path && requested_limit <= limit {
-                        return true;
-                    }
-                }
-            }
-        }
-    }
-    false
-}
-
-fn extract_adr_status(content: &str) -> String {
-    if let Ok((Some(meta), _)) = crate::features::tasks::okf::parse_frontmatter(content) {
-        if let Some(s) = meta.status {
-            return s.trim().to_string();
-        }
-    }
-    let mut in_frontmatter = false;
-    for line in content.lines() {
-        let trimmed = line.trim();
-        if trimmed == "---" {
-            if in_frontmatter {
-                break;
-            } else {
-                in_frontmatter = true;
-                continue;
-            }
-        }
-        if in_frontmatter && trimmed.starts_with("status:") {
-            let val = trimmed.trim_start_matches("status:").trim();
-            return val.trim_matches('\'').trim_matches('"').trim().to_string();
-        }
-    }
-    "unknown".to_string()
 }
 
 fn scan_dir(
@@ -595,7 +214,100 @@ fn inspect_file(
             merged_exemption.as_ref(),
             report,
         );
+
+        // 4. Composite Structural God-File Gate (ADR 0015: Gate D)
+        evaluate_structural_god_file(root, &rel_path, &content, config, report);
     }
 
     Ok(())
+}
+
+fn evaluate_structural_god_file(
+    workspace_root: &Path,
+    rel_path: &str,
+    content: &str,
+    config: &ArchitectureConfig,
+    report: &mut ArchitectureReport,
+) {
+    let god_ex = super::boundaries::resolve_god_file_exemption(&config.exemptions, rel_path);
+    if god_ex.is_some_and(|ex| ex.allow_god_file) {
+        return;
+    }
+
+    let eff_sloc = god_ex
+        .and_then(|e| e.max_production_sloc)
+        .or(config.max_production_sloc);
+    let eff_fan_out = god_ex
+        .and_then(|e| e.max_internal_imports)
+        .or(config.max_internal_imports);
+    let eff_clusters = god_ex
+        .and_then(|e| e.max_cohesion_clusters)
+        .or(config.max_cohesion_clusters);
+
+    let Some(sloc_lim) = eff_sloc else {
+        return;
+    };
+    if eff_fan_out.is_none() && eff_clusters.is_none() {
+        return;
+    }
+
+    let metrics = super::cohesion::analyze_file_structure(workspace_root, rel_path, content);
+    if metrics.production_sloc <= sloc_lim {
+        return;
+    }
+
+    let fan_out_count = metrics.internal_imports.len();
+    let cluster_count = metrics.cohesion_clusters.len();
+    let fan_out_breach = eff_fan_out.is_some_and(|lim| fan_out_count > lim);
+    let cluster_breach = eff_clusters.is_some_and(|lim| cluster_count > lim);
+
+    if !fan_out_breach && !cluster_breach {
+        return;
+    }
+
+    let cluster_preview: Vec<String> = metrics
+        .cohesion_clusters
+        .iter()
+        .take(6)
+        .enumerate()
+        .map(|(i, c)| {
+            let syms: Vec<&str> = c.symbols.iter().take(4).map(|s| s.as_str()).collect();
+            format!("C{}=[{}]", i + 1, syms.join(", "))
+        })
+        .collect();
+    let import_preview: Vec<&str> = metrics
+        .internal_imports
+        .iter()
+        .take(8)
+        .map(|s| s.as_str())
+        .collect();
+
+    let mut triggers = Vec::new();
+    if let Some(lim) = eff_fan_out.filter(|_| fan_out_breach) {
+        triggers.push(format!("fan-out {} > {}", fan_out_count, lim));
+    }
+    if let Some(lim) = eff_clusters.filter(|_| cluster_breach) {
+        triggers.push(format!("clusters {} > {}", cluster_count, lim));
+    }
+
+    report.add_finding(ArchitectureFinding {
+        file_path: rel_path.to_string(),
+        line_number: None,
+        category: ArchitectureFindingCategory::StructuralGodFileDetected,
+        message: format!(
+            "Structural god-file detected in '{}': production_sloc={} (> {}), {} (clusters: {}; imports: [{}]).",
+            rel_path,
+            metrics.production_sloc,
+            sloc_lim,
+            triggers.join(" & "),
+            cluster_preview.join("; "),
+            import_preview.join(", ")
+        ),
+        remediation_hint: format!(
+            "Split '{}' along domain responsibility clusters ({}) or decouple high internal fan-out ({}). Avoid mechanical helpers.rs splits.",
+            rel_path,
+            cluster_preview.join("; "),
+            import_preview.join(", ")
+        ),
+    });
 }

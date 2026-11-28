@@ -20,6 +20,8 @@ scope:
   - "crates/xgauntlet-core/src/features/architecture/**"
   - "crates/xgauntlet-core/src/features/config/models.rs"
   - "crates/xgauntlet-core/src/features/config/loader.rs"
+  - "crates/gauntlet-policy-engine/src/**"
+  - "crates/xgauntlet-cli/src/**"
 test_refs:
   - "crates/xgauntlet-core/tests/structural_god_file_test.rs"
   - "crates/xgauntlet-core/tests/architecture_gate_test.rs"
@@ -70,6 +72,7 @@ Rå `max_file_lines`-grænser fører ofte til Goodhart's Law over for LLM'er (me
 - 2026-11-28: Oprettet draft-opgavepakke for strukturel god-file-detektion som opfølgning på brugerens spørgsmål om `max_file_lines`.
 - 2026-11-28: Discover afsluttet, SPEC og ADR 0015 (proposed) udarbejdet til Gate 1-godkendelse.
 - 2026-11-28: Gate 1 godkendt af brugeren; ADR 0015 markeret som `accepted`.
+- 2026-11-28: Bruger valgte Option B for dogfooding-fund: split de 3 eksisterende multi-klynge filer (`command.rs`, `render.rs`, `checkers.rs`) i rene domæne-moduler uden nye exemptions.
 
 ---
 

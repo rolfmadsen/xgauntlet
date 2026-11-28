@@ -199,6 +199,14 @@ pub struct ArchitectureExemption {
     #[serde(default)]
     pub max_lines: Option<usize>,
     #[serde(default)]
+    pub max_production_sloc: Option<usize>,
+    #[serde(default)]
+    pub max_internal_imports: Option<usize>,
+    #[serde(default)]
+    pub max_cohesion_clusters: Option<usize>,
+    #[serde(default)]
+    pub allow_god_file: bool,
+    #[serde(default)]
     pub allow_imports: Vec<String>,
 }
 
@@ -209,6 +217,12 @@ pub struct ArchitectureConfig {
     pub max_file_lines: Option<usize>,
     #[serde(default = "default_max_test_file_lines")]
     pub max_test_file_lines: Option<usize>,
+    #[serde(default = "default_max_production_sloc")]
+    pub max_production_sloc: Option<usize>,
+    #[serde(default = "default_max_internal_imports")]
+    pub max_internal_imports: Option<usize>,
+    #[serde(default = "default_max_cohesion_clusters")]
+    pub max_cohesion_clusters: Option<usize>,
     #[serde(default)]
     pub forbidden_tokens: Vec<String>,
     #[serde(default)]
@@ -233,6 +247,18 @@ fn default_max_test_file_lines() -> Option<usize> {
     Some(1000)
 }
 
+fn default_max_production_sloc() -> Option<usize> {
+    Some(400)
+}
+
+fn default_max_internal_imports() -> Option<usize> {
+    Some(10)
+}
+
+fn default_max_cohesion_clusters() -> Option<usize> {
+    Some(3)
+}
+
 fn default_feature_root() -> String {
     "src/features".to_string()
 }
@@ -242,6 +268,9 @@ impl Default for ArchitectureConfig {
         Self {
             max_file_lines: default_max_file_lines(),
             max_test_file_lines: default_max_test_file_lines(),
+            max_production_sloc: default_max_production_sloc(),
+            max_internal_imports: default_max_internal_imports(),
+            max_cohesion_clusters: default_max_cohesion_clusters(),
             forbidden_tokens: Vec::new(),
             forbidden_imports: Vec::new(),
             layers: Vec::new(),

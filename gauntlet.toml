@@ -14,6 +14,9 @@ diagram_file = "architecture.mermaid"
 [architecture]
 max_file_lines = 800
 max_test_file_lines = 1000
+max_production_sloc = 400
+max_internal_imports = 10
+max_cohesion_clusters = 3
 forbidden_tokens = ["Color::from_rgb", "Color::from_rgba"]
 layers = ["app", "features", "core", "shared"]
 feature_root = "crates/xgauntlet-core/src/features"
@@ -27,9 +30,12 @@ allow_imports = ["crate::features::adapters", "crate::features::checkpoint", "cr
 
 [[architecture.exemptions]]
 path = "crates/xgauntlet-cli/src/main.rs"
-reason = "CLI root dispatcher containing multi-subcommand handlers; ratchet limit jf. ADR 0010"
-adr = "docs/adr/0010-adr-bound-architectural-exemptions-and-monotonic-ratchets.md"
+reason = "CLI root dispatcher containing multi-subcommand handlers; ratchet limits jf. ADR 0010 & ADR 0015"
+adr = "docs/adr/0015-structural-god-file-detection-and-cohesion-gates.md"
 max_lines = 2180
+max_production_sloc = 1800
+max_internal_imports = 30
+max_cohesion_clusters = 10
 
 [[architecture.exemptions]]
 path = "crates/xgauntlet-core/tests/harness_contracts_test.rs"

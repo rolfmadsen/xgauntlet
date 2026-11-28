@@ -327,6 +327,7 @@
 | `sess-e1392bfd` | `TDD Craftsman` | `GREEN` | `e1392bf` | `2026-11-28T16:50:52Z` | `VALID` |
 | `sess-4481a1f2` | `Software Engineer` | `DONE` | `4481a1f` | `2026-11-28T17:02:06Z` | `VALID` |
 | `sess-96dea23b` | `System Architect` | `SPEC` | `96dea23` | `2026-11-28T17:20:53Z` | `VALID` |
+| `sess-cf07f7c1` | `TDD Craftsman` | `RED` | `cf07f7c` | `2026-11-28T20:28:03Z` | `VALID` |
 
 ---
 
@@ -655,5 +656,11 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_rust_production_sloc_excludes_comments_and_inline_cfg_test` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
+| `test_polyglot_sloc_and_internal_fan_out_across_ts_py_go_java` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
+| `test_rust_internal_import_fan_out_normalizes_modules_and_triggers_gate` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
+| `test_composite_and_gate_prevents_false_positives_on_short_or_cohesive_files` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
+| `test_polyglot_lcom4_cohesion_clusters_detect_god_files_in_all_5_languages` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
+| `test_config_roundtrip_legacy_exemption_non_immunity_and_adr_0015_ratchets` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
 
 ---

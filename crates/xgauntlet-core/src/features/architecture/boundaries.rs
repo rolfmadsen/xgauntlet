@@ -192,6 +192,24 @@ pub fn resolve_file_exemptions<'a>(
     (line_ex, merged)
 }
 
+/// Resolves an explicit ADR 0015 god-file exemption for `rel_path`.
+///
+/// Legacy `max_lines`-only exemptions do NOT grant god-file immunity.
+pub fn resolve_god_file_exemption<'a>(
+    exemptions: &'a [ArchitectureExemption],
+    rel_path: &str,
+) -> Option<&'a ArchitectureExemption> {
+    exemptions
+        .iter()
+        .filter(|ex| exemption_matches_path(&ex.path, rel_path))
+        .find(|ex| {
+            ex.allow_god_file
+                || ex.max_production_sloc.is_some()
+                || ex.max_internal_imports.is_some()
+                || ex.max_cohesion_clusters.is_some()
+        })
+}
+
 fn match_forbidden_core_import<'a>(
     import_spec: &str,
     forbidden_list: &'a [String],

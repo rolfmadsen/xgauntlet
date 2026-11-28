@@ -34,7 +34,7 @@ tags: [specification, architecture, invariants, wasm, rust, npx]
    - Autonomous TDD inner loop with boundary Human-in-the-Loop gates ([ADR 0009](docs/adr/0009-autonomous-tdd-inner-loop-and-boundary-human-gates.md)).
    - Fast-Track Bugfix Lane for bounded defects (`intent: bug`, `scope.len() <= 3` konkrete stier uden wildcards, zero ADR impact) via deterministisk 2-trins `RED → DONE` flow ([ADR 0011](docs/adr/0011-fast-track-worktree-inverse-proof-and-scoped-preflight.md)).
    - ADR-bound architectural exemptions and monotonic ratchet governance ([ADR 0010](docs/adr/0010-adr-bound-architectural-exemptions-and-monotonic-ratchets.md)).
-   - Deterministic 4-layer (`app -> features -> core -> shared`) and 1- or 2-level Feature boundary gates (`LayerDirectionViolation`, `CrossFeatureImportViolation`, `ForbiddenCoreImportViolation`), living feature specifications (`specs/<feature>.md` or `specs/<subdomain>/<feature>.md`), glossary drift verification (`check-spec --context`), and 4-state ADR lifecycle governance ([ADR 0013](docs/adr/0013-feature-architecture-boundaries-and-living-specs.md)).
+   - Deterministic 4-layer (`app -> features -> core -> shared`) and 1- or 2-level Feature boundary gates (`LayerDirectionViolation`, `CrossFeatureImportViolation`, `ForbiddenCoreImportViolation`), living feature specifications (`specs/<feature>.md` or `specs/<subdomain>/<feature>.md`), glossary drift verification (`check-spec --context`), and 4-state ADR lifecycle governance ([ADR 0013](docs/adr/0013-feature-architecture-boundaries-and-living-specs.md)) plus composite Structural God-File Detection across Production SLOC, Internal Import Fan-Out, and LCOM4 Cohesion Clusters ([ADR 0015](docs/adr/0015-structural-god-file-detection-and-cohesion-gates.md)).
    - Multi-layer gauntlet: Linters, typecheckers, unit/feature tests, invariant tests, and mutation gauntlet (`cargo-mutants`).
 
 5. **Multi-Harness Native Support**:
@@ -63,7 +63,7 @@ tags: [specification, architecture, invariants, wasm, rust, npx]
   - `plugin`: Global plugin distribution and embedded 6-skill sovereign suite (`xgauntlet plugin install`). Living feature spec: [specs/plugin.md](specs/plugin.md).
   - `topology`: Deterministic AST codebase topology, graph traversals, and token-optimized blast-radius discovery engine (`xgauntlet topology`). Living feature spec: [specs/topology.md](specs/topology.md).
   - `telemetry`: Zero-daemon JIT phase directives and advisory session health / token telemetry (`SessionHealth`, `SessionTracker`). Living feature spec: [specs/telemetry.md](specs/telemetry.md).
-  - `architecture`: Deterministic 4-layer and feature boundary verification (`xgauntlet check-architecture`). Living feature spec: [specs/architecture.md](specs/architecture.md).
+  - `architecture`: Deterministic 4-layer, feature boundary, and composite Structural God-File verification (`xgauntlet check-architecture`, ADR 0015). Living feature spec: [specs/architecture.md](specs/architecture.md).
 - `crates/xgauntlet-cli`: Native CLI frontend (`verify`, `check-spec`, `check-evidence`, `check-release`, `check-attestation`, `check-architecture`, `release bump`, `handoff`, `evidence lineage`).
 - `packages/cli`: Zero-dependency Node.js distribution launcher (`xgauntlet` / `npx xgauntlet`) with cryptographic Sigstore attestation integrity verification against GitHub Repository ID (`1359184794`) before caching/execution.
 

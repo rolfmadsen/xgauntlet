@@ -25,6 +25,22 @@ pub enum ArchitectureFindingCategory {
     RatchetCeilingInflated,
     /// Baseline gauntlet.toml could not be read or resolved in a git repository.
     RatchetBaselineUnreadable,
+    /// Production file breaches the composite structural god-file gate (SLOC + fan-out/cohesion).
+    StructuralGodFileDetected,
+}
+
+/// Connected responsibility cluster of symbols within a source file (LCOM4).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct CohesionCluster {
+    pub symbols: Vec<String>,
+}
+
+/// Deterministic structural metrics collected for a production source file.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct StructuralMetrics {
+    pub production_sloc: usize,
+    pub internal_imports: Vec<String>,
+    pub cohesion_clusters: Vec<CohesionCluster>,
 }
 
 /// An individual finding produced during architectural analysis.

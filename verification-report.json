@@ -2449,6 +2449,14 @@
         "commit_oid": "96dea23bd6dbedede656f52893bce8164b1bd74a",
         "timestamp": "2026-11-28T17:20:53Z",
         "digest": "804ebd3b71a1f4e2c73dd86ef20e287deb962900a8c252a90ddecd9e8454c899"
+      },
+      {
+        "session_nonce": "sess-cf07f7c1",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "cf07f7c195227ed984c14083680d6f37a75d35d6",
+        "timestamp": "2026-11-28T20:28:03Z",
+        "digest": "ddc722530083442b29b8dab8551d1c4d91513f1271a75e0d6e6aa7eab6652c05"
       }
     ]
   },
@@ -4699,6 +4707,48 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
+    },
+    {
+      "test_identifier": "test_rust_production_sloc_excludes_comments_and_inline_cfg_test",
+      "failure_output": "Verified in RED checkpoint commit cf07f7c",
+      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
+      "verified_at": "2026-11-28T21:28:03+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_polyglot_sloc_and_internal_fan_out_across_ts_py_go_java",
+      "failure_output": "Verified in RED checkpoint commit cf07f7c",
+      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
+      "verified_at": "2026-11-28T21:28:03+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_rust_internal_import_fan_out_normalizes_modules_and_triggers_gate",
+      "failure_output": "Verified in RED checkpoint commit cf07f7c",
+      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
+      "verified_at": "2026-11-28T21:28:03+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_composite_and_gate_prevents_false_positives_on_short_or_cohesive_files",
+      "failure_output": "Verified in RED checkpoint commit cf07f7c",
+      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
+      "verified_at": "2026-11-28T21:28:03+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_polyglot_lcom4_cohesion_clusters_detect_god_files_in_all_5_languages",
+      "failure_output": "Verified in RED checkpoint commit cf07f7c",
+      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
+      "verified_at": "2026-11-28T21:28:03+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_config_roundtrip_legacy_exemption_non_immunity_and_adr_0015_ratchets",
+      "failure_output": "Verified in RED checkpoint commit cf07f7c",
+      "failure_digest": "539f1a201a73c8675add9047cb5c20331ec2732f78d4fc9e8590a2ffff29e04f",
+      "verified_at": "2026-11-28T21:28:03+01:00",
+      "status": "red_checkpoint_verified"
     }
   ]
 }

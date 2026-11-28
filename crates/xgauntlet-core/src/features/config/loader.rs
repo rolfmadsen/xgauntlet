@@ -126,6 +126,16 @@ pub fn parse_toml(content: &str) -> Result<GauntletConfig, ConfigError> {
                         "reason" => ex.reason = parse_str_val(val),
                         "adr" => ex.adr = parse_str_val(val),
                         "max_lines" => ex.max_lines = Some(parse_usize_val(val)),
+                        "max_production_sloc" => {
+                            ex.max_production_sloc = Some(parse_usize_val(val))
+                        }
+                        "max_internal_imports" => {
+                            ex.max_internal_imports = Some(parse_usize_val(val))
+                        }
+                        "max_cohesion_clusters" => {
+                            ex.max_cohesion_clusters = Some(parse_usize_val(val))
+                        }
+                        "allow_god_file" => ex.allow_god_file = parse_bool_val(val),
                         "allow_imports" => ex.allow_imports = parse_str_list(val),
                         _ => {}
                     }
@@ -137,6 +147,15 @@ pub fn parse_toml(content: &str) -> Result<GauntletConfig, ConfigError> {
                     }
                     "max_test_file_lines" => {
                         config.architecture.max_test_file_lines = Some(parse_usize_val(val))
+                    }
+                    "max_production_sloc" => {
+                        config.architecture.max_production_sloc = parse_optional_limit(val)
+                    }
+                    "max_internal_imports" => {
+                        config.architecture.max_internal_imports = parse_optional_limit(val)
+                    }
+                    "max_cohesion_clusters" => {
+                        config.architecture.max_cohesion_clusters = parse_optional_limit(val)
                     }
                     "forbidden_tokens" => {
                         config.architecture.forbidden_tokens = parse_str_list(val)
@@ -240,6 +259,15 @@ pub fn render_toml(config: &GauntletConfig) -> String {
     if let Some(max) = config.architecture.max_test_file_lines {
         out.push_str(&format!("max_test_file_lines = {}\n", max));
     }
+    if let Some(max) = config.architecture.max_production_sloc {
+        out.push_str(&format!("max_production_sloc = {}\n", max));
+    }
+    if let Some(max) = config.architecture.max_internal_imports {
+        out.push_str(&format!("max_internal_imports = {}\n", max));
+    }
+    if let Some(max) = config.architecture.max_cohesion_clusters {
+        out.push_str(&format!("max_cohesion_clusters = {}\n", max));
+    }
     if !config.architecture.forbidden_tokens.is_empty() {
         let tokens_fmt: Vec<String> = config
             .architecture
@@ -318,6 +346,18 @@ pub fn render_toml(config: &GauntletConfig) -> String {
         if let Some(ml) = ex.max_lines {
             out.push_str(&format!("max_lines = {}\n", ml));
         }
+        if let Some(ms) = ex.max_production_sloc {
+            out.push_str(&format!("max_production_sloc = {}\n", ms));
+        }
+        if let Some(mi) = ex.max_internal_imports {
+            out.push_str(&format!("max_internal_imports = {}\n", mi));
+        }
+        if let Some(mc) = ex.max_cohesion_clusters {
+            out.push_str(&format!("max_cohesion_clusters = {}\n", mc));
+        }
+        if ex.allow_god_file {
+            out.push_str("allow_god_file = true\n");
+        }
         if !ex.allow_imports.is_empty() {
             let allow_fmt: Vec<String> = ex
                 .allow_imports
@@ -353,6 +393,15 @@ pub fn render_toml(config: &GauntletConfig) -> String {
 
 fn parse_usize_val(val: &str) -> usize {
     val.trim().parse::<usize>().unwrap_or(0)
+}
+
+fn parse_optional_limit(val: &str) -> Option<usize> {
+    let n = parse_usize_val(val);
+    if n == 0 {
+        None
+    } else {
+        Some(n)
+    }
 }
 
 fn parse_str_val(val: &str) -> String {

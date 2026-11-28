@@ -6,10 +6,15 @@
 
 pub mod boundaries;
 pub mod checker;
+pub mod cohesion;
+pub mod imports;
 pub mod models;
+pub mod ratchets;
+pub mod sloc;
 
 pub use checker::run_architecture_check;
+pub use cohesion::analyze_file_structure;
 pub use models::{
     ArchitectureConfig, ArchitectureExemption, ArchitectureFinding, ArchitectureFindingCategory,
-    ArchitectureReport,
+    ArchitectureReport, CohesionCluster, StructuralMetrics,
 };
