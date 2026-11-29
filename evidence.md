@@ -4,10 +4,10 @@
 **Task Title**: Task 118: Rust Build- og Verifikations-DX: Digest-reuse ved DONE, Single-Binary Scoped Tests & build.rs-guard  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `39664d6dc5173a62d33d65bbb4ebd4fcb5272365fc904af6846fec6f97c7da57`  
+**Source Manifest Digest**: `4371a7c36b658eb9db04d33eb421defb831d5ccd34a20e14c20a9382a930b7e6`  
 **Timestamp**: `2026-11-29T16:24:42Z`  
-**Head**: `8588c59`  
-**Commit**: `8588c59`  
+**Head**: `dbd273b`  
+**Commit**: `dbd273b`  
 
 ## Acceptance Criteria
 
@@ -339,6 +339,7 @@
 | `sess-aa50f3e8` | `TDD Craftsman` | `RED` | `aa50f3e` | `2026-11-29T16:16:38Z` | `VALID` |
 | `sess-bfd5b775` | `TDD Craftsman` | `GREEN` | `bfd5b77` | `2026-11-29T16:19:53Z` | `VALID` |
 | `sess-8588c59c` | `TDD Craftsman` | `REFACTOR` | `8588c59` | `2026-11-29T16:22:29Z` | `VALID` |
+| `sess-dbd273b9` | `Software Engineer` | `DONE` | `dbd273b` | `2026-11-29T16:24:51Z` | `VALID` |
 
 ---
 

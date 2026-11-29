@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "118-rust-build-and-verification-dx",
     "task_title": "Task 118: Rust Build- og Verifikations-DX: Digest-reuse ved DONE, Single-Binary Scoped Tests & build.rs-guard",
-    "task_digest": "533c142467934dee9c7f8c1c3071e1cbb89f5ff4e05816bf702bf2ce781ae4fb",
+    "task_digest": "582d1f311e4bb1661843daa077c78f166dc305834d130bad9eb952d44f07de3b",
     "acceptance_criteria": [
       "**AC1 (Manifest-digest-reuse i `checkpoint --phase done` & default `save_evidence`)**: Når `verification-report.json` allerede har verdict `PASSED` eller `PARTIAL` (samtlige obligatoriske lag bestået, nul `unresolved_criteria` og `source_manifest_digest_pre == source_manifest_digest_post`) for den aktive opgave, og streng `verify_workspace_state_match` (`source_manifest_digest_post`, `config_digest`, `policy_digest`, `task_digest` — uden sær-undtagelse for task-filændringer) samt fuld-lags `check_definitions_digest` matcher nuværende working tree og `gauntlet.toml`, genbruger `checkpoint --phase done` det gyldige verifikationsresultat i stedet for at genkøre hele `verify`-pipelinen fra bunden — med `--force-verify` på `checkpoint` til tvungen fuld genkørsel. Desuden respekterer en fuld `xgauntlet verify` (uden `--layer`) `save_evidence = true` fra `gauntlet.toml` som default (med `--no-save` for read-only kørsler og fortsat bagudkompatibilitet for `--save`).",
       "**AC2 (Rust single-binary harness i scoped-test-discovery)**: Når en Rust-opgaves `test_refs` peger på `tests/features/<modul>.rs` (eller dybere submoduler), og filen er inkluderet som modul under `tests/features.rs` eller `tests/features/main.rs` (uden separat `[[test]]`-target i `Cargo.toml`), kører xGauntlets scoped test runner (`RED`/`GREEN`/`REFACTOR`) automatisk `cargo test --test features <modul>::`, mens eksplicitte `[[test]]`-targets i `Cargo.toml` prioriteres og fortsat understøttes 100% bagudkompatibelt.",
@@ -18,19 +18,19 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "f2f44acf612b154900792863720b66fb356cbb4fa141e2903c85998fe91681eb",
+    "source_content_digest": "48d32eb7c7c90e7c21ec047d36625964366412f9cfcd7e2d99bfbbeeac1875d5",
     "source_manifest_digest_pre": "39664d6dc5173a62d33d65bbb4ebd4fcb5272365fc904af6846fec6f97c7da57",
-    "source_manifest_digest_post": "39664d6dc5173a62d33d65bbb4ebd4fcb5272365fc904af6846fec6f97c7da57",
+    "source_manifest_digest_post": "4371a7c36b658eb9db04d33eb421defb831d5ccd34a20e14c20a9382a930b7e6",
     "config_digest": "0e322a3b3facd5ab29539223898e8cecab59a248183b7e898da7b5c866029e9d",
-    "task_digest": "533c142467934dee9c7f8c1c3071e1cbb89f5ff4e05816bf702bf2ce781ae4fb",
+    "task_digest": "582d1f311e4bb1661843daa077c78f166dc305834d130bad9eb952d44f07de3b",
     "policy_digest": "201d94ef1ed54a6bd8d71a9163e2888e6c9b57703cdb0c0e36987f4372dabd09",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 378,
     "vcs": {
       "type": "git",
-      "head": "8588c59",
-      "commit": "8588c59",
-      "is_dirty": true
+      "head": "dbd273b",
+      "commit": "dbd273b",
+      "is_dirty": false
     }
   },
   "execution_metadata": {
@@ -2538,6 +2538,14 @@
         "commit_oid": "8588c59c1a6cf3e945d1c9d097a69ca4589c8354",
         "timestamp": "2026-11-29T16:22:29Z",
         "digest": "c88e651199a1639c230bdfbe0f3c6cbd402a54ddffaa72ffd0b1913da3459e6c"
+      },
+      {
+        "session_nonce": "sess-dbd273b9",
+        "role": "Software Engineer",
+        "phase": "DONE",
+        "commit_oid": "dbd273b926f48981a1a16907114d138f64714c27",
+        "timestamp": "2026-11-29T16:24:51Z",
+        "digest": "c6d944641b66445de1effe0111b3015151bd134ee9058d4054c2d631203fc402"
       }
     ]
   },
