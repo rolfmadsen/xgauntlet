@@ -1,19 +1,21 @@
 # Verification Report
 
-**Task ID**: `115-prepare-v0-17-0-release`  
-**Task Title**: Task 115: Prepare Minor Release v0.17.0 (Structural God-File Gate, Verify Tail-Logs & Plugin/Worktree Hardening)  
+**Task ID**: `118-rust-build-and-verification-dx`  
+**Task Title**: Task 118: Rust Build- og Verifikations-DX: Digest-reuse ved DONE, Single-Binary Scoped Tests & build.rs-guard  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `6c9b7452e6b5e1720a7516308c723f8d17e95f2aa9547b0501e988d2d9e42f8e`  
-**Timestamp**: `2026-11-28T21:02:10Z`  
-**Head**: `59da02c`  
-**Commit**: `59da02c`  
+**Source Manifest Digest**: `39664d6dc5173a62d33d65bbb4ebd4fcb5272365fc904af6846fec6f97c7da57`  
+**Timestamp**: `2026-11-29T16:24:42Z`  
+**Head**: `8588c59`  
+**Commit**: `8588c59`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 — Manifest-paritetstest opdateret til `0.17.0` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_17_0` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.17.0` (bevist rød før version bump).
-- [x] **AC2 — Manifest-, WASM-, Archive- & Changelog-synkronisering til `0.17.0`**: `xgauntlet release bump minor` synkroniserer alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`), genopbygger `gauntlet_policy.wasm` (`0.17.0`), roterer `CHANGELOG.md` (`[0.17.0] - 2026-11-28`), og arkiverer afsluttede Tasks `105`–`114` til `tasks/archive/`.
-- [x] **AC3 — Release Gatekeeper & Gauntlet Grøn uden `git push`**: `cargo run -p xgauntlet-cli -- check-release --strict`, `cargo test --workspace` og `checkpoint --phase done` passerer uden fejl eller drift.
+- [x] **AC1 (Manifest-digest-reuse i `checkpoint --phase done` & default `save_evidence`)**: Når `verification-report.json` allerede har verdict `PASSED` eller `PARTIAL` (samtlige obligatoriske lag bestået, nul `unresolved_criteria` og `source_manifest_digest_pre == source_manifest_digest_post`) for den aktive opgave, og streng `verify_workspace_state_match` (`source_manifest_digest_post`, `config_digest`, `policy_digest`, `task_digest` — uden sær-undtagelse for task-filændringer) samt fuld-lags `check_definitions_digest` matcher nuværende working tree og `gauntlet.toml`, genbruger `checkpoint --phase done` det gyldige verifikationsresultat i stedet for at genkøre hele `verify`-pipelinen fra bunden — med `--force-verify` på `checkpoint` til tvungen fuld genkørsel. Desuden respekterer en fuld `xgauntlet verify` (uden `--layer`) `save_evidence = true` fra `gauntlet.toml` som default (med `--no-save` for read-only kørsler og fortsat bagudkompatibilitet for `--save`).
+- [x] **AC2 (Rust single-binary harness i scoped-test-discovery)**: Når en Rust-opgaves `test_refs` peger på `tests/features/<modul>.rs` (eller dybere submoduler), og filen er inkluderet som modul under `tests/features.rs` eller `tests/features/main.rs` (uden separat `[[test]]`-target i `Cargo.toml`), kører xGauntlets scoped test runner (`RED`/`GREEN`/`REFACTOR`) automatisk `cargo test --test features <modul>::`, mens eksplicitte `[[test]]`-targets i `Cargo.toml` prioriteres og fortsat understøttes 100% bagudkompatibelt.
+- [x] **AC3 (Proaktiv `build.rs`-guard for Rust-projekter)**: `xgauntlet check-architecture` (inkl. synlig gengivelse af `notices` i CLI og JSON) samt tidlig `stderr`-advarsel i `verify`-preflight detekterer og advarer tydeligt som en ikke-blokerende advarsel, hvis et Rust-projekt (root eller workspace-crates) har en `build.rs` uden nogen `cargo:rerun-if-changed` / `cargo::rerun-if-changed`-instruktion, med konkret afhjælpning så xGauntlets skrivning til `evidence.md`, `verification-report.json` og `tasks/*.md` ikke udløser fuld Cargo-genkompilering efter hvert checkpoint.
+- [x] **AC4 (Compile-timeout vs. test-timeout diagnose i `verify`)**: Når et lag rammer `timeout_seconds` (`exit 124` / `TimedOut`), mens output viser aktiv kompilering/linking/fil-lås (f.eks. `Compiling ...`, `Checking ...`, `Building ...`, `Linking ...`, `Blocking waiting for file lock`), skelner fejlrapporten tydeligt mellem compile-timeout og hængende tests og foreslår konkret afhjælpning (timeout-justering / precompile / single-binary test harness / `build.rs`-tjek).
+- [x] **AC5 (Verifikation & Spec-paritet)**: Dedikerede accepttests i `crates/xgauntlet-core/tests/rust_build_and_verification_dx_test.rs` samt opdaterede feature-specs (`specs/checkpoint.md`, `specs/gauntlet.md`, `specs/architecture.md`) består `xgauntlet check-spec --context`, `xgauntlet check-architecture` og `cargo test --workspace`.
 
 ---
 
@@ -21,13 +23,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.291s` |
-| `format` | `PASSED` | `0` | `0.306s` |
-| `lint` | `PASSED` | `0` | `0.112s` |
-| `unit` | `PASSED` | `0` | `84.447s` |
-| `npm` | `PASSED` | `0` | `0.882s` |
-| `invariants` | `PASSED` | `0` | `0.064s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.013s` |
+| `architecture` | `PASSED` | `0` | `0.462s` |
+| `format` | `PASSED` | `0` | `0.321s` |
+| `lint` | `PASSED` | `0` | `1.594s` |
+| `unit` | `PASSED` | `0` | `113.087s` |
+| `npm` | `PASSED` | `0` | `1.307s` |
+| `invariants` | `PASSED` | `0` | `0.138s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.022s` |
 
 ---
 
@@ -336,6 +338,7 @@
 | `sess-c41b36df` | `System Architect` | `SPEC` | `c41b36d` | `2026-11-29T16:15:18Z` | `VALID` |
 | `sess-aa50f3e8` | `TDD Craftsman` | `RED` | `aa50f3e` | `2026-11-29T16:16:38Z` | `VALID` |
 | `sess-bfd5b775` | `TDD Craftsman` | `GREEN` | `bfd5b77` | `2026-11-29T16:19:53Z` | `VALID` |
+| `sess-8588c59c` | `TDD Craftsman` | `REFACTOR` | `8588c59` | `2026-11-29T16:22:29Z` | `VALID` |
 
 ---
 
@@ -343,6 +346,21 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_cli_task_id_alias_supported_on_verify` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_cli_task_id_alias_supported_on_check_spec` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_cli_task_id_alias_supported_on_handoff` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_cli_task_new_bugfix_one_liner_with_scope_and_test` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_verify_incomplete_prints_unresolved_criteria_and_early_warning` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_verify_failed_layer_prints_tail_lines_and_log_file_path` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_verify_timeout_margin_warning_at_85_percent` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_verify_respects_save_evidence_default_and_no_save_override` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_checkpoint_done_force_verify_flag_forces_rerun` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_check_architecture_renders_build_rs_notices_and_verify_warns_early` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_ac1_done_reuses_passed_and_partial_without_reexecuting_pipeline` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_invalid_report` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_ac2_single_binary_harness_scoped_test_discovery_and_explicit_test_priority` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_ac3_build_rs_guard_detects_unguarded_and_ignores_guarded_scripts` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_ac4_diagnostic_parser_distinguishes_compile_timeout_from_hanging_test_timeout` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
 | `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `7f2380adc915f258...` | `2026-11-28T21:54:25+01:00` |
 | `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `7f2380adc915f258...` | `2026-11-28T21:54:25+01:00` |
 | `test_workspace_manifests_synchronized_to_version_0_17_0` | `RedCheckpointVerified` | `7f2380adc915f258...` | `2026-11-28T21:54:25+01:00` |
@@ -353,13 +371,6 @@
 | `test_composite_and_gate_prevents_false_positives_on_short_or_cohesive_files` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
 | `test_polyglot_lcom4_cohesion_clusters_detect_god_files_in_all_5_languages` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
 | `test_config_roundtrip_legacy_exemption_non_immunity_and_adr_0015_ratchets` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
-| `test_cli_task_id_alias_supported_on_verify` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
-| `test_cli_task_id_alias_supported_on_check_spec` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
-| `test_cli_task_id_alias_supported_on_handoff` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
-| `test_cli_task_new_bugfix_one_liner_with_scope_and_test` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
-| `test_verify_incomplete_prints_unresolved_criteria_and_early_warning` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
-| `test_verify_failed_layer_prints_tail_lines_and_log_file_path` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
-| `test_verify_timeout_margin_warning_at_85_percent` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
 | `test_ac1_session_health_token_saturation_thresholds` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
 | `test_ac1_pre_invocation_reads_per_session_health_from_conversation_id` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
 | `test_ac1_truthful_verification_freshness_scope_hygiene_and_worktree` | `RedCheckpointVerified` | `dad3ef68fcc1acbf...` | `2026-11-28T17:48:00+01:00` |
@@ -671,13 +682,5 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
-| `test_verify_respects_save_evidence_default_and_no_save_override` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_checkpoint_done_force_verify_flag_forces_rerun` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_check_architecture_renders_build_rs_notices_and_verify_warns_early` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_ac1_done_reuses_passed_and_partial_without_reexecuting_pipeline` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_invalid_report` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_ac2_single_binary_harness_scoped_test_discovery_and_explicit_test_priority` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_ac3_build_rs_guard_detects_unguarded_and_ignores_guarded_scripts` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_ac4_diagnostic_parser_distinguishes_compile_timeout_from_hanging_test_timeout` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
 
 ---
