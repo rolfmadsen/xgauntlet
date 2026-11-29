@@ -110,9 +110,9 @@ pub(crate) fn handle_verify(
 ) -> anyhow::Result<()> {
     let effective_save = resolve_verify_save_evidence(workspace, save, no_save, layer);
     if !json {
-        for notice in xgauntlet_core::features::architecture::check_rust_build_script_notices(
-            workspace,
-        ) {
+        for notice in
+            xgauntlet_core::features::architecture::check_rust_build_script_notices(workspace)
+        {
             eprintln!("\x1b[33m⚠️  Warning: {notice}\x1b[0m");
         }
         let pre_task = resolve_verify_task_id(workspace, task);

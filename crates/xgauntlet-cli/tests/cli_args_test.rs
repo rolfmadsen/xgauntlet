@@ -483,7 +483,13 @@ fn test_checkpoint_done_force_verify_flag_forces_rerun() {
     std::fs::write(ws.join("crates/lib.rs"), "// green\n").unwrap();
 
     let v_out = Command::new(bin)
-        .args(["verify", "--task", "001", "--workspace", ws.to_str().unwrap()])
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--workspace",
+            ws.to_str().unwrap(),
+        ])
         .output()
         .expect("verify failed");
     assert!(
@@ -572,7 +578,13 @@ fn test_check_architecture_renders_build_rs_notices_and_verify_warns_early() {
 
     // 3. verify emits early stderr warning while --json remains clean
     let verify_out = Command::new(bin)
-        .args(["verify", "--task", "001", "--workspace", ws.to_str().unwrap()])
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--workspace",
+            ws.to_str().unwrap(),
+        ])
         .output()
         .expect("verify failed");
     assert!(verify_out.status.success());
@@ -594,8 +606,8 @@ fn test_check_architecture_renders_build_rs_notices_and_verify_warns_early() {
         .output()
         .expect("verify --json failed");
     assert!(verify_json.status.success());
-    let parsed_v: serde_json::Value =
-        serde_json::from_slice(&verify_json.stdout).expect("verify --json stdout must be valid JSON");
+    let parsed_v: serde_json::Value = serde_json::from_slice(&verify_json.stdout)
+        .expect("verify --json stdout must be valid JSON");
     assert_eq!(parsed_v["verdict"], "PASSED");
 
     let _ = std::fs::remove_dir_all(&ws);

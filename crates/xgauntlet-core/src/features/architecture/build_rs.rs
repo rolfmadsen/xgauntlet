@@ -161,7 +161,9 @@ fn collect_unguarded_build_scripts(root: &Path, dir: &Path, out: &mut Vec<String
             collect_unguarded_build_scripts(root, &path, out);
         } else if path.is_file()
             && name_str == "build.rs"
-            && path.parent().is_some_and(|p| p.join("Cargo.toml").is_file())
+            && path
+                .parent()
+                .is_some_and(|p| p.join("Cargo.toml").is_file())
         {
             if let Ok(content) = fs::read_to_string(&path) {
                 if !has_rerun_if_changed_directive(&content) {

@@ -171,11 +171,7 @@ fn classify_timeout_activity(output: &str) -> TimeoutActivity {
     activity
 }
 
-fn classify_timeout_finding(
-    layer_name: &str,
-    exit_code: i32,
-    output: &str,
-) -> DiagnosticFinding {
+fn classify_timeout_finding(layer_name: &str, exit_code: i32, output: &str) -> DiagnosticFinding {
     match classify_timeout_activity(output) {
         TimeoutActivity::CompileOrLock(detail) => DiagnosticFinding::new(
             FindingType::GeneralError,

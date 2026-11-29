@@ -205,10 +205,7 @@ pub fn resolve_scoped_test_command(workspace: &Path, test_ref: &str) -> RustTest
     let explicit_tests = parse_explicit_test_entries(&crate_dir.join("Cargo.toml"));
 
     // Priority 1: Exact `[[test]]` target match in Cargo.toml (takes precedence even in hybrid layouts)
-    if let Some(entry) = explicit_tests
-        .iter()
-        .find(|e| e.path == crate_relative_ref)
-    {
+    if let Some(entry) = explicit_tests.iter().find(|e| e.path == crate_relative_ref) {
         let mut command = build_cargo_test_base(&package);
         command.push("--test".to_string());
         command.push(entry.name.clone());

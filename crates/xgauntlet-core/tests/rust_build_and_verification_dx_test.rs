@@ -87,13 +87,9 @@ fn git_commit_all(ws: &Path, msg: &str) {
 fn counter_layer_toml(counter_file: &Path, include_optional_failing: bool) -> String {
     let p = counter_file.to_string_lossy().replace('\\', "/");
     let cmd_toml = if cfg!(windows) {
-        format!(
-            "[\"cmd\", \"/C\", \"echo x>>\\\"{p}\\\"\"]"
-        )
+        format!("[\"cmd\", \"/C\", \"echo x>>\\\"{p}\\\"\"]")
     } else {
-        format!(
-            "[\"sh\", \"-c\", \"printf x >> '{p}'\"]"
-        )
+        format!("[\"sh\", \"-c\", \"printf x >> '{p}'\"]")
     };
     let mut toml = format!(
         "stack = \"rust\"\nsave_evidence = true\n\n[[layers]]\nname = \"unit\"\ncommand = {cmd_toml}\noptional = false\n"
@@ -144,7 +140,11 @@ fn setup_ac1_repo(
     )
     .unwrap();
     fs::create_dir_all(ws.path().join("crates")).unwrap();
-    fs::write(ws.path().join("crates/lib.rs"), "pub fn val() -> i32 { 1 }\n").unwrap();
+    fs::write(
+        ws.path().join("crates/lib.rs"),
+        "pub fn val() -> i32 { 1 }\n",
+    )
+    .unwrap();
     fs::create_dir_all(ws.path().join("tests")).unwrap();
     fs::write(ws.path().join("tests/demo_test.rs"), "// red\n").unwrap();
 
@@ -154,7 +154,11 @@ fn setup_ac1_repo(
         "chore(001): initial setup"
     };
     git_commit_all(ws.path(), commit_msg);
-    fs::write(ws.path().join("crates/lib.rs"), "pub fn val() -> i32 { 2 }\n").unwrap();
+    fs::write(
+        ws.path().join("crates/lib.rs"),
+        "pub fn val() -> i32 { 2 }\n",
+    )
+    .unwrap();
 
     (ws, sidecar, counter_file)
 }
@@ -208,7 +212,9 @@ async fn test_ac1_done_reuses_passed_and_partial_without_reexecuting_pipeline() 
 
     run_checkpoint(&CheckpointOptions::new(CheckpointPhase::Done, ws_p.path()))
         .await
-        .expect("DONE checkpoint must reuse matching PARTIAL report when all required layers passed");
+        .expect(
+            "DONE checkpoint must reuse matching PARTIAL report when all required layers passed",
+        );
     assert_eq!(
         read_counter(&counter_p),
         1,
@@ -231,10 +237,17 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
     .await
     .unwrap();
     assert_eq!(read_counter(&ctr_src), 1);
-    fs::write(ws_src.path().join("crates/lib.rs"), "pub fn val() -> i32 { 3 }\n").unwrap();
-    run_checkpoint(&CheckpointOptions::new(CheckpointPhase::Done, ws_src.path()))
-        .await
-        .unwrap();
+    fs::write(
+        ws_src.path().join("crates/lib.rs"),
+        "pub fn val() -> i32 { 3 }\n",
+    )
+    .unwrap();
+    run_checkpoint(&CheckpointOptions::new(
+        CheckpointPhase::Done,
+        ws_src.path(),
+    ))
+    .await
+    .unwrap();
     assert_eq!(
         read_counter(&ctr_src),
         2,
@@ -260,9 +273,12 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
         format!("{existing_task}\n- Edited after verify\n"),
     )
     .unwrap();
-    run_checkpoint(&CheckpointOptions::new(CheckpointPhase::Done, ws_task.path()))
-        .await
-        .unwrap();
+    run_checkpoint(&CheckpointOptions::new(
+        CheckpointPhase::Done,
+        ws_task.path(),
+    ))
+    .await
+    .unwrap();
     assert_eq!(
         read_counter(&ctr_task),
         2,
@@ -283,7 +299,10 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
             vec![
                 "sh".to_string(),
                 "-c".to_string(),
-                format!("printf x >> '{}'", ctr_layer.to_string_lossy().replace('\\', "/")),
+                format!(
+                    "printf x >> '{}'",
+                    ctr_layer.to_string_lossy().replace('\\', "/")
+                ),
             ]
         },
     );
@@ -298,9 +317,12 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
     .await
     .unwrap();
     assert_eq!(read_counter(&ctr_layer), 1);
-    run_checkpoint(&CheckpointOptions::new(CheckpointPhase::Done, ws_layer.path()))
-        .await
-        .unwrap();
+    run_checkpoint(&CheckpointOptions::new(
+        CheckpointPhase::Done,
+        ws_layer.path(),
+    ))
+    .await
+    .unwrap();
     assert_eq!(
         read_counter(&ctr_layer),
         2,
@@ -322,9 +344,12 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
     .report;
     rep.workspace_state.source_manifest_digest_pre = "tampered_pre_digest".to_string();
     save_verification_report(ws_mut.path(), &rep).unwrap();
-    run_checkpoint(&CheckpointOptions::new(CheckpointPhase::Done, ws_mut.path()))
-        .await
-        .unwrap();
+    run_checkpoint(&CheckpointOptions::new(
+        CheckpointPhase::Done,
+        ws_mut.path(),
+    ))
+    .await
+    .unwrap();
     assert_eq!(
         read_counter(&ctr_mut),
         2,
@@ -347,9 +372,12 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
     rep_nored.verdict = VerificationVerdict::Passed;
     rep_nored.diagnostics.clear();
     save_verification_report(ws_nored.path(), &rep_nored).unwrap();
-    let err = run_checkpoint(&CheckpointOptions::new(CheckpointPhase::Done, ws_nored.path()))
-        .await
-        .unwrap_err();
+    let err = run_checkpoint(&CheckpointOptions::new(
+        CheckpointPhase::Done,
+        ws_nored.path(),
+    ))
+    .await
+    .unwrap_err();
     assert!(
         err.to_string().contains("RED"),
         "DONE without preceding RED commit must still fail closed, got: {err}"
@@ -601,7 +629,11 @@ fn test_ac3_build_rs_guard_detects_unguarded_and_ignores_guarded_scripts() {
 #[test]
 fn test_ac4_diagnostic_parser_distinguishes_compile_timeout_from_hanging_test_timeout() {
     let parser = DiagnosticParser::new();
-    let cmd = vec!["cargo".to_string(), "test".to_string(), "--workspace".to_string()];
+    let cmd = vec![
+        "cargo".to_string(),
+        "test".to_string(),
+        "--workspace".to_string(),
+    ];
 
     // Case 1: Timed out during active compilation (even with prior compiler warnings!)
     let compile_out = "\

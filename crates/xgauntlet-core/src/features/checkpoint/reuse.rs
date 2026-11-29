@@ -88,8 +88,7 @@ pub fn can_reuse_verified_report(workspace: &Path, task_id: &str) -> bool {
     }
 
     let expected_check_defs = compute_check_definitions_digest(&expected_layers);
-    if ws.check_definitions_digest.is_empty()
-        || ws.check_definitions_digest != expected_check_defs
+    if ws.check_definitions_digest.is_empty() || ws.check_definitions_digest != expected_check_defs
     {
         return false;
     }
