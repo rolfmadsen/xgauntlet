@@ -325,3 +325,278 @@ fn test_verify_timeout_margin_warning_at_85_percent() {
 
     let _ = std::fs::remove_dir_all(&ws);
 }
+
+#[test]
+fn test_verify_respects_save_evidence_default_and_no_save_override() {
+    let bin = env!("CARGO_BIN_EXE_xgauntlet");
+    let toml = if cfg!(windows) {
+        "stack = \"rust\"\nsave_evidence = true\n[[layers]]\nname = \"ok\"\ncommand = [\"cmd\", \"/C\", \"echo ok\"]\ntimeout_seconds = 10.0\n"
+    } else {
+        "stack = \"rust\"\nsave_evidence = true\n[[layers]]\nname = \"ok\"\ncommand = [\"echo\", \"ok\"]\ntimeout_seconds = 10.0\n"
+    };
+
+    // 1. Full verify without --save must save when save_evidence = true in gauntlet.toml
+    let ws_default = create_verify_test_workspace("verify_default_save", toml, "- [x] Done\n");
+    let out_default = Command::new(bin)
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--workspace",
+            ws_default.to_str().unwrap(),
+        ])
+        .output()
+        .expect("failed to run xgauntlet verify");
+    assert!(
+        out_default.status.success(),
+        "verify should pass: stderr={}",
+        String::from_utf8_lossy(&out_default.stderr)
+    );
+    assert!(
+        ws_default.join("verification-report.json").is_file(),
+        "full verify must save verification-report.json by default when save_evidence = true"
+    );
+    assert!(
+        ws_default.join("evidence.md").is_file(),
+        "full verify must save evidence.md by default when save_evidence = true"
+    );
+    let _ = std::fs::remove_dir_all(&ws_default);
+
+    // 2. --no-save overrides save_evidence = true
+    let ws_nosave = create_verify_test_workspace("verify_no_save", toml, "- [x] Done\n");
+    let out_nosave = Command::new(bin)
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--workspace",
+            ws_nosave.to_str().unwrap(),
+            "--no-save",
+        ])
+        .output()
+        .expect("failed to run xgauntlet verify --no-save");
+    assert!(
+        out_nosave.status.success(),
+        "verify --no-save should succeed: stderr={}",
+        String::from_utf8_lossy(&out_nosave.stderr)
+    );
+    assert!(
+        !ws_nosave.join("verification-report.json").exists(),
+        "--no-save must prevent writing verification-report.json"
+    );
+    let _ = std::fs::remove_dir_all(&ws_nosave);
+
+    // 3. Partial --layer run must NOT auto-save unless --save is explicitly passed
+    let ws_layer = create_verify_test_workspace("verify_layer_nosave", toml, "- [x] Done\n");
+    let out_layer = Command::new(bin)
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--workspace",
+            ws_layer.to_str().unwrap(),
+            "--layer",
+            "ok",
+        ])
+        .output()
+        .expect("failed to run xgauntlet verify --layer ok");
+    assert!(out_layer.status.success());
+    assert!(
+        !ws_layer.join("verification-report.json").exists(),
+        "--layer verify must not auto-save verification-report.json without --save"
+    );
+    let _ = std::fs::remove_dir_all(&ws_layer);
+}
+
+#[test]
+fn test_checkpoint_done_force_verify_flag_forces_rerun() {
+    let bin = env!("CARGO_BIN_EXE_xgauntlet");
+    let count = TEST_COUNTER.fetch_add(1, Ordering::Relaxed);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let ws = std::env::temp_dir().join(format!(
+        "xgauntlet_cli_force_verify_{}_{count}_{nanos}",
+        std::process::id()
+    ));
+    let sidecar = std::env::temp_dir().join(format!(
+        "xgauntlet_cli_force_verify_ctr_{}_{count}_{nanos}",
+        std::process::id()
+    ));
+    std::fs::create_dir_all(ws.join("tasks")).unwrap();
+    std::fs::create_dir_all(ws.join("crates")).unwrap();
+    std::fs::create_dir_all(&sidecar).unwrap();
+    let counter_file = sidecar.join("runs.txt");
+    let p = counter_file.to_string_lossy().replace('\\', "/");
+    let cmd_toml = if cfg!(windows) {
+        format!("[\"cmd\", \"/C\", \"echo x>>\\\"{p}\\\"\"]")
+    } else {
+        format!("[\"sh\", \"-c\", \"printf x >> '{p}'\"]")
+    };
+
+    assert!(Command::new("git")
+        .args(["init", "-b", "main"])
+        .current_dir(&ws)
+        .status()
+        .unwrap()
+        .success());
+    Command::new("git")
+        .args(["config", "user.name", "Tester"])
+        .current_dir(&ws)
+        .status()
+        .unwrap();
+    Command::new("git")
+        .args(["config", "user.email", "test@example.com"])
+        .current_dir(&ws)
+        .status()
+        .unwrap();
+
+    std::fs::write(
+        ws.join("CONTEXT.md"),
+        "**Task**:\nAn executable unit of work.\n_Avoid_: Ticket.\n",
+    )
+    .unwrap();
+    std::fs::write(
+        ws.join("gauntlet.toml"),
+        format!("stack = \"rust\"\nsave_evidence = true\n\n[[layers]]\nname = \"unit\"\ncommand = {cmd_toml}\noptional = false\n"),
+    )
+    .unwrap();
+    std::fs::write(
+        ws.join("tasks/001-demo.md"),
+        "---\ntype: Task Package\ntitle: \"Task 001: Demo\"\nstatus: active\nintent: enhancement\nscope:\n  - \"crates/**\"\n---\n\n# Task 001: Demo\n\n**Status**: `ACTIVE`\n\n## 📋 Acceptance Criteria\n- [x] Done\n\n## 🚫 Must NOT\n- None.\n",
+    )
+    .unwrap();
+    std::fs::write(ws.join("crates/lib.rs"), "// red\n").unwrap();
+    assert!(Command::new("git")
+        .args(["add", "-A"])
+        .current_dir(&ws)
+        .status()
+        .unwrap()
+        .success());
+    assert!(Command::new("git")
+        .args(["commit", "-m", "test(001): add failing test [RED]"])
+        .current_dir(&ws)
+        .status()
+        .unwrap()
+        .success());
+    std::fs::write(ws.join("crates/lib.rs"), "// green\n").unwrap();
+
+    let v_out = Command::new(bin)
+        .args(["verify", "--task", "001", "--workspace", ws.to_str().unwrap()])
+        .output()
+        .expect("verify failed");
+    assert!(
+        v_out.status.success(),
+        "verify failed: stderr={}",
+        String::from_utf8_lossy(&v_out.stderr)
+    );
+
+    let cp_out = Command::new(bin)
+        .args([
+            "checkpoint",
+            "--phase",
+            "done",
+            "--task",
+            "001",
+            "--force-verify",
+            "--workspace",
+            ws.to_str().unwrap(),
+        ])
+        .output()
+        .expect("checkpoint --force-verify failed");
+    assert!(
+        cp_out.status.success(),
+        "checkpoint --phase done --force-verify must succeed: stderr={}",
+        String::from_utf8_lossy(&cp_out.stderr)
+    );
+    let runs = std::fs::read_to_string(&counter_file)
+        .map(|s| s.matches('x').count())
+        .unwrap_or(0);
+    assert_eq!(
+        runs, 2,
+        "--force-verify must force a full re-execution of the verification pipeline"
+    );
+
+    let _ = std::fs::remove_dir_all(&ws);
+    let _ = std::fs::remove_dir_all(&sidecar);
+}
+
+#[test]
+fn test_check_architecture_renders_build_rs_notices_and_verify_warns_early() {
+    let bin = env!("CARGO_BIN_EXE_xgauntlet");
+    let toml = if cfg!(windows) {
+        "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"ok\"\ncommand = [\"cmd\", \"/C\", \"echo ok\"]\ntimeout_seconds = 10.0\n"
+    } else {
+        "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"ok\"\ncommand = [\"echo\", \"ok\"]\ntimeout_seconds = 10.0\n"
+    };
+    let ws = create_verify_test_workspace("build_rs_cli", toml, "- [x] Done\n");
+    std::fs::write(
+        ws.join("Cargo.toml"),
+        "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
+    std::fs::write(ws.join("build.rs"), "fn main() {}\n").unwrap();
+
+    // 1. check-architecture renders notice cleanly and exits 0
+    let arch_out = Command::new(bin)
+        .args(["check-architecture", "--workspace", ws.to_str().unwrap()])
+        .output()
+        .expect("check-architecture failed");
+    assert!(arch_out.status.success());
+    let arch_stdout = String::from_utf8_lossy(&arch_out.stdout);
+    assert!(
+        arch_stdout.contains("build.rs") && arch_stdout.contains("rerun-if-changed"),
+        "check-architecture CLI output must render notices, got:\n{arch_stdout}"
+    );
+
+    // 2. check-architecture --json includes notices
+    let arch_json = Command::new(bin)
+        .args([
+            "check-architecture",
+            "--workspace",
+            ws.to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .expect("check-architecture --json failed");
+    assert!(arch_json.status.success());
+    let parsed: serde_json::Value =
+        serde_json::from_slice(&arch_json.stdout).expect("must be valid JSON");
+    assert!(
+        parsed["notices"]
+            .as_array()
+            .is_some_and(|arr| !arr.is_empty()),
+        "JSON report must contain non-empty notices array: {parsed}"
+    );
+
+    // 3. verify emits early stderr warning while --json remains clean
+    let verify_out = Command::new(bin)
+        .args(["verify", "--task", "001", "--workspace", ws.to_str().unwrap()])
+        .output()
+        .expect("verify failed");
+    assert!(verify_out.status.success());
+    let verify_stderr = String::from_utf8_lossy(&verify_out.stderr);
+    assert!(
+        verify_stderr.contains("build.rs") && verify_stderr.contains("rerun-if-changed"),
+        "verify must emit early build.rs warning on stderr, got:\n{verify_stderr}"
+    );
+
+    let verify_json = Command::new(bin)
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--workspace",
+            ws.to_str().unwrap(),
+            "--json",
+        ])
+        .output()
+        .expect("verify --json failed");
+    assert!(verify_json.status.success());
+    let parsed_v: serde_json::Value =
+        serde_json::from_slice(&verify_json.stdout).expect("verify --json stdout must be valid JSON");
+    assert_eq!(parsed_v["verdict"], "PASSED");
+
+    let _ = std::fs::remove_dir_all(&ws);
+}
