@@ -1,21 +1,19 @@
 # Verification Report
 
-**Task ID**: `118-rust-build-and-verification-dx`  
-**Task Title**: Task 118: Rust Build- og Verifikations-DX: Digest-reuse ved DONE, Single-Binary Scoped Tests & build.rs-guard  
+**Task ID**: `119-prepare-v0-18-0-release`  
+**Task Title**: Task 119: Prepare Minor Release v0.18.0 (Rust Build & Verification DX)  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `4371a7c36b658eb9db04d33eb421defb831d5ccd34a20e14c20a9382a930b7e6`  
-**Timestamp**: `2026-11-29T16:24:42Z`  
-**Head**: `dbd273b`  
-**Commit**: `dbd273b`  
+**Source Manifest Digest**: `6ce9656efc8d57b7cb76b72173f308786fc6e910047c2ba17e0459fcc44bebfa`  
+**Timestamp**: `2026-11-29T16:31:47Z`  
+**Head**: `d5855d7`  
+**Commit**: `d5855d7`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 (Manifest-digest-reuse i `checkpoint --phase done` & default `save_evidence`)**: Når `verification-report.json` allerede har verdict `PASSED` eller `PARTIAL` (samtlige obligatoriske lag bestået, nul `unresolved_criteria` og `source_manifest_digest_pre == source_manifest_digest_post`) for den aktive opgave, og streng `verify_workspace_state_match` (`source_manifest_digest_post`, `config_digest`, `policy_digest`, `task_digest` — uden sær-undtagelse for task-filændringer) samt fuld-lags `check_definitions_digest` matcher nuværende working tree og `gauntlet.toml`, genbruger `checkpoint --phase done` det gyldige verifikationsresultat i stedet for at genkøre hele `verify`-pipelinen fra bunden — med `--force-verify` på `checkpoint` til tvungen fuld genkørsel. Desuden respekterer en fuld `xgauntlet verify` (uden `--layer`) `save_evidence = true` fra `gauntlet.toml` som default (med `--no-save` for read-only kørsler og fortsat bagudkompatibilitet for `--save`).
-- [x] **AC2 (Rust single-binary harness i scoped-test-discovery)**: Når en Rust-opgaves `test_refs` peger på `tests/features/<modul>.rs` (eller dybere submoduler), og filen er inkluderet som modul under `tests/features.rs` eller `tests/features/main.rs` (uden separat `[[test]]`-target i `Cargo.toml`), kører xGauntlets scoped test runner (`RED`/`GREEN`/`REFACTOR`) automatisk `cargo test --test features <modul>::`, mens eksplicitte `[[test]]`-targets i `Cargo.toml` prioriteres og fortsat understøttes 100% bagudkompatibelt.
-- [x] **AC3 (Proaktiv `build.rs`-guard for Rust-projekter)**: `xgauntlet check-architecture` (inkl. synlig gengivelse af `notices` i CLI og JSON) samt tidlig `stderr`-advarsel i `verify`-preflight detekterer og advarer tydeligt som en ikke-blokerende advarsel, hvis et Rust-projekt (root eller workspace-crates) har en `build.rs` uden nogen `cargo:rerun-if-changed` / `cargo::rerun-if-changed`-instruktion, med konkret afhjælpning så xGauntlets skrivning til `evidence.md`, `verification-report.json` og `tasks/*.md` ikke udløser fuld Cargo-genkompilering efter hvert checkpoint.
-- [x] **AC4 (Compile-timeout vs. test-timeout diagnose i `verify`)**: Når et lag rammer `timeout_seconds` (`exit 124` / `TimedOut`), mens output viser aktiv kompilering/linking/fil-lås (f.eks. `Compiling ...`, `Checking ...`, `Building ...`, `Linking ...`, `Blocking waiting for file lock`), skelner fejlrapporten tydeligt mellem compile-timeout og hængende tests og foreslår konkret afhjælpning (timeout-justering / precompile / single-binary test harness / `build.rs`-tjek).
-- [x] **AC5 (Verifikation & Spec-paritet)**: Dedikerede accepttests i `crates/xgauntlet-core/tests/rust_build_and_verification_dx_test.rs` samt opdaterede feature-specs (`specs/checkpoint.md`, `specs/gauntlet.md`, `specs/architecture.md`) består `xgauntlet check-spec --context`, `xgauntlet check-architecture` og `cargo test --workspace`.
+- [x] **AC1 — Manifest-paritetstest opdateret til `0.18.0` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_18_0` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.0` (bevist rød før version bump).
+- [x] **AC2 — Manifest-, WASM-, Archive- & Changelog-synkronisering til `0.18.0`**: `xgauntlet release bump minor` synkroniserer alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`) til `0.18.0`, genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.0`), roterer `CHANGELOG.md` (`[0.18.0] - 2026-11-29`) med Task 118 noter, og arkiverer afsluttede Tasks `115` og `118` til `tasks/archive/` med opdaterede `specs/*.md`-links.
+- [x] **AC3 — Release Gatekeeper, Lokal Installation & Gauntlet Grøn uden `git push`**: `xgauntlet check-release --strict`, `cargo test --workspace` og `checkpoint --phase done` passerer uden fejl eller drift, og lokal `xgauntlet`-binær + global Antigravity-plugin er opdateret til `0.18.0`.
 
 ---
 
@@ -23,12 +21,12 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.462s` |
-| `format` | `PASSED` | `0` | `0.321s` |
-| `lint` | `PASSED` | `0` | `1.594s` |
-| `unit` | `PASSED` | `0` | `113.087s` |
-| `npm` | `PASSED` | `0` | `1.307s` |
-| `invariants` | `PASSED` | `0` | `0.138s` |
+| `architecture` | `PASSED` | `0` | `3.363s` |
+| `format` | `PASSED` | `0` | `0.319s` |
+| `lint` | `PASSED` | `0` | `2.314s` |
+| `unit` | `PASSED` | `0` | `101.605s` |
+| `npm` | `PASSED` | `0` | `1.090s` |
+| `invariants` | `PASSED` | `0` | `0.227s` |
 | `mutation-testing-gauntlet` | `FAILED` | `101` | `0.022s` |
 
 ---
@@ -341,6 +339,7 @@
 | `sess-8588c59c` | `TDD Craftsman` | `REFACTOR` | `8588c59` | `2026-11-29T16:22:29Z` | `VALID` |
 | `sess-dbd273b9` | `Software Engineer` | `DONE` | `dbd273b` | `2026-11-29T16:24:51Z` | `VALID` |
 | `sess-1f7a3555` | `System Architect` | `SPEC` | `1f7a355` | `2026-11-29T16:29:18Z` | `VALID` |
+| `sess-d5855d7d` | `TDD Craftsman` | `RED` | `d5855d7` | `2026-11-29T16:29:40Z` | `VALID` |
 
 ---
 
@@ -348,6 +347,10 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `9f09a2a2f91d643f...` | `2026-11-29T17:29:40+01:00` |
+| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `9f09a2a2f91d643f...` | `2026-11-29T17:29:40+01:00` |
+| `test_workspace_manifests_synchronized_to_version_0_18_0` | `RedCheckpointVerified` | `9f09a2a2f91d643f...` | `2026-11-29T17:29:40+01:00` |
+| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `9f09a2a2f91d643f...` | `2026-11-29T17:29:40+01:00` |
 | `test_cli_task_id_alias_supported_on_verify` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
 | `test_cli_task_id_alias_supported_on_check_spec` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
 | `test_cli_task_id_alias_supported_on_handoff` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
@@ -363,10 +366,7 @@
 | `test_ac2_single_binary_harness_scoped_test_discovery_and_explicit_test_priority` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
 | `test_ac3_build_rs_guard_detects_unguarded_and_ignores_guarded_scripts` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
 | `test_ac4_diagnostic_parser_distinguishes_compile_timeout_from_hanging_test_timeout` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `7f2380adc915f258...` | `2026-11-28T21:54:25+01:00` |
-| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `7f2380adc915f258...` | `2026-11-28T21:54:25+01:00` |
 | `test_workspace_manifests_synchronized_to_version_0_17_0` | `RedCheckpointVerified` | `7f2380adc915f258...` | `2026-11-28T21:54:25+01:00` |
-| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `7f2380adc915f258...` | `2026-11-28T21:54:25+01:00` |
 | `test_rust_production_sloc_excludes_comments_and_inline_cfg_test` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
 | `test_polyglot_sloc_and_internal_fan_out_across_ts_py_go_java` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |
 | `test_rust_internal_import_fan_out_normalizes_modules_and_triggers_gate` | `RedCheckpointVerified` | `539f1a201a73c867...` | `2026-11-28T21:28:03+01:00` |

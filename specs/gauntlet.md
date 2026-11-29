@@ -21,4 +21,4 @@ The `gauntlet` feature executes sequential, fail-closed multi-layer verification
 
 ## 📋 Relaterede Tasks
 - [Task 113: Verify `[INCOMPLETE]`-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel](../tasks/archive/113-verify-incomplete-reasons-and-timeout-tail-logs.md)
-- [Task 118: Rust Build- og Verifikations-DX: Digest-reuse ved DONE, Single-Binary Scoped Tests & build.rs-guard](../tasks/118-rust-build-and-verification-dx.md)
+- [Task 118: Rust Build- og Verifikations-DX: Digest-reuse ved DONE, Single-Binary Scoped Tests & build.rs-guard](../tasks/archive/118-rust-build-and-verification-dx.md)

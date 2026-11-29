@@ -47,9 +47,9 @@ Klargøre minor release **xGauntlet v0.18.0** efter Task 118 (Rust Build- og Ver
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 — Manifest-paritetstest opdateret til `0.18.0` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_18_0` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.0` (bevist rød før version bump).
-- [ ] **AC2 — Manifest-, WASM-, Archive- & Changelog-synkronisering til `0.18.0`**: `xgauntlet release bump minor` synkroniserer alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`) til `0.18.0`, genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.0`), roterer `CHANGELOG.md` (`[0.18.0] - 2026-11-29`) med Task 118 noter, og arkiverer afsluttede Tasks `115` og `118` til `tasks/archive/` med opdaterede `specs/*.md`-links.
-- [ ] **AC3 — Release Gatekeeper, Lokal Installation & Gauntlet Grøn uden `git push`**: `xgauntlet check-release --strict`, `cargo test --workspace` og `checkpoint --phase done` passerer uden fejl eller drift, og lokal `xgauntlet`-binær + global Antigravity-plugin er opdateret til `0.18.0`.
+- [x] **AC1 — Manifest-paritetstest opdateret til `0.18.0` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_18_0` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.0` (bevist rød før version bump).
+- [x] **AC2 — Manifest-, WASM-, Archive- & Changelog-synkronisering til `0.18.0`**: `xgauntlet release bump minor` synkroniserer alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`) til `0.18.0`, genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.0`), roterer `CHANGELOG.md` (`[0.18.0] - 2026-11-29`) med Task 118 noter, og arkiverer afsluttede Tasks `115` og `118` til `tasks/archive/` med opdaterede `specs/*.md`-links.
+- [x] **AC3 — Release Gatekeeper, Lokal Installation & Gauntlet Grøn uden `git push`**: `xgauntlet check-release --strict`, `cargo test --workspace` og `checkpoint --phase done` passerer uden fejl eller drift, og lokal `xgauntlet`-binær + global Antigravity-plugin er opdateret til `0.18.0`.
 
 ---
 

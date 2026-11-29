@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-11-29
+
+### 🚀 Added & Enhanced
+- **Rust Build & Verification DX (`Task 118`, `crates/xgauntlet-core`, `crates/xgauntlet-cli`)**:
+  - **Manifest-Digest Reuse in `checkpoint --phase done` & Default `save_evidence`**: `checkpoint --phase done` now reuses a fresh `PASSED` or `PARTIAL` `verification-report.json` when all mandatory layers passed, `unresolved_criteria` is empty, `source_manifest_digest_pre == source_manifest_digest_post`, and strict `verify_workspace_state_match` (`source_manifest_digest_post`, `config_digest`, `policy_digest`, `task_digest`) plus full-layer `check_definitions_digest` match (with `--force-verify` for forced full re-runs). Full `xgauntlet verify` (without `--layer`) now defaults `save_evidence` to `gauntlet.toml` (`save_evidence = true`) with `--no-save` for dry runs and preserved `--save`.
+  - **Single-Binary Rust Test-Harness Discovery**: Scoped preflight (`RED`/`GREEN`/`REFACTOR`) now recognizes `tests/<harness>.rs`, `tests/<harness>/main.rs`, and `tests/<harness>_acceptance.rs` harnesses, passes `<submodule>::` filters (omitting `main::` on the harness entrypoint), propagates layer `timeout_seconds`, and prioritizes explicit `[[test]]` targets in `Cargo.toml`.
+  - **Proactive `build.rs` Guard**: `xgauntlet check-architecture` (CLI + JSON `notices`) and `xgauntlet verify` (early `stderr` warning when `!json`) detect Rust `build.rs` scripts (root or workspace crates) missing `cargo:rerun-if-changed` / `cargo::rerun-if-changed` outside comments to prevent full Cargo rebuilds when xGauntlet writes `evidence.md`, `verification-report.json`, or `tasks/*.md`.
+  - **Compile-Timeout vs. Hanging Test-Timeout Diagnosis**: `DiagnosticParser` now classifies `exit 124` timeouts chronologically between active compilation/linking/file-lock (`Compiling ...`, `Checking ...`, `Building ...`, `Linking ...`, `Blocking waiting for file lock`) and test execution (`running N test`, `Running unittests`), surfacing actionable remediation hints (`timeout_seconds`, `cargo test --no-run`, single-binary harness, `build.rs`).
+
 ## [0.17.0] - 2026-11-28
 
 ### 🚀 Added & Enhanced
