@@ -15,6 +15,7 @@ pub fn run_architecture_check(
     let mut report = ArchitectureReport::new();
     super::ratchets::validate_exemptions(workspace, config, &mut report);
     super::ratchets::validate_ratchets(workspace, config, &mut report);
+    super::build_rs::check_rust_build_scripts(workspace, &mut report);
     scan_dir(workspace, workspace, config, &mut report)?;
     Ok(report)
 }

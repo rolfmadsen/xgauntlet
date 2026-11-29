@@ -270,6 +270,7 @@ fn test_macos_style_symlinked_temp_and_workspace_parity() {
         skip_verify: false,
         allow_born_green: false,
         strict_provenance: false,
+        force_verify: false,
     };
     let cp_res = rt
         .block_on(run_checkpoint(&cp_opts))

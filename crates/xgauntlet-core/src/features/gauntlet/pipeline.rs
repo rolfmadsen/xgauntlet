@@ -50,6 +50,18 @@ pub struct GauntletExecutionOutcome {
     pub gauntlet_report: GauntletReport,
 }
 
+/// Computes a deterministic SHA-256 digest over the configured verification layers.
+pub fn compute_check_definitions_digest(layers: &[LayerDefinition]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut check_defs_hasher = Sha256::new();
+    for layer in layers {
+        let cmd_str = layer.command.join(" ");
+        check_defs_hasher
+            .update(format!("{}:{}:{}\n", layer.name, cmd_str, layer.optional).as_bytes());
+    }
+    format!("{:x}", check_defs_hasher.finalize())
+}
+
 /// Executes the full multi-layer gauntlet verification pipeline.
 pub async fn execute_gauntlet_pipeline(
     workspace: &Path,
@@ -157,14 +169,7 @@ pub async fn execute_gauntlet_pipeline(
         .collect();
 
     // 9. Compute Check Definitions Digest
-    use sha2::{Digest, Sha256};
-    let mut check_defs_hasher = Sha256::new();
-    for layer in &layers {
-        let cmd_str = layer.command.join(" ");
-        check_defs_hasher
-            .update(format!("{}:{}:{}\n", layer.name, cmd_str, layer.optional).as_bytes());
-    }
-    let check_definitions_digest = format!("{:x}", check_defs_hasher.finalize());
+    let check_definitions_digest = compute_check_definitions_digest(&layers);
 
     // 10. Workspace State and Metadata
     let workspace_state = WorkspaceState {

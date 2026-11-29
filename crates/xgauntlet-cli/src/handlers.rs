@@ -77,16 +77,44 @@ pub(crate) fn handle_check_attestation(
     Ok(())
 }
 
+fn resolve_verify_save_evidence(
+    workspace: &Path,
+    save: bool,
+    no_save: bool,
+    layer: Option<&str>,
+) -> bool {
+    if no_save {
+        return false;
+    }
+    if save {
+        return true;
+    }
+    if layer.is_some() {
+        return false;
+    }
+    xgauntlet_core::GauntletConfig::load(workspace)
+        .map(|c| c.save_evidence)
+        .unwrap_or(false)
+}
+
+#[allow(clippy::too_many_arguments)]
 #[inline(never)]
 pub(crate) fn handle_verify(
     workspace: &Path,
     task: Option<&str>,
     save: bool,
+    no_save: bool,
     layer: Option<&str>,
     json: bool,
     harness: Option<&str>,
 ) -> anyhow::Result<()> {
+    let effective_save = resolve_verify_save_evidence(workspace, save, no_save, layer);
     if !json {
+        for notice in xgauntlet_core::features::architecture::check_rust_build_script_notices(
+            workspace,
+        ) {
+            eprintln!("\x1b[33m⚠️  Warning: {notice}\x1b[0m");
+        }
         let pre_task = resolve_verify_task_id(workspace, task);
         if let Ok(contract) = xgauntlet_core::resolve_task_contract(workspace, pre_task.as_deref())
         {
@@ -110,7 +138,7 @@ pub(crate) fn handle_verify(
         run_verify(
             &ws_owned,
             task_owned.as_deref(),
-            save,
+            effective_save,
             layer_owned.as_deref(),
         )
         .await
@@ -174,11 +202,11 @@ pub(crate) fn handle_verify(
                 );
             }
             None => {
-                render_verify_summary(&outcome, save);
+                render_verify_summary(&outcome, effective_save);
             }
         }
     } else {
-        render_verify_summary(&outcome, save);
+        render_verify_summary(&outcome, effective_save);
     }
 
     if outcome.report.verdict == xgauntlet_core::VerificationVerdict::Failed
@@ -201,6 +229,7 @@ pub(crate) fn handle_checkpoint(
     harness: Option<&str>,
     strict_provenance: bool,
     allow_born_green: bool,
+    force_verify: bool,
 ) -> anyhow::Result<()> {
     let canonical_ws = if workspace.is_absolute() {
         workspace.to_path_buf()
@@ -228,7 +257,8 @@ pub(crate) fn handle_checkpoint(
     let mut opts = xgauntlet_core::CheckpointOptions::new(parsed_phase, &canonical_ws)
         .with_skip_verify(skip_verify)
         .with_strict_provenance(strict_provenance)
-        .with_allow_born_green(allow_born_green);
+        .with_allow_born_green(allow_born_green)
+        .with_force_verify(force_verify);
     if let Some(t) = task {
         opts = opts.with_task_id(t);
     }

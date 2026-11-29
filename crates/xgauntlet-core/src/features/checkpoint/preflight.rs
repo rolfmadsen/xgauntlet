@@ -34,234 +34,7 @@ pub fn resolve_test_layer(workspace: &Path) -> LayerDefinition {
     LayerDefinition::new("test", vec!["cargo".to_string(), "test".to_string()])
 }
 
-/// Target resolution for scoped Rust test execution.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum RustTestTarget {
-    IntegrationTest {
-        package: Option<String>,
-        target_name: String,
-        filter: Option<String>,
-        command: Vec<String>,
-    },
-    HarnessSubmodule {
-        package: Option<String>,
-        harness_name: String,
-        submodule: String,
-        command: Vec<String>,
-    },
-    LibModule {
-        package: Option<String>,
-        module_path: String,
-        command: Vec<String>,
-    },
-    Custom {
-        command: Vec<String>,
-    },
-}
-
-impl RustTestTarget {
-    pub fn command(&self) -> &[String] {
-        match self {
-            RustTestTarget::IntegrationTest { command, .. } => command,
-            RustTestTarget::HarnessSubmodule { command, .. } => command,
-            RustTestTarget::LibModule { command, .. } => command,
-            RustTestTarget::Custom { command } => command,
-        }
-    }
-}
-
-/// Resolves targeted test commands from declared test_refs in task specifications.
-pub fn resolve_scoped_test_command(workspace: &Path, test_ref: &str) -> RustTestTarget {
-    let clean = test_ref.replace('\\', "/");
-    let clean_ref = clean.trim_start_matches("./");
-
-    // Detect crate package from path prefix before /src/ or /tests/
-    let package = if let Some(idx) = clean_ref
-        .find("/tests/")
-        .or_else(|| clean_ref.find("/src/"))
-    {
-        let prefix = &clean_ref[..idx];
-        let crate_cargo = workspace.join(prefix).join("Cargo.toml");
-        if crate_cargo.is_file() {
-            if let Ok(content) = std::fs::read_to_string(&crate_cargo) {
-                let mut in_pkg = false;
-                let mut pkg_name = None;
-                for line in content.lines() {
-                    let trimmed = line.trim();
-                    if trimmed == "[package]" {
-                        in_pkg = true;
-                    } else if in_pkg && trimmed.starts_with('[') {
-                        in_pkg = false;
-                    } else if in_pkg && trimmed.starts_with("name") {
-                        if let Some((_, val)) = trimmed.split_once('=') {
-                            pkg_name =
-                                Some(val.trim().trim_matches('"').trim_matches('\'').to_string());
-                            break;
-                        }
-                    }
-                }
-                pkg_name.or_else(|| prefix.split('/').next_back().map(|s| s.to_string()))
-            } else {
-                prefix.split('/').next_back().map(|s| s.to_string())
-            }
-        } else {
-            prefix.split('/').next_back().map(|s| s.to_string())
-        }
-    } else {
-        None
-    };
-
-    // Case C: Library module in src/
-    if let Some(after_src) = clean_ref
-        .strip_prefix("src/")
-        .or_else(|| clean_ref.find("/src/").map(|idx| &clean_ref[idx + 5..]))
-    {
-        let stripped = after_src.strip_suffix(".rs").unwrap_or(after_src);
-        let mut module_path = stripped.replace('/', "::");
-        if module_path.ends_with("::mod") {
-            module_path = module_path
-                .strip_suffix("::mod")
-                .unwrap_or(&module_path)
-                .to_string();
-        }
-        let mut command = vec!["cargo".to_string(), "test".to_string()];
-        if let Some(ref pkg) = package {
-            command.push("-p".to_string());
-            command.push(pkg.clone());
-        }
-        command.push("--lib".to_string());
-        command.push(module_path.clone());
-        return RustTestTarget::LibModule {
-            package,
-            module_path,
-            command,
-        };
-    }
-
-    // Check for tests directory
-    let tests_part = if let Some(idx) = clean_ref.find("/tests/") {
-        &clean_ref[idx + 7..]
-    } else if let Some(after) = clean_ref.strip_prefix("tests/") {
-        after
-    } else {
-        clean_ref
-    };
-
-    let base_tests_dir = if let Some(idx) = clean_ref.find("/tests/") {
-        workspace.join(&clean_ref[..idx + 6])
-    } else {
-        workspace.join("tests")
-    };
-
-    let parts: Vec<&str> = tests_part.split('/').collect();
-    if parts.len() >= 2 {
-        let harness_candidate = parts[0];
-        let harness_file = base_tests_dir.join(format!("{harness_candidate}.rs"));
-        let harness_alt = base_tests_dir.join(format!("{harness_candidate}_acceptance.rs"));
-        if harness_file.is_file() || harness_alt.is_file() {
-            let actual_harness = if harness_file.is_file() {
-                harness_candidate.to_string()
-            } else {
-                format!("{harness_candidate}_acceptance")
-            };
-            let submod_filename = parts.last().unwrap();
-            let submod = submod_filename
-                .strip_suffix(".rs")
-                .unwrap_or(submod_filename)
-                .to_string();
-            let mut command = vec!["cargo".to_string(), "test".to_string()];
-            if let Some(ref pkg) = package {
-                command.push("-p".to_string());
-                command.push(pkg.clone());
-            }
-            command.push("--test".to_string());
-            command.push(actual_harness.clone());
-            command.push(submod.clone());
-            return RustTestTarget::HarnessSubmodule {
-                package,
-                harness_name: actual_harness,
-                submodule: submod,
-                command,
-            };
-        }
-    }
-
-    // Check if Cargo.toml has an explicit [[test]] mapping for this file
-    let candidate_cargo = if let Some(idx) = clean_ref.find("/tests/") {
-        workspace.join(&clean_ref[..idx]).join("Cargo.toml")
-    } else {
-        workspace.join("Cargo.toml")
-    };
-    let mut explicit_target_name = None;
-    if candidate_cargo.is_file() {
-        if let Ok(content) = std::fs::read_to_string(&candidate_cargo) {
-            let mut in_test_block = false;
-            let mut current_name: Option<String> = None;
-            let mut current_path: Option<String> = None;
-            for line in content.lines() {
-                let trimmed = line.trim();
-                if trimmed == "[[test]]" {
-                    if let (Some(n), Some(p)) = (current_name.take(), current_path.take()) {
-                        let norm_p = p.replace('\\', "/");
-                        if clean_ref.ends_with(&norm_p) {
-                            explicit_target_name = Some(n);
-                            break;
-                        }
-                    }
-                    in_test_block = true;
-                } else if in_test_block && trimmed.starts_with('[') {
-                    if let (Some(n), Some(p)) = (current_name.take(), current_path.take()) {
-                        let norm_p = p.replace('\\', "/");
-                        if clean_ref.ends_with(&norm_p) {
-                            explicit_target_name = Some(n);
-                            break;
-                        }
-                    }
-                    in_test_block = false;
-                } else if in_test_block {
-                    if trimmed.starts_with("name") {
-                        if let Some((_, val)) = trimmed.split_once('=') {
-                            current_name =
-                                Some(val.trim().trim_matches('"').trim_matches('\'').to_string());
-                        }
-                    } else if trimmed.starts_with("path") {
-                        if let Some((_, val)) = trimmed.split_once('=') {
-                            current_path =
-                                Some(val.trim().trim_matches('"').trim_matches('\'').to_string());
-                        }
-                    }
-                }
-            }
-            if let (Some(n), Some(p)) = (current_name, current_path) {
-                let norm_p = p.replace('\\', "/");
-                if clean_ref.ends_with(&norm_p) {
-                    explicit_target_name = Some(n);
-                }
-            }
-        }
-    }
-
-    // Case A: Standalone integration test
-    let file_name = parts.last().unwrap_or(&"");
-    let fallback_target_name = file_name
-        .strip_suffix(".rs")
-        .unwrap_or(file_name)
-        .to_string();
-    let target_name = explicit_target_name.unwrap_or(fallback_target_name);
-    let mut command = vec!["cargo".to_string(), "test".to_string()];
-    if let Some(ref pkg) = package {
-        command.push("-p".to_string());
-        command.push(pkg.clone());
-    }
-    command.push("--test".to_string());
-    command.push(target_name.clone());
-    RustTestTarget::IntegrationTest {
-        package,
-        target_name,
-        filter: None,
-        command,
-    }
-}
+pub use super::scoped_tests::{resolve_scoped_test_command, RustTestTarget};
 
 fn should_enforce_provenance(options: &CheckpointOptions) -> bool {
     if options.allow_born_green {
@@ -301,6 +74,7 @@ fn resolve_preflight_test_layers(workspace: &Path, task_id: &str) -> Vec<LayerDe
             .map(|tr| {
                 let target = resolve_scoped_test_command(workspace, &tr);
                 LayerDefinition::new(format!("scoped-test:{tr}"), target.command().to_vec())
+                    .with_timeout(base_layer.timeout_seconds)
             })
             .collect()
     } else {
@@ -308,8 +82,20 @@ fn resolve_preflight_test_layers(workspace: &Path, task_id: &str) -> Vec<LayerDe
     }
 }
 
+#[derive(Debug, Clone, Default)]
+pub(crate) struct PreflightOutcome {
+    pub reused_verification: bool,
+    pub details: Option<String>,
+}
+
 /// Executes pre-flight invariant verification for a designated TDD phase.
 pub async fn run_preflight_check(options: &CheckpointOptions) -> Result<(), CheckpointError> {
+    run_preflight_check_detailed(options).await.map(|_| ())
+}
+
+pub(crate) async fn run_preflight_check_detailed(
+    options: &CheckpointOptions,
+) -> Result<PreflightOutcome, CheckpointError> {
     let task_id =
         super::engine::resolve_checkpoint_task_id(options).ok_or(CheckpointError::NoActiveTask)?;
 
@@ -333,7 +119,7 @@ pub async fn run_preflight_check(options: &CheckpointOptions) -> Result<(), Chec
                     .join("; ");
                 return Err(CheckpointError::SpecPhaseUnmet(msg));
             }
-            Ok(())
+            Ok(PreflightOutcome::default())
         }
         CheckpointPhase::Red => {
             let layers = resolve_preflight_test_layers(&options.workspace, &task_id);
@@ -376,7 +162,7 @@ pub async fn run_preflight_check(options: &CheckpointOptions) -> Result<(), Chec
                     ),
                 });
             }
-            Ok(())
+            Ok(PreflightOutcome::default())
         }
         CheckpointPhase::Green => {
             // Epistemic test provenance check (Task 032)
@@ -426,7 +212,7 @@ pub async fn run_preflight_check(options: &CheckpointOptions) -> Result<(), Chec
                     });
                 }
             }
-            Ok(())
+            Ok(PreflightOutcome::default())
         }
         CheckpointPhase::Refactor => {
             // Refactor invariant: No new tests may be introduced during refactoring without provenance
@@ -486,7 +272,7 @@ pub async fn run_preflight_check(options: &CheckpointOptions) -> Result<(), Chec
                     }
                 }
             }
-            Ok(())
+            Ok(PreflightOutcome::default())
         }
         CheckpointPhase::Done => {
             // AC1: Both standard TDD and Fast-Track (2-step RED -> DONE) require a preceding RED commit.
@@ -509,6 +295,18 @@ pub async fn run_preflight_check(options: &CheckpointOptions) -> Result<(), Chec
                 ));
             }
 
+            if !options.force_verify
+                && super::reuse::can_reuse_verified_report(&options.workspace, &task_id)
+            {
+                return Ok(PreflightOutcome {
+                    reused_verification: true,
+                    details: Some(
+                        "Reused verified verification-report.json (manifest, config, policy, task, and check_definitions digests matched)"
+                            .to_string(),
+                    ),
+                });
+            }
+
             let outcome = execute_gauntlet_pipeline(
                 &options.workspace,
                 &GauntletOptions {
@@ -526,7 +324,7 @@ pub async fn run_preflight_check(options: &CheckpointOptions) -> Result<(), Chec
                     outcome.report.verdict
                 )));
             }
-            Ok(())
+            Ok(PreflightOutcome::default())
         }
     }
 }

@@ -10,11 +10,11 @@
 ## 🎯 Purpose & Capability Boundary
 The `checkpoint` feature enforces phase-bound TDD invariant verification (`SPEC`, `RED`, `GREEN`, `REFACTOR`, `DONE`) and creates atomic, strictly local conventional Git commits:
 - **Orchestrator (`engine.rs`)**: `run_checkpoint(options)` resolves the target task, enforces `scope` / `test_refs` commit boundaries via `validate_staged_files_scope`, executes local commits, automatically unbinds matching `.xgauntlet/active_task` bindings after successful `DONE` sealing (preserving bindings on failure/rollback), generates `SessionHandoff` cards on `DONE`, and appends `SessionLineageEntry` and test provenance into `verification-report.json`.
-- **Pre-Flight Engine (`preflight.rs`)**: `run_preflight_check(options)` validates phase-specific invariants before commit creation:
+- **Pre-Flight Engine (`preflight.rs`, `scoped_tests.rs`, `reuse.rs`)**: `run_preflight_check(options)` validates phase-specific invariants before commit creation:
   - `SPEC`: Validates OKF v0.2 task specification readiness (`check_task_specification`).
-  - `RED`: Runs scoped `test_refs` targets (`resolve_preflight_test_layers`) and verifies that expected test assertions fail rather than production syntax/manifest errors.
+  - `RED`: Runs scoped `test_refs` targets (`resolve_preflight_test_layers` / `resolve_scoped_test_command`) — prioritizing explicit `[[test]]` entries in `Cargo.toml`, resolving single-binary harnesses (`tests/<harness>.rs`, `tests/<harness>/main.rs`, `tests/<harness>_acceptance.rs`) with `<submodule>::` filter (without `main::` on the harness entrypoint itself), and propagating layer timeouts — and verifies that expected test assertions fail rather than production syntax/manifest errors.
   - `GREEN` / `REFACTOR`: Verifies born-green test provenance (`detect_born_green_tests` + `verify_inverse_test_failure`), confirms all scoped `test_refs` pass, and enforces the Self-Mutation Invariant in `REFACTOR`.
-  - `DONE`: Confirms preceding `RED` commit (for both standard TDD and 2-step Fast-Track `RED -> DONE` bugfixes with `intent: bug`, `scope.len() <= 3`, no wildcards) and runs the full `execute_gauntlet_pipeline` verification.
+  - `DONE`: Confirms preceding `RED` commit (for both standard TDD and 2-step Fast-Track `RED -> DONE` bugfixes with `intent: bug`, `scope.len() <= 3`, no wildcards). Reuses a matching `PASSED` or `PARTIAL` `verification-report.json` (`can_reuse_verified_report`) when all mandatory layers passed, `unresolved_criteria` is empty, `source_manifest_digest_pre == source_manifest_digest_post`, and strict `verify_workspace_state_match` (`source_manifest_digest_post`, `config_digest`, `policy_digest`, `task_digest`) plus full-layer `check_definitions_digest` match current state (unless `--force-verify` is set); otherwise runs the full `execute_gauntlet_pipeline` verification.
 - **Git & Provenance (`git.rs` & `provenance.rs`)**: Formats conventional commit messages (`compose_commit_message`), stages and commits locally without remote publication (capturing internal git command stdout so raw `git rev-parse` SHAs never leak to CLI stdout), and extracts/verifies test provenance.
 
 ## 🚫 Invariants
@@ -32,4 +32,5 @@ The `checkpoint` feature enforces phase-bound TDD invariant verification (`SPEC`
 - [Task 093: Multi-Agent Worktree Workflow, Coexistence Policy & Runtime/Evidence Hygiene](../tasks/archive/093-multi-agent-worktree-and-runtime-hygiene.md)
 - [Task 100: Auto-unbind done active_task and prevent hook deadlock on Task NONE](../tasks/archive/100-auto-unbind-done-task-and-avoid-hook-deadlock.md)
 - [Task 111: Antigravity UI/Control Tool Allowlist & Checkpoint Stdout Hygiene](../tasks/archive/111-antigravity-ui-control-allowlist-and-checkpoint-stdout-hygiene.md)
+- [Task 118: Rust Build- og Verifikations-DX: Digest-reuse ved DONE, Single-Binary Scoped Tests & build.rs-guard](../tasks/118-rust-build-and-verification-dx.md)
 

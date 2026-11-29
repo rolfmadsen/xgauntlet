@@ -110,6 +110,9 @@ pub struct CheckpointOptions {
     pub strict_provenance: bool,
     /// Allow born-green tests to pass without inverse preflight verification (emergency override).
     pub allow_born_green: bool,
+    /// Force full verification execution in DONE phase instead of reusing matching fresh evidence.
+    #[serde(default)]
+    pub force_verify: bool,
 }
 
 impl CheckpointOptions {
@@ -123,6 +126,7 @@ impl CheckpointOptions {
             allow_empty: false,
             strict_provenance: false,
             allow_born_green: false,
+            force_verify: false,
         }
     }
 
@@ -155,6 +159,11 @@ impl CheckpointOptions {
         self.allow_born_green = allow;
         self
     }
+
+    pub fn with_force_verify(mut self, force: bool) -> Self {
+        self.force_verify = force;
+        self
+    }
 }
 
 /// Result returned after executing a phase checkpoint.
@@ -183,6 +192,9 @@ pub struct CheckpointResult {
     /// Whether this phase triggers an autonomous transition without turn pauses.
     #[serde(default)]
     pub autonomous_transition: bool,
+    /// Whether DONE preflight reused a matching verification report without re-running the pipeline.
+    #[serde(default)]
+    pub reused_verification: bool,
 }
 
 /// Deterministic Session Handoff metadata and pre-rendered presentation card.

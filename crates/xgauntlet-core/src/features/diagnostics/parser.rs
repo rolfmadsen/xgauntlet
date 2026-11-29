@@ -72,7 +72,12 @@ impl DiagnosticParser {
             findings.extend(extract_mutants_py_findings(output));
         }
 
-        // 5. General Fallback if layer failed but no specific findings were captured
+        // 5. Explicit Timeout Classification (compile/link/file-lock timeout vs hanging test timeout)
+        if exit_code == 124 {
+            findings.push(classify_timeout_finding(layer_name, exit_code, output));
+        }
+
+        // 6. General Fallback if layer failed but no specific findings were captured
         if findings.is_empty() && exit_code != 0 {
             let first_lines: Vec<&str> = output
                 .lines()
@@ -122,6 +127,100 @@ impl DiagnosticParser {
             exit_code,
             findings,
             summary,
+        }
+    }
+}
+
+enum TimeoutActivity {
+    CompileOrLock(String),
+    TestExecution(String),
+    Unknown,
+}
+
+fn classify_timeout_activity(output: &str) -> TimeoutActivity {
+    let mut activity = TimeoutActivity::Unknown;
+
+    for raw_line in output.lines() {
+        let trimmed = raw_line.trim();
+        if trimmed.is_empty()
+            || trimmed.starts_with("[... truncated earlier output")
+            || (trimmed.starts_with("Layer '") && trimmed.contains("timed out after"))
+        {
+            continue;
+        }
+
+        if trimmed.starts_with("Blocking waiting for file lock")
+            || trimmed.starts_with("Compiling ")
+            || trimmed.starts_with("Checking ")
+            || trimmed.starts_with("Building ")
+            || trimmed.starts_with("Linking ")
+            || trimmed.contains("linking with ")
+        {
+            activity = TimeoutActivity::CompileOrLock(trimmed.to_string());
+        } else if trimmed.starts_with("Running unittests ")
+            || trimmed.starts_with("Running tests/")
+            || (trimmed.starts_with("running ") && trimmed.contains(" test"))
+            || trimmed.contains("has been running for over ")
+        {
+            activity = TimeoutActivity::TestExecution(trimmed.to_string());
+        } else if trimmed.starts_with("test result:") {
+            activity = TimeoutActivity::Unknown;
+        }
+    }
+
+    activity
+}
+
+fn classify_timeout_finding(
+    layer_name: &str,
+    exit_code: i32,
+    output: &str,
+) -> DiagnosticFinding {
+    match classify_timeout_activity(output) {
+        TimeoutActivity::CompileOrLock(detail) => DiagnosticFinding::new(
+            FindingType::GeneralError,
+            layer_name,
+            "Cargo.toml",
+            format!(
+                "Layer '{layer_name}' hit a compile/build timeout (exit {exit_code}) before test execution — last activity: {detail}"
+            ),
+            "Raise `timeout_seconds` in `gauntlet.toml` for cold builds, precompile with `cargo test --no-run`, consolidate integration tests into a single-binary harness (`tests/features.rs` or `tests/features/main.rs`) to reduce link overhead, verify `build.rs` emits `cargo::rerun-if-changed`, or resolve Cargo file-lock contention."
+                .to_string(),
+        ),
+        TimeoutActivity::TestExecution(detail) => DiagnosticFinding::new(
+            FindingType::GeneralError,
+            layer_name,
+            "tests",
+            format!(
+                "Layer '{layer_name}' hit a test execution timeout (hanging or slow test, exit {exit_code}) — last activity: {detail}"
+            ),
+            "Inspect `.xgauntlet/logs/` and re-run the targeted test with `-- --nocapture` to diagnose deadlocks or missing async timeouts, or raise `timeout_seconds` in `gauntlet.toml`."
+                .to_string(),
+        ),
+        TimeoutActivity::Unknown => {
+            let tail_lines: Vec<&str> = output
+                .lines()
+                .map(|l| l.trim())
+                .filter(|l| !l.is_empty())
+                .rev()
+                .take(3)
+                .collect::<Vec<_>>()
+                .into_iter()
+                .rev()
+                .collect();
+            let detail = if tail_lines.is_empty() {
+                format!("Layer '{layer_name}' timed out with exit code {exit_code}")
+            } else {
+                tail_lines.join(" | ")
+            };
+            DiagnosticFinding::new(
+                FindingType::GeneralError,
+                layer_name,
+                "workspace",
+                format!("Layer '{layer_name}' timed out (exit {exit_code}): {detail}"),
+                "Inspect `.xgauntlet/logs/` and adjust `timeout_seconds` in `gauntlet.toml` if needed."
+                    .to_string(),
+            )
         }
     }
 }

@@ -2512,6 +2512,14 @@
         "commit_oid": "c41b36df9b2bf45082d67c8a64de628afd36334f",
         "timestamp": "2026-11-29T16:15:18Z",
         "digest": "6d0cdf661bb676fb214183cbe587b2b63c377b1a9f048494211b00bc6f3bf59e"
+      },
+      {
+        "session_nonce": "sess-aa50f3e8",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "aa50f3e8feee189cee91fdefaec3a1214ad4e826",
+        "timestamp": "2026-11-29T16:16:38Z",
+        "digest": "cebe34c1a510566d53f47413dbc104b44a5367ef2e0f3ac558a77df645471deb"
       }
     ]
   },
@@ -4811,6 +4819,62 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
+    },
+    {
+      "test_identifier": "test_verify_respects_save_evidence_default_and_no_save_override",
+      "failure_output": "Verified in RED checkpoint commit aa50f3e",
+      "failure_digest": "3e0a04d0c2e9cb0d42f6dccbd88243b38aa09eb4793edcd49560c25d829ac74a",
+      "verified_at": "2026-11-29T17:16:38+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_checkpoint_done_force_verify_flag_forces_rerun",
+      "failure_output": "Verified in RED checkpoint commit aa50f3e",
+      "failure_digest": "3e0a04d0c2e9cb0d42f6dccbd88243b38aa09eb4793edcd49560c25d829ac74a",
+      "verified_at": "2026-11-29T17:16:38+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_check_architecture_renders_build_rs_notices_and_verify_warns_early",
+      "failure_output": "Verified in RED checkpoint commit aa50f3e",
+      "failure_digest": "3e0a04d0c2e9cb0d42f6dccbd88243b38aa09eb4793edcd49560c25d829ac74a",
+      "verified_at": "2026-11-29T17:16:38+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac1_done_reuses_passed_and_partial_without_reexecuting_pipeline",
+      "failure_output": "Verified in RED checkpoint commit aa50f3e",
+      "failure_digest": "3e0a04d0c2e9cb0d42f6dccbd88243b38aa09eb4793edcd49560c25d829ac74a",
+      "verified_at": "2026-11-29T17:16:38+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_invalid_report",
+      "failure_output": "Verified in RED checkpoint commit aa50f3e",
+      "failure_digest": "3e0a04d0c2e9cb0d42f6dccbd88243b38aa09eb4793edcd49560c25d829ac74a",
+      "verified_at": "2026-11-29T17:16:38+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac2_single_binary_harness_scoped_test_discovery_and_explicit_test_priority",
+      "failure_output": "Verified in RED checkpoint commit aa50f3e",
+      "failure_digest": "3e0a04d0c2e9cb0d42f6dccbd88243b38aa09eb4793edcd49560c25d829ac74a",
+      "verified_at": "2026-11-29T17:16:38+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac3_build_rs_guard_detects_unguarded_and_ignores_guarded_scripts",
+      "failure_output": "Verified in RED checkpoint commit aa50f3e",
+      "failure_digest": "3e0a04d0c2e9cb0d42f6dccbd88243b38aa09eb4793edcd49560c25d829ac74a",
+      "verified_at": "2026-11-29T17:16:38+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac4_diagnostic_parser_distinguishes_compile_timeout_from_hanging_test_timeout",
+      "failure_output": "Verified in RED checkpoint commit aa50f3e",
+      "failure_digest": "3e0a04d0c2e9cb0d42f6dccbd88243b38aa09eb4793edcd49560c25d829ac74a",
+      "verified_at": "2026-11-29T17:16:38+01:00",
+      "status": "red_checkpoint_verified"
     }
   ]
 }

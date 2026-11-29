@@ -10,6 +10,7 @@ pub use models::{
     GauntletReport, LayerDefinition, LayerExecutionStatus, LayerRequirement, LayerResult,
 };
 pub use pipeline::{
-    execute_gauntlet_pipeline, GauntletExecutionOutcome, GauntletOptions, GauntletPipelineError,
+    compute_check_definitions_digest, execute_gauntlet_pipeline, GauntletExecutionOutcome,
+    GauntletOptions, GauntletPipelineError,
 };
 pub use runner::{execute_layer, run_gauntlet};

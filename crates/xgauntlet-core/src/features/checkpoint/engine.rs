@@ -5,7 +5,7 @@ use super::git::{
     seal_tracked_evidence_files, stage_workspace_changes,
 };
 use super::models::{CheckpointError, CheckpointOptions, CheckpointResult};
-use super::preflight::run_preflight_check;
+use super::preflight::{run_preflight_check_detailed, PreflightOutcome};
 use crate::features::tasks::{resolve_active_task_id, resolve_latest_done_task_id};
 
 /// Resolves task ID for checkpoint operation: explicit option > active task > latest done task (if phase == Done).
@@ -125,9 +125,11 @@ pub async fn run_checkpoint(
     // AC3: Fail fast before running verification if .git/ is read-only
     ensure_git_dir_writable(&options.workspace)?;
 
-    if !options.skip_verify {
-        run_preflight_check(options).await?;
-    }
+    let preflight_outcome = if !options.skip_verify {
+        run_preflight_check_detailed(options).await?
+    } else {
+        PreflightOutcome::default()
+    };
 
     // AC2: Transition task file to DONE after preflight/verify passes and before staging/committing
     let task_backup = if options.phase == super::models::CheckpointPhase::Done {
@@ -274,9 +276,10 @@ pub async fn run_checkpoint(
         commit_message,
         staged_files,
         preflight_passed: !options.skip_verify,
-        details: None,
+        details: preflight_outcome.details,
         handoff,
         next_phase,
         autonomous_transition,
+        reused_verification: preflight_outcome.reused_verification,
     })
 }

@@ -334,6 +334,7 @@
 | `sess-9725c115` | `TDD Craftsman` | `GREEN` | `9725c11` | `2026-11-28T21:00:34Z` | `VALID` |
 | `sess-59da02c5` | `Software Engineer` | `DONE` | `59da02c` | `2026-11-28T21:02:10Z` | `VALID` |
 | `sess-c41b36df` | `System Architect` | `SPEC` | `c41b36d` | `2026-11-29T16:15:18Z` | `VALID` |
+| `sess-aa50f3e8` | `TDD Craftsman` | `RED` | `aa50f3e` | `2026-11-29T16:16:38Z` | `VALID` |
 
 ---
 
@@ -669,5 +670,13 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_verify_respects_save_evidence_default_and_no_save_override` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_checkpoint_done_force_verify_flag_forces_rerun` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_check_architecture_renders_build_rs_notices_and_verify_warns_early` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_ac1_done_reuses_passed_and_partial_without_reexecuting_pipeline` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_invalid_report` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_ac2_single_binary_harness_scoped_test_discovery_and_explicit_test_priority` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_ac3_build_rs_guard_detects_unguarded_and_ignores_guarded_scripts` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
+| `test_ac4_diagnostic_parser_distinguishes_compile_timeout_from_hanging_test_timeout` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
 
 ---

@@ -8,6 +8,8 @@ pub mod git;
 pub mod models;
 pub mod preflight;
 pub mod provenance;
+pub mod reuse;
+pub mod scoped_tests;
 
 pub use engine::run_checkpoint;
 pub use git::{

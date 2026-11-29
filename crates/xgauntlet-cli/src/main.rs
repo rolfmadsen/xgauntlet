@@ -152,9 +152,13 @@ enum Commands {
         #[arg(short, long, alias = "task-id")]
         task: Option<String>,
 
-        /// Save verification-report.json and evidence.md to workspace root
-        #[arg(short, long)]
+        /// Save verification-report.json and evidence.md to workspace root (enabled by default for full verify when save_evidence = true)
+        #[arg(short, long, conflicts_with = "no_save")]
         save: bool,
+
+        /// Do not save verification-report.json or evidence.md even when save_evidence = true in gauntlet.toml
+        #[arg(long, conflicts_with = "save")]
+        no_save: bool,
 
         /// Specific layer name to execute (e.g. 'unit' or 'lint')
         #[arg(short, long)]
@@ -322,6 +326,9 @@ enum Commands {
         /// Allow born-green tests to pass without inverse preflight verification (emergency override)
         #[arg(long)]
         allow_born_green: bool,
+        /// Force full gauntlet verification during DONE checkpoint instead of reusing matching fresh verification-report.json
+        #[arg(long)]
+        force_verify: bool,
         /// Target harness format for wrapping response (e.g. 'codex', 'antigravity', 'claude_code', 'mistral')
         #[arg(long)]
         harness: Option<String>,
@@ -865,6 +872,7 @@ fn dispatch_command(cli: &Cli) -> anyhow::Result<()> {
             workspace,
             task,
             save,
+            no_save,
             layer,
             json,
             harness,
@@ -873,6 +881,7 @@ fn dispatch_command(cli: &Cli) -> anyhow::Result<()> {
                 workspace,
                 task.as_deref(),
                 *save,
+                *no_save,
                 layer.as_deref(),
                 *json,
                 harness.as_deref(),
@@ -1306,6 +1315,7 @@ fn dispatch_command(cli: &Cli) -> anyhow::Result<()> {
             harness,
             strict_provenance,
             allow_born_green,
+            force_verify,
         }) => {
             handlers::handle_checkpoint(
                 phase,
@@ -1317,6 +1327,7 @@ fn dispatch_command(cli: &Cli) -> anyhow::Result<()> {
                 harness.as_deref(),
                 *strict_provenance,
                 *allow_born_green,
+                *force_verify,
             )?;
         }
 
@@ -1903,6 +1914,13 @@ fn render_check_architecture_summary(report: &xgauntlet_core::ArchitectureReport
     println!("Files scanned:      {}", report.files_scanned);
     println!("Violations found:   {}", report.findings.len());
     println!();
+    if !report.notices.is_empty() {
+        println!("Notices / Warnings ({}):", report.notices.len());
+        for notice in &report.notices {
+            println!("  \x1b[33m⚠️  {}\x1b[0m", notice);
+        }
+        println!();
+    }
     if report.is_valid {
         println!("\x1b[32m[PASSED] Architecture is COMPLIANT (0 violations).\x1b[0m\n");
     } else {

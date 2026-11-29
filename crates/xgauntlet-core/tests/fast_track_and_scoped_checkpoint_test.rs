@@ -142,7 +142,7 @@ fn test_rust_target_resolver_harness_submodule() {
                 "test".to_string(),
                 "--test".to_string(),
                 "features".to_string(),
-                "invoice_acceptance_test".to_string()
+                "invoice_acceptance_test::".to_string()
             ],
         }
     );
@@ -438,6 +438,7 @@ test_refs:
         skip_verify: false,
         strict_provenance: false,
         allow_born_green: false,
+        force_verify: false,
     };
 
     // Calling done directly without RED/GREEN for a FEATURE must fail closed
