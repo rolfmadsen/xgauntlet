@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 119: Prepare Minor Release v0.18.0 (Rust Build & Verification DX)"
 description: "Klargør minor release v0.18.0 med Task 118, synkroniserede manifester, CHANGELOG.md, arkivering af afsluttede tasks (115, 118), genopbygget WASM-policy (0.18.0), lokal xgauntlet-installation og strict release-verifikation uden git push."
-status: active
+status: done
 intent: enhancement
 feature: release
 spec_ref: "specs/release.md"
@@ -33,7 +33,7 @@ test_refs:
 
 # Task 119: Prepare Minor Release v0.18.0 (Rust Build & Verification DX)
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-29`
 
