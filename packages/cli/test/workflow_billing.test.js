@@ -65,12 +65,31 @@ test('AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache', () => {
   );
 });
 
-test('AC4: ci.yml restricts PR runs to Linux runners while keeping 4-OS on main/tags', () => {
+test('AC4: ci.yml restricts PR runs to Linux runners via valid strategy.matrix.os without matrix in job-level if', () => {
   const ciYaml = readRepoFile('.github/workflows/ci.yml');
 
-  assert.match(
+  assert.doesNotMatch(
     ciYaml,
-    /if:\s*github\.event_name\s*!=\s*'pull_request'\s*\|\|\s*startsWith\(matrix\.os,\s*'ubuntu-'\)/,
-    'ci.yml must skip non-Linux matrix runners on pull_request events'
+    /^    if:.*\bmatrix\./m,
+    'ci.yml must not reference matrix context in a job-level if: condition (invalid in GitHub Actions)'
   );
+
+  const matrixMatch = ciYaml.match(
+    /os:\s*\$\{\{\s*fromJSON\(\s*github\.event_name\s*==\s*'pull_request'\s*&&\s*'(\[[^\']+\])'\s*\|\|\s*'(\[[^\']+\])'\s*\)\s*\}\}/
+  );
+  assert.ok(
+    matrixMatch,
+    'ci.yml must define strategy.matrix.os via valid fromJSON(github.event_name == \'pull_request\' && ... || ...) expression'
+  );
+
+  const prRunners = JSON.parse(matrixMatch[1]);
+  const fullRunners = JSON.parse(matrixMatch[2]);
+
+  assert.deepEqual(prRunners, ['ubuntu-latest', 'ubuntu-24.04-arm']);
+  assert.deepEqual(fullRunners, [
+    'ubuntu-latest',
+    'ubuntu-24.04-arm',
+    'macos-latest',
+    'windows-latest',
+  ]);
 });
