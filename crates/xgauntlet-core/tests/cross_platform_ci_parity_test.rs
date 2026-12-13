@@ -477,3 +477,54 @@ fn test_no_unguarded_top_level_imports_in_platform_gated_tests() {
         violations.join("\n  - ")
     );
 }
+
+#[test]
+fn test_windows_cmd_invocations_do_not_embed_quoted_redirection() {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let crates_root = manifest_dir.parent().expect("crates/ directory");
+
+    let mut rs_files = Vec::new();
+    collect_rs_files(
+        &crates_root.join("xgauntlet-core").join("tests"),
+        &mut rs_files,
+    );
+    collect_rs_files(
+        &crates_root.join("xgauntlet-cli").join("tests"),
+        &mut rs_files,
+    );
+    rs_files.sort();
+
+    let mut violations = Vec::new();
+    for file in rs_files {
+        let file_name = file.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        if matches!(
+            file_name,
+            "cross_platform_ci_parity_test.rs" | "config_engine_test.rs"
+        ) {
+            continue;
+        }
+        let content = fs::read_to_string(&file).unwrap_or_default();
+        let rel = file
+            .strip_prefix(crates_root.parent().unwrap_or(crates_root))
+            .unwrap_or(&file)
+            .display()
+            .to_string();
+
+        for (idx, line) in content.lines().enumerate() {
+            if (line.contains("echo x>>\\\"") || line.contains("echo x>>\""))
+                && !line.contains("%~dp0")
+            {
+                violations.push(format!(
+                    "{rel}:{}: embedded-quote Windows redirection (`echo x>>\"...\"`) breaks under Rust Command::args escaping; write a sidecar `.cmd` script using `%~dp0` and invoke `[\"cmd\", \"/C\", \"call\", \"<script>\"]`",
+                    idx + 1
+                ));
+            }
+        }
+    }
+
+    assert!(
+        violations.is_empty(),
+        "Windows cmd /C quoted-redirection violations detected:\n  - {}",
+        violations.join("\n  - ")
+    );
+}

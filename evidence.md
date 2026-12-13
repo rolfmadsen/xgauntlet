@@ -350,6 +350,7 @@
 | `sess-0eb13097` | `TDD Craftsman` | `RED` | `0eb1309` | `2026-12-13T15:28:56Z` | `VALID` |
 | `sess-90637367` | `TDD Craftsman` | `GREEN` | `9063736` | `2026-12-13T15:31:52Z` | `VALID` |
 | `sess-7aa513c9` | `Software Engineer` | `DONE` | `7aa513c` | `2026-12-13T15:33:42Z` | `VALID` |
+| `sess-480c54ca` | `System Architect` | `SPEC` | `480c54c` | `2026-12-13T15:46:53Z` | `VALID` |
 
 ---
 
