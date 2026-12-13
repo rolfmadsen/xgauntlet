@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 122: Fix Windows cmd /C Quoted Redirection & Prepare Patch Release v0.18.3"
 description: "Erstat embedded-quote cmd /C echo x>>\"...\" i Windows-tests med en sidecar bump.cmd-fil kaldt via ['cmd', '/C', 'call', '<script>'], tilføj lokal regressions-audit i cross_platform_ci_parity_test.rs og klargør patch release v0.18.3 uden git push."
-status: active
+status: done
 intent: bug
 feature: gauntlet
 spec_ref: "specs/gauntlet.md"
@@ -38,7 +38,7 @@ test_refs:
 
 # Task 122: Fix Windows cmd /C Quoted Redirection & Prepare Patch Release v0.18.3
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🐛 BUG FIX`
 **Oprettet**: `2026-12-13`
 
@@ -68,6 +68,7 @@ Erstatte embedded-quote `cmd /C echo x>>"..."` Windows-testkommandoer i `cli_arg
 ## 📝 Revisions
 
 - 2026-12-13: Oprettet bugfix- og release-opgavepakke for Windows `cmd /C` quoted redirection og patch release `v0.18.3`.
+- 2026-12-13: Skiftet Windows counter-kald til sidecar `bump.cmd`, tilføjet mekanisk audit-test i `cross_platform_ci_parity_test.rs`, kørt `release bump patch` (`v0.18.3`) og forseglet evidens.
 
 ---
 

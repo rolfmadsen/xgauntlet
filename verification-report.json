@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "122-windows-cmd-batch-counter-and-release-v0-18-3",
     "task_title": "Task 122: Fix Windows cmd /C Quoted Redirection & Prepare Patch Release v0.18.3",
-    "task_digest": "c8fc1e3ef102a72f1aa80d4ccb1f2e1075ead22a49d3d725425ce5e89740812d",
+    "task_digest": "4b9bdcfdf9ffd7a01ecc4332c562dc1108a511b1479f6f3108f74ecdc08d8e54",
     "acceptance_criteria": [
       "**AC1 — RED regressions-audit & manifest-paritetstest (`RED`)**: `crates/xgauntlet-core/tests/cross_platform_ci_parity_test.rs` afviser embedded-quote `echo x>>\"` i testfiler; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.3`. Begge fejler før rettelse.",
       "**AC2 — Sidecar `bump.cmd` & fuld stdout-diagnostik (`GREEN`)**: Alle 3 Windows counter-kald i `cli_args_test.rs` og `rust_build_and_verification_dx_test.rs` benytter en sidecar `bump.cmd`-fil kaldt via `[\"cmd\", \"/C\", \"call\", \"<script>\"]`, og `test_checkpoint_done_force_verify_flag_forces_rerun` inkluderer `stdout` ved fejl.",
@@ -16,30 +16,30 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "56d42c20255e60e91a78e1aa1520527bf968d621aac5ad997bd9bbb952cfe3ca",
-    "source_manifest_digest_pre": "c3cc94ecba3afc65b6ba355ec4bf0dd38c180e18971742aba8c019a295854368",
-    "source_manifest_digest_post": "c3cc94ecba3afc65b6ba355ec4bf0dd38c180e18971742aba8c019a295854368",
+    "source_content_digest": "4eb7614d708873691a70e676d6f47c55ce97a0ee4cfa57bfb4a9f663d793107e",
+    "source_manifest_digest_pre": "6452cb8887ef698fb43bd0924dd218dc6cc26e6bf034d38abeb3f5c80e5b31cc",
+    "source_manifest_digest_post": "6452cb8887ef698fb43bd0924dd218dc6cc26e6bf034d38abeb3f5c80e5b31cc",
     "config_digest": "7fc2840102b4f9c1e6ff969a9723aff912c956e1ec7f62ad609c64b666982a3c",
-    "task_digest": "c8fc1e3ef102a72f1aa80d4ccb1f2e1075ead22a49d3d725425ce5e89740812d",
+    "task_digest": "4b9bdcfdf9ffd7a01ecc4332c562dc1108a511b1479f6f3108f74ecdc08d8e54",
     "policy_digest": "4ad734edc1b33a41a21009288c7fcc44997c075e0a6b100f8f27d4e4aeda8583",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 382,
     "vcs": {
       "type": "git",
-      "head": "cdcaa10",
-      "commit": "cdcaa10",
+      "head": "62bb926",
+      "commit": "62bb926",
       "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-13T15:48:05Z",
-    "finished_at": "2026-12-13T15:49:53Z",
-    "total_duration_seconds": 108.017553862,
+    "started_at": "2026-12-13T15:50:20Z",
+    "finished_at": "2026-12-13T15:51:54Z",
+    "total_duration_seconds": 93.93417674,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
       "platform": "linux",
-      "version": "0.18.2"
+      "version": "0.18.3"
     }
   },
   "checks": [
@@ -47,16 +47,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 5.474994763,
+      "duration_seconds": 0.500015313,
       "optional": false,
       "passed": true,
-      "log_digest": "8870721a06d44837ebbc746deca9f96a91cdf20d7fab8955a3cd015a1be1efea"
+      "log_digest": "de37373f470d733711fe00fe9f5c8032f3cb37b5ccf6eb7ec3ce0ab91cacbd01"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.326218668,
+      "duration_seconds": 0.378644219,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -65,43 +65,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 3.34277153,
+      "duration_seconds": 0.307383961,
       "optional": false,
       "passed": true,
-      "log_digest": "3826af0784ae5144bdb7ec669f799557584b1735288b83bda6d12b0a163fdca6"
+      "log_digest": "732186322402325172940531d8d6d7cfac85dc902585b2bef6715ad6839dacfd"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 97.204744703,
+      "duration_seconds": 91.135325335,
       "optional": false,
       "passed": true,
-      "log_digest": "5f165240f5bd5c5080cafaf0b0e5bf9aa71b29de2a10180c6708b8c49a612bd9"
+      "log_digest": "168c9ad7e8fadffcbbe34024218fd3e4a0e9fc5761a35e61099936f0b73fa4c6"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.234153918,
+      "duration_seconds": 1.193129996,
       "optional": false,
       "passed": true,
-      "log_digest": "bcf61808fb7ac28afbe67bbbe54b1d64077f8b49cd0c464827dd14da85d6663a"
+      "log_digest": "4dd0e942e6688a77722c150cc459aff1e1ca693d70f12ad6f4a32249ff74e83a"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.187726667,
+      "duration_seconds": 0.119485665,
       "optional": false,
       "passed": true,
-      "log_digest": "75fcaf4c481418eecd5765b64cbd1d5dbb8a0cfd14a76b219aea7c1b271fee8a"
+      "log_digest": "db13706231ea4d641c9f4649f2f87d4ea77ae26db080c44d4b1f6bb88d392ca1"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.015109349,
+      "duration_seconds": 0.016522254,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2656,6 +2656,14 @@
         "commit_oid": "cdcaa104c49d1e726f519771ef2be9193bfc1525",
         "timestamp": "2026-12-13T15:47:28Z",
         "digest": "fc267c6eeb550cdaa3d5f425b67758080f9c8749527f9a73025251ed493abbd8"
+      },
+      {
+        "session_nonce": "sess-62bb926e",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "62bb926e88233d1dd1533039b1c3fdf436c02c97",
+        "timestamp": "2026-12-13T15:50:10Z",
+        "digest": "72efa17a1f7aa87bd7bfdcf579a23e62d2338c76699f54590f4c0556990b002c"
       }
     ]
   },
