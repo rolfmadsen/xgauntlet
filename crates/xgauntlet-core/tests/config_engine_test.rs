@@ -392,3 +392,44 @@ fn test_stack_profiles_default_format_lint_types_optional() {
         "Rust must not have redundant types layer"
     );
 }
+
+#[test]
+fn test_parse_toml_command_list_preserves_escaped_quotes_and_backslashes() {
+    let toml = r#"
+stack = "rust"
+
+[[layers]]
+name = "win-escaped"
+command = ["cmd", "/C", "echo x>>\"C:\\Users\\dev\\runs.txt\""]
+optional = false
+timeout_seconds = 10.0
+
+[[layers]]
+name = "win-literal"
+command = ['cmd', '/C', 'echo x>>"C:\Users\dev\runs.txt"']
+optional = false
+timeout_seconds = 10.0
+"#;
+    let parsed = GauntletConfig::parse_toml(toml).expect("TOML with escaped quotes must parse");
+    assert_eq!(parsed.layers.len(), 2);
+
+    let expected_cmd = vec![
+        "cmd".to_string(),
+        "/C".to_string(),
+        r#"echo x>>"C:\Users\dev\runs.txt""#.to_string(),
+    ];
+    assert_eq!(
+        parsed.layers[0].command, expected_cmd,
+        "Double-quoted TOML command must unescape \\\" and \\\\"
+    );
+    assert_eq!(
+        parsed.layers[1].command, expected_cmd,
+        "Single-quoted TOML literal command must remain verbatim"
+    );
+
+    let serialized = parsed.render_toml();
+    let roundtrip = GauntletConfig::parse_toml(&serialized)
+        .expect("Serialized TOML with quotes and backslashes must roundtrip");
+    assert_eq!(roundtrip.layers[0].command, expected_cmd);
+    assert_eq!(roundtrip.layers[1].command, expected_cmd);
+}
