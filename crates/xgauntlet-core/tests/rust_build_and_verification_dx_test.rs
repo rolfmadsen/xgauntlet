@@ -86,8 +86,10 @@ fn git_commit_all(ws: &Path, msg: &str) {
 
 fn counter_layer_toml(counter_file: &Path, include_optional_failing: bool) -> String {
     let cmd_toml = if cfg!(windows) {
-        let p_win = counter_file.to_string_lossy();
-        format!("['cmd', '/C', 'echo x>>\"{p_win}\"']")
+        let script = counter_file.with_file_name("bump.cmd");
+        fs::write(&script, "@echo x>>\"%~dp0runs.txt\"\r\n").unwrap();
+        let script_str = script.to_string_lossy();
+        format!("['cmd', '/C', 'call', '{script_str}']")
     } else {
         let p = counter_file.to_string_lossy().replace('\\', "/");
         format!("[\"sh\", \"-c\", \"printf x >> '{p}'\"]")
@@ -291,10 +293,13 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
     let only_first = LayerDefinition::new(
         "unit",
         if cfg!(windows) {
+            let script = ctr_layer.with_file_name("bump.cmd");
+            fs::write(&script, "@echo x>>\"%~dp0runs.txt\"\r\n").unwrap();
             vec![
                 "cmd".to_string(),
                 "/C".to_string(),
-                format!("echo x>>\"{}\"", ctr_layer.to_string_lossy()),
+                "call".to_string(),
+                script.to_string_lossy().into_owned(),
             ]
         } else {
             vec![

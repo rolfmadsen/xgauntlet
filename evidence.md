@@ -1,19 +1,19 @@
 # Verification Report
 
-**Task ID**: `121-cross-platform-ci-parity-and-release-v0-18-2`  
-**Task Title**: Task 121: Cross-Platform CI Parity (TOML Escapes, Windows Cmd/Worktree, Timing Margin) & Patch Release v0.18.2  
+**Task ID**: `122-windows-cmd-batch-counter-and-release-v0-18-3`  
+**Task Title**: Task 122: Fix Windows cmd /C Quoted Redirection & Prepare Patch Release v0.18.3  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `00c634fbf0eea60ecb67d8f9621afd270ab97ce31b0a5f2d33ae1f938734432c`  
-**Timestamp**: `2026-12-13T15:33:34Z`  
-**Head**: `7aa513c`  
-**Commit**: `7aa513c`  
+**Source Manifest Digest**: `c3cc94ecba3afc65b6ba355ec4bf0dd38c180e18971742aba8c019a295854368`  
+**Timestamp**: `2026-12-13T15:49:53Z`  
+**Head**: `cdcaa10`  
+**Commit**: `cdcaa10`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 — RED tests for TOML escapes & manifest-paritet (`RED`)**: `crates/xgauntlet-core/tests/config_engine_test.rs` verificerer `parse_str_list` og `to_toml()` roundtrip for `\"` og `\\` samt verbatim `'...'`-strenge; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.2`. Begge fejler før rettelse.
-- [x] **AC2 — Krydsplatform rettelser på tværs af loader og tests (`GREEN`)**: `crates/xgauntlet-core/src/features/config/loader.rs` håndterer `\"` og `\\` korrekt; `cli_args_test.rs`, `rust_build_and_verification_dx_test.rs`, `gauntlet_runner_test.rs` og `task_108_human_only_bind_and_fallback_test.rs` retter `cmd.exe` `for /L`-præcedens, Windows-omdirigeringsstier, 85 %-timeout-margin og `\\?\`-normalisering før `git worktree add`.
-- [x] **AC3 — Patch Release `v0.18.2` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.2`, roterer `CHANGELOG.md` (`[0.18.2] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.2`), arkiverer `tasks/120-fix-ci-matrix-and-release-v0-18-1.md`, og `xgauntlet check-release --strict`, `cargo test --workspace` samt `checkpoint --phase done` passerer uden `git push`.
+- [x] **AC1 — RED regressions-audit & manifest-paritetstest (`RED`)**: `crates/xgauntlet-core/tests/cross_platform_ci_parity_test.rs` afviser embedded-quote `echo x>>"` i testfiler; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.3`. Begge fejler før rettelse.
+- [x] **AC2 — Sidecar `bump.cmd` & fuld stdout-diagnostik (`GREEN`)**: Alle 3 Windows counter-kald i `cli_args_test.rs` og `rust_build_and_verification_dx_test.rs` benytter en sidecar `bump.cmd`-fil kaldt via `["cmd", "/C", "call", "<script>"]`, og `test_checkpoint_done_force_verify_flag_forces_rerun` inkluderer `stdout` ved fejl.
+- [x] **AC3 — Patch Release `v0.18.3` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.3`, roterer `CHANGELOG.md` (`[0.18.3] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.3`), arkiverer `tasks/121-cross-platform-ci-parity-and-release-v0-18-2.md`, og `xgauntlet check-release --strict`, `cargo test --workspace` samt `checkpoint --phase done` passerer uden `git push`.
 
 ---
 
@@ -21,13 +21,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.361s` |
-| `format` | `PASSED` | `0` | `0.331s` |
-| `lint` | `PASSED` | `0` | `0.273s` |
-| `unit` | `PASSED` | `0` | `91.167s` |
-| `npm` | `PASSED` | `0` | `1.198s` |
-| `invariants` | `PASSED` | `0` | `0.314s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.013s` |
+| `architecture` | `PASSED` | `0` | `5.475s` |
+| `format` | `PASSED` | `0` | `0.326s` |
+| `lint` | `PASSED` | `0` | `3.343s` |
+| `unit` | `PASSED` | `0` | `97.205s` |
+| `npm` | `PASSED` | `0` | `1.234s` |
+| `invariants` | `PASSED` | `0` | `0.188s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.015s` |
 
 ---
 
@@ -351,6 +351,7 @@
 | `sess-90637367` | `TDD Craftsman` | `GREEN` | `9063736` | `2026-12-13T15:31:52Z` | `VALID` |
 | `sess-7aa513c9` | `Software Engineer` | `DONE` | `7aa513c` | `2026-12-13T15:33:42Z` | `VALID` |
 | `sess-480c54ca` | `System Architect` | `SPEC` | `480c54c` | `2026-12-13T15:46:53Z` | `VALID` |
+| `sess-cdcaa104` | `TDD Craftsman` | `RED` | `cdcaa10` | `2026-12-13T15:47:28Z` | `VALID` |
 
 ---
 
@@ -358,6 +359,15 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_concurrent_worktree_inverse_preflight_and_nonce_uniqueness` | `RedCheckpointVerified` | `5ab18c65ad75bcbb...` | `2026-12-13T16:47:28+01:00` |
+| `test_macos_style_symlinked_temp_and_workspace_parity` | `RedCheckpointVerified` | `5ab18c65ad75bcbb...` | `2026-12-13T16:47:28+01:00` |
+| `test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env` | `RedCheckpointVerified` | `5ab18c65ad75bcbb...` | `2026-12-13T16:47:28+01:00` |
+| `test_no_unguarded_top_level_imports_in_platform_gated_tests` | `RedCheckpointVerified` | `5ab18c65ad75bcbb...` | `2026-12-13T16:47:28+01:00` |
+| `test_windows_cmd_invocations_do_not_embed_quoted_redirection` | `RedCheckpointVerified` | `5ab18c65ad75bcbb...` | `2026-12-13T16:47:28+01:00` |
+| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `5ab18c65ad75bcbb...` | `2026-12-13T16:47:28+01:00` |
+| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `5ab18c65ad75bcbb...` | `2026-12-13T16:47:28+01:00` |
+| `test_workspace_manifests_synchronized_to_version_0_18_3` | `RedCheckpointVerified` | `5ab18c65ad75bcbb...` | `2026-12-13T16:47:28+01:00` |
+| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `5ab18c65ad75bcbb...` | `2026-12-13T16:47:28+01:00` |
 | `test_parse_full_valid_gauntlet_toml` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
 | `test_parse_valid_gauntlet_json` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
 | `test_stack_profiles_registry_and_presets` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
@@ -369,10 +379,7 @@
 | `test_real_workspace_gauntlet_toml_passes_validation` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
 | `test_stack_profiles_default_format_lint_types_optional` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
 | `test_parse_toml_command_list_preserves_escaped_quotes_and_backslashes` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
-| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
-| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
 | `test_workspace_manifests_synchronized_to_version_0_18_2` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
-| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
 | `test_workspace_manifests_synchronized_to_version_0_18_1` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
 | `AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
 | `AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
@@ -645,10 +652,6 @@
 | `test_scaffold_gauntlet_toml_contains_architecture_guidance` | `RedCheckpointVerified` | `6c0e45497d42950a...` | `2026-11-08T11:58:40+01:00` |
 | `test_readme_documents_architecture_gates_and_safe_mode` | `RedCheckpointVerified` | `6c0e45497d42950a...` | `2026-11-08T11:58:40+01:00` |
 | `test_readme_documents_brownfield_migration_blueprint` | `RedCheckpointVerified` | `6c0e45497d42950a...` | `2026-11-08T11:58:40+01:00` |
-| `test_concurrent_worktree_inverse_preflight_and_nonce_uniqueness` | `RedCheckpointVerified` | `1d6dcd40465bcc03...` | `2026-11-02T07:02:57+01:00` |
-| `test_macos_style_symlinked_temp_and_workspace_parity` | `RedCheckpointVerified` | `1d6dcd40465bcc03...` | `2026-11-02T07:02:57+01:00` |
-| `test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env` | `RedCheckpointVerified` | `1d6dcd40465bcc03...` | `2026-11-02T07:02:57+01:00` |
-| `test_no_unguarded_top_level_imports_in_platform_gated_tests` | `RedCheckpointVerified` | `1d6dcd40465bcc03...` | `2026-11-02T07:02:57+01:00` |
 | `test_fast_track_worktree_inverse_proof_born_green_rejection` | `RedCheckpointVerified` | `03220af534fef745...` | `2026-11-01T18:40:44+01:00` |
 | `test_always_passes` | `RedCheckpointVerified` | `03220af534fef745...` | `2026-11-01T18:40:44+01:00` |
 | `test_in_flight_staging_skips_dirty_worktree_but_enforces_strict_verification` | `RedCheckpointVerified` | `fc39acdeb3956d58...` | `2026-11-01T14:43:34+01:00` |

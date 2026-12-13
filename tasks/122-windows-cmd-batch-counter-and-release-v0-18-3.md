@@ -52,9 +52,9 @@ Erstatte embedded-quote `cmd /C echo x>>"..."` Windows-testkommandoer i `cli_arg
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 — RED regressions-audit & manifest-paritetstest (`RED`)**: `crates/xgauntlet-core/tests/cross_platform_ci_parity_test.rs` afviser embedded-quote `echo x>>"` i testfiler; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.3`. Begge fejler før rettelse.
-- [ ] **AC2 — Sidecar `bump.cmd` & fuld stdout-diagnostik (`GREEN`)**: Alle 3 Windows counter-kald i `cli_args_test.rs` og `rust_build_and_verification_dx_test.rs` benytter en sidecar `bump.cmd`-fil kaldt via `["cmd", "/C", "call", "<script>"]`, og `test_checkpoint_done_force_verify_flag_forces_rerun` inkluderer `stdout` ved fejl.
-- [ ] **AC3 — Patch Release `v0.18.3` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.3`, roterer `CHANGELOG.md` (`[0.18.3] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.3`), arkiverer `tasks/121-cross-platform-ci-parity-and-release-v0-18-2.md`, og `xgauntlet check-release --strict`, `cargo test --workspace` samt `checkpoint --phase done` passerer uden `git push`.
+- [x] **AC1 — RED regressions-audit & manifest-paritetstest (`RED`)**: `crates/xgauntlet-core/tests/cross_platform_ci_parity_test.rs` afviser embedded-quote `echo x>>"` i testfiler; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.3`. Begge fejler før rettelse.
+- [x] **AC2 — Sidecar `bump.cmd` & fuld stdout-diagnostik (`GREEN`)**: Alle 3 Windows counter-kald i `cli_args_test.rs` og `rust_build_and_verification_dx_test.rs` benytter en sidecar `bump.cmd`-fil kaldt via `["cmd", "/C", "call", "<script>"]`, og `test_checkpoint_done_force_verify_flag_forces_rerun` inkluderer `stdout` ved fejl.
+- [x] **AC3 — Patch Release `v0.18.3` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.3`, roterer `CHANGELOG.md` (`[0.18.3] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.3`), arkiverer `tasks/121-cross-platform-ci-parity-and-release-v0-18-2.md`, og `xgauntlet check-release --strict`, `cargo test --workspace` samt `checkpoint --phase done` passerer uden `git push`.
 
 ---
 

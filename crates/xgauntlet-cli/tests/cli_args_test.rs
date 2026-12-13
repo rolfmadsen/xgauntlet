@@ -429,8 +429,10 @@ fn test_checkpoint_done_force_verify_flag_forces_rerun() {
     std::fs::create_dir_all(&sidecar).unwrap();
     let counter_file = sidecar.join("runs.txt");
     let cmd_toml = if cfg!(windows) {
-        let p_win = counter_file.to_string_lossy();
-        format!("['cmd', '/C', 'echo x>>\"{p_win}\"']")
+        let script = sidecar.join("bump.cmd");
+        std::fs::write(&script, "@echo x>>\"%~dp0runs.txt\"\r\n").unwrap();
+        let script_str = script.to_string_lossy();
+        format!("['cmd', '/C', 'call', '{script_str}']")
     } else {
         let p = counter_file.to_string_lossy().replace('\\', "/");
         format!("[\"sh\", \"-c\", \"printf x >> '{p}'\"]")
@@ -495,7 +497,8 @@ fn test_checkpoint_done_force_verify_flag_forces_rerun() {
         .expect("verify failed");
     assert!(
         v_out.status.success(),
-        "verify failed: stderr={}",
+        "verify failed:\nstdout={}\nstderr={}",
+        String::from_utf8_lossy(&v_out.stdout),
         String::from_utf8_lossy(&v_out.stderr)
     );
 
@@ -514,7 +517,8 @@ fn test_checkpoint_done_force_verify_flag_forces_rerun() {
         .expect("checkpoint --force-verify failed");
     assert!(
         cp_out.status.success(),
-        "checkpoint --phase done --force-verify must succeed: stderr={}",
+        "checkpoint --phase done --force-verify must succeed:\nstdout={}\nstderr={}",
+        String::from_utf8_lossy(&cp_out.stdout),
         String::from_utf8_lossy(&cp_out.stderr)
     );
     let runs = std::fs::read_to_string(&counter_file)

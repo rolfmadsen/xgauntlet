@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.3] - 2026-12-13
+
+### 🐛 Fixed
+- **Windows `cmd /C` Quoted Redirection in Verification Counter Tests (`Task 122`, `crates/xgauntlet-cli`, `crates/xgauntlet-core`)**:
+  - Replaced inline Windows `cmd /C echo x>>"..."` test layer commands (which Rust's Windows `Command::args` escapes with `\"`, causing `cmd.exe` redirection failure) with a sidecar `bump.cmd` script (`@echo x>>"%~dp0runs.txt"`) invoked via `['cmd', '/C', 'call', '<script>']` across `cli_args_test.rs` and `rust_build_and_verification_dx_test.rs`.
+  - Added a mechanical source-tree invariant in `cross_platform_ci_parity_test.rs` forbidding embedded-quote `echo x>>"` inside `cmd /C` test commands and surfaced full `stdout` diagnostics in `test_checkpoint_done_force_verify_flag_forces_rerun`.
+
 ## [0.18.2] - 2026-12-13
 
 ### 🐛 Fixed

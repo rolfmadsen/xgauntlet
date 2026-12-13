@@ -4,37 +4,37 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "121-cross-platform-ci-parity-and-release-v0-18-2",
-    "task_title": "Task 121: Cross-Platform CI Parity (TOML Escapes, Windows Cmd/Worktree, Timing Margin) & Patch Release v0.18.2",
-    "task_digest": "5f2f046fb92e6e53bcf2c59b4bcc9ed6dd17d6f6ec1539147380b8e53225abad",
+    "task_id": "122-windows-cmd-batch-counter-and-release-v0-18-3",
+    "task_title": "Task 122: Fix Windows cmd /C Quoted Redirection & Prepare Patch Release v0.18.3",
+    "task_digest": "c8fc1e3ef102a72f1aa80d4ccb1f2e1075ead22a49d3d725425ce5e89740812d",
     "acceptance_criteria": [
-      "**AC1 — RED tests for TOML escapes & manifest-paritet (`RED`)**: `crates/xgauntlet-core/tests/config_engine_test.rs` verificerer `parse_str_list` og `to_toml()` roundtrip for `\\\"` og `\\\\` samt verbatim `'...'`-strenge; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.2`. Begge fejler før rettelse.",
-      "**AC2 — Krydsplatform rettelser på tværs af loader og tests (`GREEN`)**: `crates/xgauntlet-core/src/features/config/loader.rs` håndterer `\\\"` og `\\\\` korrekt; `cli_args_test.rs`, `rust_build_and_verification_dx_test.rs`, `gauntlet_runner_test.rs` og `task_108_human_only_bind_and_fallback_test.rs` retter `cmd.exe` `for /L`-præcedens, Windows-omdirigeringsstier, 85 %-timeout-margin og `\\\\?\\`-normalisering før `git worktree add`.",
-      "**AC3 — Patch Release `v0.18.2` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.2`, roterer `CHANGELOG.md` (`[0.18.2] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.2`), arkiverer `tasks/120-fix-ci-matrix-and-release-v0-18-1.md`, og `xgauntlet check-release --strict`, `cargo test --workspace` samt `checkpoint --phase done` passerer uden `git push`."
+      "**AC1 — RED regressions-audit & manifest-paritetstest (`RED`)**: `crates/xgauntlet-core/tests/cross_platform_ci_parity_test.rs` afviser embedded-quote `echo x>>\"` i testfiler; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.3`. Begge fejler før rettelse.",
+      "**AC2 — Sidecar `bump.cmd` & fuld stdout-diagnostik (`GREEN`)**: Alle 3 Windows counter-kald i `cli_args_test.rs` og `rust_build_and_verification_dx_test.rs` benytter en sidecar `bump.cmd`-fil kaldt via `[\"cmd\", \"/C\", \"call\", \"<script>\"]`, og `test_checkpoint_done_force_verify_flag_forces_rerun` inkluderer `stdout` ved fejl.",
+      "**AC3 — Patch Release `v0.18.3` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.3`, roterer `CHANGELOG.md` (`[0.18.3] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.3`), arkiverer `tasks/121-cross-platform-ci-parity-and-release-v0-18-2.md`, og `xgauntlet check-release --strict`, `cargo test --workspace` samt `checkpoint --phase done` passerer uden `git push`."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "5b44c2af32f3baeaf9fd720d1cdef7049508b4c508089b3c7c022844bddc92fe",
-    "source_manifest_digest_pre": "00c634fbf0eea60ecb67d8f9621afd270ab97ce31b0a5f2d33ae1f938734432c",
-    "source_manifest_digest_post": "00c634fbf0eea60ecb67d8f9621afd270ab97ce31b0a5f2d33ae1f938734432c",
-    "config_digest": "2851d92d330d2a5b93bb5b7f93c2a85b0fdfb26baa5120cb8ccefef33b6c8f92",
-    "task_digest": "5f2f046fb92e6e53bcf2c59b4bcc9ed6dd17d6f6ec1539147380b8e53225abad",
+    "source_content_digest": "56d42c20255e60e91a78e1aa1520527bf968d621aac5ad997bd9bbb952cfe3ca",
+    "source_manifest_digest_pre": "c3cc94ecba3afc65b6ba355ec4bf0dd38c180e18971742aba8c019a295854368",
+    "source_manifest_digest_post": "c3cc94ecba3afc65b6ba355ec4bf0dd38c180e18971742aba8c019a295854368",
+    "config_digest": "7fc2840102b4f9c1e6ff969a9723aff912c956e1ec7f62ad609c64b666982a3c",
+    "task_digest": "c8fc1e3ef102a72f1aa80d4ccb1f2e1075ead22a49d3d725425ce5e89740812d",
     "policy_digest": "4ad734edc1b33a41a21009288c7fcc44997c075e0a6b100f8f27d4e4aeda8583",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 381,
+    "included_files_count": 382,
     "vcs": {
       "type": "git",
-      "head": "7aa513c",
-      "commit": "7aa513c",
-      "is_dirty": false
+      "head": "cdcaa10",
+      "commit": "cdcaa10",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-13T15:32:00Z",
-    "finished_at": "2026-12-13T15:33:34Z",
-    "total_duration_seconds": 93.935808308,
+    "started_at": "2026-12-13T15:48:05Z",
+    "finished_at": "2026-12-13T15:49:53Z",
+    "total_duration_seconds": 108.017553862,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -47,16 +47,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.360538979,
+      "duration_seconds": 5.474994763,
       "optional": false,
       "passed": true,
-      "log_digest": "9f90948f753fb851fc154edb750e395f33e2d6e55abd5080aef569359519efad"
+      "log_digest": "8870721a06d44837ebbc746deca9f96a91cdf20d7fab8955a3cd015a1be1efea"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.330971387,
+      "duration_seconds": 0.326218668,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -65,43 +65,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.273014059,
+      "duration_seconds": 3.34277153,
       "optional": false,
       "passed": true,
-      "log_digest": "299f16a2c523be18fef769975d2df00e0505521db047540feea3a74b94666887"
+      "log_digest": "3826af0784ae5144bdb7ec669f799557584b1735288b83bda6d12b0a163fdca6"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 91.166950678,
+      "duration_seconds": 97.204744703,
       "optional": false,
       "passed": true,
-      "log_digest": "4306bfbae900bbec48bbfbabe8ecfa37fb134371cde3bff7e2f4083c3122c20b"
+      "log_digest": "5f165240f5bd5c5080cafaf0b0e5bf9aa71b29de2a10180c6708b8c49a612bd9"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.198271968,
+      "duration_seconds": 1.234153918,
       "optional": false,
       "passed": true,
-      "log_digest": "54aadb2317dabe619f9897e906facf8a04b6bb1517b4701dcc6b5ea5eda82980"
+      "log_digest": "bcf61808fb7ac28afbe67bbbe54b1d64077f8b49cd0c464827dd14da85d6663a"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.313789307,
+      "duration_seconds": 0.187726667,
       "optional": false,
       "passed": true,
-      "log_digest": "0c5fc8345684cba79171a967b7c5ffe4e2c531da0185d5e0dcc062adfdb19e22"
+      "log_digest": "75fcaf4c481418eecd5765b64cbd1d5dbb8a0cfd14a76b219aea7c1b271fee8a"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.012890653,
+      "duration_seconds": 0.015109349,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2648,10 +2648,81 @@
         "commit_oid": "480c54ca39ccab8aee244af6fb936909510c310b",
         "timestamp": "2026-12-13T15:46:53Z",
         "digest": "d2ada9e560ada731ad0951dcd6f3ac3e68a87abd968f774cbff57e0a922a8ba9"
+      },
+      {
+        "session_nonce": "sess-cdcaa104",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "cdcaa104c49d1e726f519771ef2be9193bfc1525",
+        "timestamp": "2026-12-13T15:47:28Z",
+        "digest": "fc267c6eeb550cdaa3d5f425b67758080f9c8749527f9a73025251ed493abbd8"
       }
     ]
   },
   "test_provenance": [
+    {
+      "test_identifier": "test_concurrent_worktree_inverse_preflight_and_nonce_uniqueness",
+      "failure_output": "Verified in RED checkpoint commit cdcaa10",
+      "failure_digest": "5ab18c65ad75bcbb5e6a2b93587000cbc803ff7d60e8d40afef81e2c8c114405",
+      "verified_at": "2026-12-13T16:47:28+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_macos_style_symlinked_temp_and_workspace_parity",
+      "failure_output": "Verified in RED checkpoint commit cdcaa10",
+      "failure_digest": "5ab18c65ad75bcbb5e6a2b93587000cbc803ff7d60e8d40afef81e2c8c114405",
+      "verified_at": "2026-12-13T16:47:28+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env",
+      "failure_output": "Verified in RED checkpoint commit cdcaa10",
+      "failure_digest": "5ab18c65ad75bcbb5e6a2b93587000cbc803ff7d60e8d40afef81e2c8c114405",
+      "verified_at": "2026-12-13T16:47:28+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_no_unguarded_top_level_imports_in_platform_gated_tests",
+      "failure_output": "Verified in RED checkpoint commit cdcaa10",
+      "failure_digest": "5ab18c65ad75bcbb5e6a2b93587000cbc803ff7d60e8d40afef81e2c8c114405",
+      "verified_at": "2026-12-13T16:47:28+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_windows_cmd_invocations_do_not_embed_quoted_redirection",
+      "failure_output": "Verified in RED checkpoint commit cdcaa10",
+      "failure_digest": "5ab18c65ad75bcbb5e6a2b93587000cbc803ff7d60e8d40afef81e2c8c114405",
+      "verified_at": "2026-12-13T16:47:28+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_extract_declared_versions_includes_plugin_and_policy",
+      "failure_output": "Verified in RED checkpoint commit cdcaa10",
+      "failure_digest": "5ab18c65ad75bcbb5e6a2b93587000cbc803ff7d60e8d40afef81e2c8c114405",
+      "verified_at": "2026-12-13T16:47:28+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_update_manifest_versions_bumps_plugin_and_policy",
+      "failure_output": "Verified in RED checkpoint commit cdcaa10",
+      "failure_digest": "5ab18c65ad75bcbb5e6a2b93587000cbc803ff7d60e8d40afef81e2c8c114405",
+      "verified_at": "2026-12-13T16:47:28+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_workspace_manifests_synchronized_to_version_0_18_3",
+      "failure_output": "Verified in RED checkpoint commit cdcaa10",
+      "failure_digest": "5ab18c65ad75bcbb5e6a2b93587000cbc803ff7d60e8d40afef81e2c8c114405",
+      "verified_at": "2026-12-13T16:47:28+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_npm_cli_readme_identical_to_root_readme",
+      "failure_output": "Verified in RED checkpoint commit cdcaa10",
+      "failure_digest": "5ab18c65ad75bcbb5e6a2b93587000cbc803ff7d60e8d40afef81e2c8c114405",
+      "verified_at": "2026-12-13T16:47:28+01:00",
+      "status": "red_checkpoint_verified"
+    },
     {
       "test_identifier": "test_parse_full_valid_gauntlet_toml",
       "failure_output": "Verified in RED checkpoint commit 0eb1309",
@@ -2730,28 +2801,7 @@
       "status": "red_checkpoint_verified"
     },
     {
-      "test_identifier": "test_extract_declared_versions_includes_plugin_and_policy",
-      "failure_output": "Verified in RED checkpoint commit 0eb1309",
-      "failure_digest": "1e3b2fb781668f6751550ab18d45d2a07e5ad997f12392a9f07aa41d42c0988e",
-      "verified_at": "2026-12-13T16:28:56+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_update_manifest_versions_bumps_plugin_and_policy",
-      "failure_output": "Verified in RED checkpoint commit 0eb1309",
-      "failure_digest": "1e3b2fb781668f6751550ab18d45d2a07e5ad997f12392a9f07aa41d42c0988e",
-      "verified_at": "2026-12-13T16:28:56+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
       "test_identifier": "test_workspace_manifests_synchronized_to_version_0_18_2",
-      "failure_output": "Verified in RED checkpoint commit 0eb1309",
-      "failure_digest": "1e3b2fb781668f6751550ab18d45d2a07e5ad997f12392a9f07aa41d42c0988e",
-      "verified_at": "2026-12-13T16:28:56+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_npm_cli_readme_identical_to_root_readme",
       "failure_output": "Verified in RED checkpoint commit 0eb1309",
       "failure_digest": "1e3b2fb781668f6751550ab18d45d2a07e5ad997f12392a9f07aa41d42c0988e",
       "verified_at": "2026-12-13T16:28:56+01:00",
@@ -4659,34 +4709,6 @@
       "failure_output": "Verified in RED checkpoint commit 2fbdfbf",
       "failure_digest": "6c0e45497d42950aa1d488be7102b7e19d1943b7d277cd3ba0f38b098b31d78b",
       "verified_at": "2026-11-08T11:58:40+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_concurrent_worktree_inverse_preflight_and_nonce_uniqueness",
-      "failure_output": "Verified in RED checkpoint commit 058933a",
-      "failure_digest": "1d6dcd40465bcc03c58648f89e0ab99be88083080bf5b19320e999d18ed2572f",
-      "verified_at": "2026-11-02T07:02:57+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_macos_style_symlinked_temp_and_workspace_parity",
-      "failure_output": "Verified in RED checkpoint commit 058933a",
-      "failure_digest": "1d6dcd40465bcc03c58648f89e0ab99be88083080bf5b19320e999d18ed2572f",
-      "verified_at": "2026-11-02T07:02:57+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env",
-      "failure_output": "Verified in RED checkpoint commit 058933a",
-      "failure_digest": "1d6dcd40465bcc03c58648f89e0ab99be88083080bf5b19320e999d18ed2572f",
-      "verified_at": "2026-11-02T07:02:57+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_no_unguarded_top_level_imports_in_platform_gated_tests",
-      "failure_output": "Verified in RED checkpoint commit 058933a",
-      "failure_digest": "1d6dcd40465bcc03c58648f89e0ab99be88083080bf5b19320e999d18ed2572f",
-      "verified_at": "2026-11-02T07:02:57+01:00",
       "status": "red_checkpoint_verified"
     },
     {
