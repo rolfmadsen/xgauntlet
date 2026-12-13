@@ -50,9 +50,9 @@ Rette en ugyldig GitHub Actions-betingelse i `.github/workflows/ci.yml` (hvor jo
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 — Regressionstest & manifest-paritetstest rød (`RED`)**: `packages/cli/test/workflow_billing.test.js` forbyder `matrix.` i job-niveau `if:` og kræver gyldig `fromJSON(...)`-ekspression i `strategy.matrix.os`; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.1`. Begge fejler før rettelse.
-- [ ] **AC2 — Gyldig GitHub Actions CI-matrix (`GREEN`)**: `.github/workflows/ci.yml` fjerner ugyldig job-niveau `if:` og anvender `fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "ubuntu-24.04-arm"]' || '["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "windows-latest"]')` i `strategy.matrix.os`.
-- [ ] **AC3 — Patch Release `v0.18.1` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.1`, roterer `CHANGELOG.md` (`[0.18.1] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.1`), arkiverer `tasks/119-prepare-v0-18-0-release.md`, og `xgauntlet check-release --strict`, `cargo test --workspace`, `npm test --workspaces` samt `checkpoint --phase done` passerer uden `git push`.
+- [x] **AC1 — Regressionstest & manifest-paritetstest rød (`RED`)**: `packages/cli/test/workflow_billing.test.js` forbyder `matrix.` i job-niveau `if:` og kræver gyldig `fromJSON(...)`-ekspression i `strategy.matrix.os`; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.1`. Begge fejler før rettelse.
+- [x] **AC2 — Gyldig GitHub Actions CI-matrix (`GREEN`)**: `.github/workflows/ci.yml` fjerner ugyldig job-niveau `if:` og anvender `fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "ubuntu-24.04-arm"]' || '["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "windows-latest"]')` i `strategy.matrix.os`.
+- [x] **AC3 — Patch Release `v0.18.1` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.1`, roterer `CHANGELOG.md` (`[0.18.1] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.1`), arkiverer `tasks/119-prepare-v0-18-0-release.md`, og `xgauntlet check-release --strict`, `cargo test --workspace`, `npm test --workspaces` samt `checkpoint --phase done` passerer uden `git push`.
 
 ---
 

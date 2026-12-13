@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-13
+
+### 🐛 Fixed
+- **GitHub Actions CI Matrix Expression (`Task 120`, `.github/workflows/ci.yml`, `packages/cli/test/workflow_billing.test.js`)**:
+  - Removed invalid `matrix.os` reference from job-level `jobs.test.if` (which caused GitHub Actions YAML validation failure `Unrecognized named-value: 'matrix'` across both `CI` and `Release & Distribution Pipeline`) and replaced it with a valid `fromJSON(...)` expression in `strategy.matrix.os` preserving Linux-only PR runs and full 4-OS runs on `main`, tags, and `workflow_call`.
+  - Hardened `packages/cli/test/workflow_billing.test.js` to explicitly forbid `matrix.` inside job-level `if:` conditions and validate both JSON matrix branches.
+
 ## [0.18.0] - 2026-11-29
 
 ### 🚀 Added & Enhanced

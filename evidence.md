@@ -1,19 +1,19 @@
 # Verification Report
 
-**Task ID**: `119-prepare-v0-18-0-release`  
-**Task Title**: Task 119: Prepare Minor Release v0.18.0 (Rust Build & Verification DX)  
+**Task ID**: `120-fix-ci-matrix-and-release-v0-18-1`  
+**Task Title**: Task 120: Fix GitHub Actions CI Matrix Expression & Prepare Patch Release v0.18.1  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `10fba1790bb5b8787e4738db283e648b7e8e6082cb81953bc3ec74573b05e111`  
-**Timestamp**: `2026-11-29T16:31:47Z`  
-**Head**: `a105e03`  
-**Commit**: `a105e03`  
+**Source Manifest Digest**: `9bd9b6c782e44cec36aa7561acafd2591432ce162bd866f995ebeefdc1d6ed29`  
+**Timestamp**: `2026-12-13T15:09:37Z`  
+**Head**: `496792b`  
+**Commit**: `496792b`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 — Manifest-paritetstest opdateret til `0.18.0` (`RED`)**: `test_workspace_manifests_synchronized_to_version_0_18_0` i `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.0` (bevist rød før version bump).
-- [x] **AC2 — Manifest-, WASM-, Archive- & Changelog-synkronisering til `0.18.0`**: `xgauntlet release bump minor` synkroniserer alle manifests (`Cargo.toml`, `Cargo.lock`, `package.json`, `packages/cli/package.json`, `.agents/plugins/xgauntlet/plugin.json`, `.agents/plugins/xgauntlet/policy.json`) til `0.18.0`, genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.0`), roterer `CHANGELOG.md` (`[0.18.0] - 2026-11-29`) med Task 118 noter, og arkiverer afsluttede Tasks `115` og `118` til `tasks/archive/` med opdaterede `specs/*.md`-links.
-- [x] **AC3 — Release Gatekeeper, Lokal Installation & Gauntlet Grøn uden `git push`**: `xgauntlet check-release --strict`, `cargo test --workspace` og `checkpoint --phase done` passerer uden fejl eller drift, og lokal `xgauntlet`-binær + global Antigravity-plugin er opdateret til `0.18.0`.
+- [x] **AC1 — Regressionstest & manifest-paritetstest rød (`RED`)**: `packages/cli/test/workflow_billing.test.js` forbyder `matrix.` i job-niveau `if:` og kræver gyldig `fromJSON(...)`-ekspression i `strategy.matrix.os`; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.1`. Begge fejler før rettelse.
+- [x] **AC2 — Gyldig GitHub Actions CI-matrix (`GREEN`)**: `.github/workflows/ci.yml` fjerner ugyldig job-niveau `if:` og anvender `fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "ubuntu-24.04-arm"]' || '["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "windows-latest"]')` i `strategy.matrix.os`.
+- [x] **AC3 — Patch Release `v0.18.1` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.1`, roterer `CHANGELOG.md` (`[0.18.1] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.1`), arkiverer `tasks/119-prepare-v0-18-0-release.md`, og `xgauntlet check-release --strict`, `cargo test --workspace`, `npm test --workspaces` samt `checkpoint --phase done` passerer uden `git push`.
 
 ---
 
@@ -21,13 +21,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `3.363s` |
-| `format` | `PASSED` | `0` | `0.319s` |
-| `lint` | `PASSED` | `0` | `2.314s` |
-| `unit` | `PASSED` | `0` | `101.605s` |
-| `npm` | `PASSED` | `0` | `1.090s` |
-| `invariants` | `PASSED` | `0` | `0.227s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.022s` |
+| `architecture` | `PASSED` | `0` | `1.588s` |
+| `format` | `PASSED` | `0` | `0.352s` |
+| `lint` | `PASSED` | `0` | `1.585s` |
+| `unit` | `PASSED` | `0` | `92.426s` |
+| `npm` | `PASSED` | `0` | `1.104s` |
+| `invariants` | `PASSED` | `0` | `0.348s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.040s` |
 
 ---
 
@@ -343,6 +343,7 @@
 | `sess-9716a556` | `TDD Craftsman` | `GREEN` | `9716a55` | `2026-11-29T16:32:09Z` | `VALID` |
 | `sess-a105e03a` | `Software Engineer` | `DONE` | `a105e03` | `2026-11-29T16:45:43Z` | `VALID` |
 | `sess-c0d67872` | `System Architect` | `SPEC` | `c0d6787` | `2026-12-13T15:04:57Z` | `VALID` |
+| `sess-496792b2` | `TDD Craftsman` | `RED` | `496792b` | `2026-12-13T15:05:19Z` | `VALID` |
 
 ---
 
@@ -350,10 +351,14 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
-| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `9f09a2a2f91d643f...` | `2026-11-29T17:29:40+01:00` |
-| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `9f09a2a2f91d643f...` | `2026-11-29T17:29:40+01:00` |
+| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
+| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
+| `test_workspace_manifests_synchronized_to_version_0_18_1` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
+| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
+| `AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
+| `AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
+| `AC4: ci.yml restricts PR runs to Linux runners via valid strategy.matrix.os without matrix in job-level if` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
 | `test_workspace_manifests_synchronized_to_version_0_18_0` | `RedCheckpointVerified` | `9f09a2a2f91d643f...` | `2026-11-29T17:29:40+01:00` |
-| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `9f09a2a2f91d643f...` | `2026-11-29T17:29:40+01:00` |
 | `test_cli_task_id_alias_supported_on_verify` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
 | `test_cli_task_id_alias_supported_on_check_spec` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
 | `test_cli_task_id_alias_supported_on_handoff` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
@@ -427,8 +432,6 @@
 | `test_ac4_tolerant_subagent_payload_parsing_and_diagnostics` | `RedCheckpointVerified` | `32e5c9c16ff3a9f6...` | `2026-11-21T17:57:41+01:00` |
 | `test_cargo_toml_defines_size_optimized_release_profile` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
 | `test_dependabot_groups_weekly_updates_by_ecosystem` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
-| `AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
-| `AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
 | `AC4: ci.yml restricts PR runs to Linux runners while keeping 4-OS on main/tags` | `RedCheckpointVerified` | `99d9eb10c6327049...` | `2026-11-21T16:24:54+01:00` |
 | `test_done_checkpoint_refreshes_evidence_digests_without_drift` | `RedCheckpointVerified` | `fe29378ad620b5af...` | `2026-11-16T08:23:50+01:00` |
 | `test_workspace_manifests_synchronized_to_version_0_16_2` | `RedCheckpointVerified` | `e74b5761be9dab92...` | `2026-11-16T07:47:04+01:00` |
