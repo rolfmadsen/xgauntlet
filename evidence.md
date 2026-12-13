@@ -4,10 +4,10 @@
 **Task Title**: Task 121: Cross-Platform CI Parity (TOML Escapes, Windows Cmd/Worktree, Timing Margin) & Patch Release v0.18.2  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `1e4fe36623b29dc35b07a2562c882ba022196de110f9f9c886568e4f8f9f5bdf`  
-**Timestamp**: `2026-12-13T15:31:30Z`  
-**Head**: `0eb1309`  
-**Commit**: `0eb1309`  
+**Source Manifest Digest**: `00c634fbf0eea60ecb67d8f9621afd270ab97ce31b0a5f2d33ae1f938734432c`  
+**Timestamp**: `2026-12-13T15:33:34Z`  
+**Head**: `9063736`  
+**Commit**: `9063736`  
 
 ## Acceptance Criteria
 
@@ -21,13 +21,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `5.689s` |
-| `format` | `PASSED` | `0` | `0.340s` |
-| `lint` | `PASSED` | `0` | `3.205s` |
-| `unit` | `PASSED` | `0` | `97.360s` |
-| `npm` | `PASSED` | `0` | `1.205s` |
-| `invariants` | `PASSED` | `0` | `0.217s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.040s` |
+| `architecture` | `PASSED` | `0` | `0.361s` |
+| `format` | `PASSED` | `0` | `0.331s` |
+| `lint` | `PASSED` | `0` | `0.273s` |
+| `unit` | `PASSED` | `0` | `91.167s` |
+| `npm` | `PASSED` | `0` | `1.198s` |
+| `invariants` | `PASSED` | `0` | `0.314s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.013s` |
 
 ---
 
@@ -348,6 +348,7 @@
 | `sess-7d81ca05` | `Software Engineer` | `DONE` | `7d81ca0` | `2026-12-13T15:11:41Z` | `VALID` |
 | `sess-1a5be8c6` | `System Architect` | `SPEC` | `1a5be8c` | `2026-12-13T15:28:22Z` | `VALID` |
 | `sess-0eb13097` | `TDD Craftsman` | `RED` | `0eb1309` | `2026-12-13T15:28:56Z` | `VALID` |
+| `sess-90637367` | `TDD Craftsman` | `GREEN` | `9063736` | `2026-12-13T15:31:52Z` | `VALID` |
 
 ---
 

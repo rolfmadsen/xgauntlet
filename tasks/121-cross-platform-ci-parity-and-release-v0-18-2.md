@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 121: Cross-Platform CI Parity (TOML Escapes, Windows Cmd/Worktree, Timing Margin) & Patch Release v0.18.2"
 description: "Ret TOML escape-parsing i parse_str_list, Windows cmd.exe/worktree-fejl og timing-skrøbelig 85 %-timeout-test på macOS/Windows samt klargør patch release v0.18.2 med forseglet evidens uden git push."
-status: active
+status: done
 intent: bug
 feature: gauntlet
 spec_ref: "specs/gauntlet.md"
@@ -43,7 +43,7 @@ test_refs:
 
 # Task 121: Cross-Platform CI Parity (TOML Escapes, Windows Cmd/Worktree, Timing Margin) & Patch Release v0.18.2
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🐛 BUG FIX`
 **Oprettet**: `2026-12-13`
 
@@ -73,6 +73,7 @@ Rette alle 5 krydsplatform-CI-fejl afdækket på `v0.18.1` (både observerede fe
 ## 📝 Revisions
 
 - 2026-12-13: Oprettet bugfix- og release-opgavepakke for krydsplatform CI-paritet og patch release `v0.18.2`.
+- 2026-12-13: Rettet `parse_str_list`/`serialize_config_toml` escapes, Windows `cmd.exe`/`\\?\` test-bugs og 85 %-timeout-margin, kørt `release bump patch` (`v0.18.2`) og forseglet evidens.
 
 ---
 

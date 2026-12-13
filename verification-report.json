@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "121-cross-platform-ci-parity-and-release-v0-18-2",
     "task_title": "Task 121: Cross-Platform CI Parity (TOML Escapes, Windows Cmd/Worktree, Timing Margin) & Patch Release v0.18.2",
-    "task_digest": "bc42f76bcf536ef3d274e746d79453a244069ce832e31adcf466eb61682a9327",
+    "task_digest": "5f2f046fb92e6e53bcf2c59b4bcc9ed6dd17d6f6ec1539147380b8e53225abad",
     "acceptance_criteria": [
       "**AC1 — RED tests for TOML escapes & manifest-paritet (`RED`)**: `crates/xgauntlet-core/tests/config_engine_test.rs` verificerer `parse_str_list` og `to_toml()` roundtrip for `\\\"` og `\\\\` samt verbatim `'...'`-strenge; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.2`. Begge fejler før rettelse.",
       "**AC2 — Krydsplatform rettelser på tværs af loader og tests (`GREEN`)**: `crates/xgauntlet-core/src/features/config/loader.rs` håndterer `\\\"` og `\\\\` korrekt; `cli_args_test.rs`, `rust_build_and_verification_dx_test.rs`, `gauntlet_runner_test.rs` og `task_108_human_only_bind_and_fallback_test.rs` retter `cmd.exe` `for /L`-præcedens, Windows-omdirigeringsstier, 85 %-timeout-margin og `\\\\?\\`-normalisering før `git worktree add`.",
@@ -16,30 +16,30 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "1601418f7c44abcb7047d36d27a23d257a61cd8bb7351314c5c61318ae79eca3",
-    "source_manifest_digest_pre": "1e4fe36623b29dc35b07a2562c882ba022196de110f9f9c886568e4f8f9f5bdf",
-    "source_manifest_digest_post": "1e4fe36623b29dc35b07a2562c882ba022196de110f9f9c886568e4f8f9f5bdf",
+    "source_content_digest": "5b44c2af32f3baeaf9fd720d1cdef7049508b4c508089b3c7c022844bddc92fe",
+    "source_manifest_digest_pre": "00c634fbf0eea60ecb67d8f9621afd270ab97ce31b0a5f2d33ae1f938734432c",
+    "source_manifest_digest_post": "00c634fbf0eea60ecb67d8f9621afd270ab97ce31b0a5f2d33ae1f938734432c",
     "config_digest": "2851d92d330d2a5b93bb5b7f93c2a85b0fdfb26baa5120cb8ccefef33b6c8f92",
-    "task_digest": "bc42f76bcf536ef3d274e746d79453a244069ce832e31adcf466eb61682a9327",
+    "task_digest": "5f2f046fb92e6e53bcf2c59b4bcc9ed6dd17d6f6ec1539147380b8e53225abad",
     "policy_digest": "4ad734edc1b33a41a21009288c7fcc44997c075e0a6b100f8f27d4e4aeda8583",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 381,
     "vcs": {
       "type": "git",
-      "head": "0eb1309",
-      "commit": "0eb1309",
+      "head": "9063736",
+      "commit": "9063736",
       "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-13T15:29:41Z",
-    "finished_at": "2026-12-13T15:31:30Z",
-    "total_duration_seconds": 108.297061949,
+    "started_at": "2026-12-13T15:32:00Z",
+    "finished_at": "2026-12-13T15:33:34Z",
+    "total_duration_seconds": 93.935808308,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
       "platform": "linux",
-      "version": "0.18.1"
+      "version": "0.18.2"
     }
   },
   "checks": [
@@ -47,16 +47,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 5.688928309,
+      "duration_seconds": 0.360538979,
       "optional": false,
       "passed": true,
-      "log_digest": "f901811549106a17a4e0fc7087ce208a8bc759d99ae81e9be2a6ff2693a0380c"
+      "log_digest": "9f90948f753fb851fc154edb750e395f33e2d6e55abd5080aef569359519efad"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.34025761,
+      "duration_seconds": 0.330971387,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -65,43 +65,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 3.205424054,
+      "duration_seconds": 0.273014059,
       "optional": false,
       "passed": true,
-      "log_digest": "1e5e327415d9f41287cf7c3344021365aec7cc388df37cf93c5f7e92e844c8a7"
+      "log_digest": "299f16a2c523be18fef769975d2df00e0505521db047540feea3a74b94666887"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 97.359522854,
+      "duration_seconds": 91.166950678,
       "optional": false,
       "passed": true,
-      "log_digest": "a6f727311d46a455fdaf3a2f9ca26b29c1041b8cd6f7185d8c57977ee1294543"
+      "log_digest": "4306bfbae900bbec48bbfbabe8ecfa37fb134371cde3bff7e2f4083c3122c20b"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.205261438,
+      "duration_seconds": 1.198271968,
       "optional": false,
       "passed": true,
-      "log_digest": "66b17dbe115eb108e9939a379ded133187bbac06b5844646b30bf1d6dcef346a"
+      "log_digest": "54aadb2317dabe619f9897e906facf8a04b6bb1517b4701dcc6b5ea5eda82980"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.216864897,
+      "duration_seconds": 0.313789307,
       "optional": false,
       "passed": true,
-      "log_digest": "ee3c5b2ba9a623748375f2efb2209f2053c0afc35b60b8163e84ed15f4d7331e"
+      "log_digest": "0c5fc8345684cba79171a967b7c5ffe4e2c531da0185d5e0dcc062adfdb19e22"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.039669031,
+      "duration_seconds": 0.012890653,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2624,6 +2624,14 @@
         "commit_oid": "0eb13097f8a62bca538458ce826b7ac72c2ea2b6",
         "timestamp": "2026-12-13T15:28:56Z",
         "digest": "c1727b57d54d145b397463158e7ddb9bc238536149d9597063e57ab00660fc8e"
+      },
+      {
+        "session_nonce": "sess-90637367",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "90637367a9f1d2b7fcc840e3f247e412594a7774",
+        "timestamp": "2026-12-13T15:31:52Z",
+        "digest": "96b337cbce22e71cd04a6045306d88d56472ad92dcdb81724731c7fb5f77ba0c"
       }
     ]
   },
