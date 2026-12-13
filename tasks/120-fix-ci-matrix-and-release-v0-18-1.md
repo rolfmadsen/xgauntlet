@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 120: Fix GitHub Actions CI Matrix Expression & Prepare Patch Release v0.18.1"
 description: "Ret ugyldig matrix-reference i job-niveau if: i .github/workflows/ci.yml via fromJSON() i strategy.matrix.os, tilføj regressionstest og klargør patch release v0.18.1 med synkroniserede manifester, CHANGELOG.md, WASM-policy, arkivering af Task 119 og forseglet evidens uden git push."
-status: active
+status: done
 intent: bug
 feature: release
 spec_ref: "specs/release.md"
@@ -36,7 +36,7 @@ test_refs:
 
 # Task 120: Fix GitHub Actions CI Matrix Expression & Prepare Patch Release v0.18.1
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🐛 BUG FIX`
 **Oprettet**: `2026-12-13`
 
@@ -66,6 +66,7 @@ Rette en ugyldig GitHub Actions-betingelse i `.github/workflows/ci.yml` (hvor jo
 ## 📝 Revisions
 
 - 2026-12-13: Oprettet bugfix- og release-opgavepakke for `.github/workflows/ci.yml` og patch release `v0.18.1`.
+- 2026-12-13: Rettet `.github/workflows/ci.yml` (`fromJSON` i `strategy.matrix.os`), tilføjet regressionstest, kørt `release bump patch` (`v0.18.1`) og forseglet evidens.
 
 ---
 

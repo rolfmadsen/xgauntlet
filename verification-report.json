@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "120-fix-ci-matrix-and-release-v0-18-1",
     "task_title": "Task 120: Fix GitHub Actions CI Matrix Expression & Prepare Patch Release v0.18.1",
-    "task_digest": "c74bd914ff06e2ebdf222de57795d6e459b11aa28f5b68a68e9ad3a990f515e9",
+    "task_digest": "f48c5d4361766542672a9533556ad2873f4f1f31995edc1e2cb36f1e4c3c88bd",
     "acceptance_criteria": [
       "**AC1 — Regressionstest & manifest-paritetstest rød (`RED`)**: `packages/cli/test/workflow_billing.test.js` forbyder `matrix.` i job-niveau `if:` og kræver gyldig `fromJSON(...)`-ekspression i `strategy.matrix.os`; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.1`. Begge fejler før rettelse.",
       "**AC2 — Gyldig GitHub Actions CI-matrix (`GREEN`)**: `.github/workflows/ci.yml` fjerner ugyldig job-niveau `if:` og anvender `fromJSON(github.event_name == 'pull_request' && '[\"ubuntu-latest\", \"ubuntu-24.04-arm\"]' || '[\"ubuntu-latest\", \"ubuntu-24.04-arm\", \"macos-latest\", \"windows-latest\"]')` i `strategy.matrix.os`.",
@@ -16,30 +16,30 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "8d156253b9670ae76ac93f3ab487126f8c4a58a5b73490f839b55039202ca0d3",
-    "source_manifest_digest_pre": "9bd9b6c782e44cec36aa7561acafd2591432ce162bd866f995ebeefdc1d6ed29",
-    "source_manifest_digest_post": "9bd9b6c782e44cec36aa7561acafd2591432ce162bd866f995ebeefdc1d6ed29",
+    "source_content_digest": "c011333858b7d87e0fc75056d97fa3a7ee3422648fd91080fc7f539cfb374ee6",
+    "source_manifest_digest_pre": "acee188648e78db43dffd974d2c1f960863d7877dfb18faeb836c585f795b59d",
+    "source_manifest_digest_post": "acee188648e78db43dffd974d2c1f960863d7877dfb18faeb836c585f795b59d",
     "config_digest": "3f9ba14f82a44d26ae47918ebb7dedd6849a2c3bb18304976ad419ce4bfb11fe",
-    "task_digest": "c74bd914ff06e2ebdf222de57795d6e459b11aa28f5b68a68e9ad3a990f515e9",
+    "task_digest": "f48c5d4361766542672a9533556ad2873f4f1f31995edc1e2cb36f1e4c3c88bd",
     "policy_digest": "4ad734edc1b33a41a21009288c7fcc44997c075e0a6b100f8f27d4e4aeda8583",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 380,
     "vcs": {
       "type": "git",
-      "head": "496792b",
-      "commit": "496792b",
+      "head": "55eb964",
+      "commit": "55eb964",
       "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-13T15:07:59Z",
-    "finished_at": "2026-12-13T15:09:37Z",
-    "total_duration_seconds": 97.661258686,
+    "started_at": "2026-12-13T15:10:02Z",
+    "finished_at": "2026-12-13T15:11:34Z",
+    "total_duration_seconds": 91.590477908,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
       "platform": "linux",
-      "version": "0.18.0"
+      "version": "0.18.1"
     }
   },
   "checks": [
@@ -47,16 +47,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.588102545,
+      "duration_seconds": 0.432467319,
       "optional": false,
       "passed": true,
-      "log_digest": "8013c736e1a79c3cd4424705bb7514472b119370218e7928d87df1b17d30139c"
+      "log_digest": "0ce9836fa86329dc7d0bab19523806cd965852ca0803b25c2c1a0375aa5cb5e1"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.351530492,
+      "duration_seconds": 0.328525543,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -65,43 +65,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.5850583839999999,
+      "duration_seconds": 0.372115457,
       "optional": false,
       "passed": true,
-      "log_digest": "ed30e5bf1040fa939ef120d69d056d5d71d57f6f1ee4cf9f8060e74c9a556f1b"
+      "log_digest": "9a30d54c8b16d7e49510b182028079bca120aeebb7d662e88f8566e6196a49f6"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 92.42604242,
+      "duration_seconds": 88.868495768,
       "optional": false,
       "passed": true,
-      "log_digest": "1e1ea6070a7c8abbddbd3f02675dc41df5571e4f33ce386d39e48e62fbe65e3b"
+      "log_digest": "eb41d6255ffbc20d0ce7cb2fb03f648e63cf721df4a6b68db62ad226d10d62b9"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.103751909,
+      "duration_seconds": 1.14725626,
       "optional": false,
       "passed": true,
-      "log_digest": "466dd973075fd6da073a85f7a15c5d629ddeea8ee414c1b40ddc8d68076cea51"
+      "log_digest": "2b7c4ef0aa45f7e6d636d66c1566a750d01d4be644143de8f0a31a42fd538210"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.348157497,
+      "duration_seconds": 0.222603657,
       "optional": false,
       "passed": true,
-      "log_digest": "4159e4554b78732791889b3f34093f275ed58e3babedd660e0fe1d5cfe629f10"
+      "log_digest": "cff373b6d1b7d14a1953fa3f3b7f36739780b3c02ec3c3a7919260ab6f3c8335"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.039790254,
+      "duration_seconds": 0.011123181,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2592,6 +2592,14 @@
         "commit_oid": "496792b25202526c92b17f80b7dbf258e929a7bf",
         "timestamp": "2026-12-13T15:05:19Z",
         "digest": "70d6bd5e6ec44534d9128a73959ce45e12963346ebd84658bee8e00def2bb118"
+      },
+      {
+        "session_nonce": "sess-55eb9647",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "55eb964797b1a273d1410700129c19f3e657e972",
+        "timestamp": "2026-12-13T15:09:47Z",
+        "digest": "4fb4da3aaf3d4f85529349754b5092b5fcfa057efb345ae7c04bf808f2a39cc0"
       }
     ]
   },
