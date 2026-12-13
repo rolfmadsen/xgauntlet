@@ -14,11 +14,11 @@ repository = "https://github.com/rolfmadsen/xgauntlet"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["preserve_order"] }
 tokio = { version = "1.43", features = ["full"] }
-sha2 = "0.10"
+sha2 = "0.11"
 thiserror = "2.0"
 anyhow = "1.0"
 clap = { version = "4.5", features = ["derive"] }
-wasmtime = { version = "30.0.0", default-features = false, features = ["cranelift", "runtime", "std"] }
+wasmtime = { version = "50.0.4", default-features = false, features = ["cranelift", "runtime", "std"] }
 gauntlet-policy-engine = { path = "crates/gauntlet-policy-engine" }
 
 [profile.release]
