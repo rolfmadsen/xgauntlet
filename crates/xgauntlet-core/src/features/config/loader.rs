@@ -375,7 +375,7 @@ pub fn render_toml(config: &GauntletConfig) -> String {
         let cmd_formatted: Vec<String> = layer
             .command
             .iter()
-            .map(|arg| format!("\"{}\"", arg.replace('\"', "\\\"")))
+            .map(|arg| format!("\"{}\"", arg.replace('\\', "\\\\").replace('"', "\\\"")))
             .collect();
         out.push_str(&format!("command = [{}]\n", cmd_formatted.join(", ")));
         out.push_str(&format!("optional = {}\n", layer.optional));
@@ -426,10 +426,21 @@ fn parse_str_list(val: &str) -> Vec<String> {
     let mut current = String::new();
     let mut in_quotes = false;
     let mut quote_char = '"';
+    let mut escaped = false;
 
     for ch in inner.chars() {
         if in_quotes {
-            if ch == quote_char {
+            if escaped {
+                if ch == '\\' || ch == '"' {
+                    current.push(ch);
+                } else {
+                    current.push('\\');
+                    current.push(ch);
+                }
+                escaped = false;
+            } else if quote_char == '"' && ch == '\\' {
+                escaped = true;
+            } else if ch == quote_char {
                 in_quotes = false;
                 items.push(current.clone());
                 current.clear();
@@ -448,6 +459,10 @@ fn parse_str_list(val: &str) -> Vec<String> {
         } else if !ch.is_whitespace() {
             current.push(ch);
         }
+    }
+
+    if escaped {
+        current.push('\\');
     }
 
     let final_item = current.trim();

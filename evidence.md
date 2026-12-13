@@ -1,19 +1,19 @@
 # Verification Report
 
-**Task ID**: `120-fix-ci-matrix-and-release-v0-18-1`  
-**Task Title**: Task 120: Fix GitHub Actions CI Matrix Expression & Prepare Patch Release v0.18.1  
+**Task ID**: `121-cross-platform-ci-parity-and-release-v0-18-2`  
+**Task Title**: Task 121: Cross-Platform CI Parity (TOML Escapes, Windows Cmd/Worktree, Timing Margin) & Patch Release v0.18.2  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `acee188648e78db43dffd974d2c1f960863d7877dfb18faeb836c585f795b59d`  
-**Timestamp**: `2026-12-13T15:11:34Z`  
-**Head**: `7d81ca0`  
-**Commit**: `7d81ca0`  
+**Source Manifest Digest**: `1e4fe36623b29dc35b07a2562c882ba022196de110f9f9c886568e4f8f9f5bdf`  
+**Timestamp**: `2026-12-13T15:31:30Z`  
+**Head**: `0eb1309`  
+**Commit**: `0eb1309`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 — Regressionstest & manifest-paritetstest rød (`RED`)**: `packages/cli/test/workflow_billing.test.js` forbyder `matrix.` i job-niveau `if:` og kræver gyldig `fromJSON(...)`-ekspression i `strategy.matrix.os`; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.1`. Begge fejler før rettelse.
-- [x] **AC2 — Gyldig GitHub Actions CI-matrix (`GREEN`)**: `.github/workflows/ci.yml` fjerner ugyldig job-niveau `if:` og anvender `fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "ubuntu-24.04-arm"]' || '["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "windows-latest"]')` i `strategy.matrix.os`.
-- [x] **AC3 — Patch Release `v0.18.1` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.1`, roterer `CHANGELOG.md` (`[0.18.1] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.1`), arkiverer `tasks/119-prepare-v0-18-0-release.md`, og `xgauntlet check-release --strict`, `cargo test --workspace`, `npm test --workspaces` samt `checkpoint --phase done` passerer uden `git push`.
+- [x] **AC1 — RED tests for TOML escapes & manifest-paritet (`RED`)**: `crates/xgauntlet-core/tests/config_engine_test.rs` verificerer `parse_str_list` og `to_toml()` roundtrip for `\"` og `\\` samt verbatim `'...'`-strenge; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.2`. Begge fejler før rettelse.
+- [x] **AC2 — Krydsplatform rettelser på tværs af loader og tests (`GREEN`)**: `crates/xgauntlet-core/src/features/config/loader.rs` håndterer `\"` og `\\` korrekt; `cli_args_test.rs`, `rust_build_and_verification_dx_test.rs`, `gauntlet_runner_test.rs` og `task_108_human_only_bind_and_fallback_test.rs` retter `cmd.exe` `for /L`-præcedens, Windows-omdirigeringsstier, 85 %-timeout-margin og `\\?\`-normalisering før `git worktree add`.
+- [x] **AC3 — Patch Release `v0.18.2` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.2`, roterer `CHANGELOG.md` (`[0.18.2] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.2`), arkiverer `tasks/120-fix-ci-matrix-and-release-v0-18-1.md`, og `xgauntlet check-release --strict`, `cargo test --workspace` samt `checkpoint --phase done` passerer uden `git push`.
 
 ---
 
@@ -21,13 +21,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.432s` |
-| `format` | `PASSED` | `0` | `0.329s` |
-| `lint` | `PASSED` | `0` | `0.372s` |
-| `unit` | `PASSED` | `0` | `88.868s` |
-| `npm` | `PASSED` | `0` | `1.147s` |
-| `invariants` | `PASSED` | `0` | `0.223s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.011s` |
+| `architecture` | `PASSED` | `0` | `5.689s` |
+| `format` | `PASSED` | `0` | `0.340s` |
+| `lint` | `PASSED` | `0` | `3.205s` |
+| `unit` | `PASSED` | `0` | `97.360s` |
+| `npm` | `PASSED` | `0` | `1.205s` |
+| `invariants` | `PASSED` | `0` | `0.217s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.040s` |
 
 ---
 
@@ -347,6 +347,7 @@
 | `sess-55eb9647` | `TDD Craftsman` | `GREEN` | `55eb964` | `2026-12-13T15:09:47Z` | `VALID` |
 | `sess-7d81ca05` | `Software Engineer` | `DONE` | `7d81ca0` | `2026-12-13T15:11:41Z` | `VALID` |
 | `sess-1a5be8c6` | `System Architect` | `SPEC` | `1a5be8c` | `2026-12-13T15:28:22Z` | `VALID` |
+| `sess-0eb13097` | `TDD Craftsman` | `RED` | `0eb1309` | `2026-12-13T15:28:56Z` | `VALID` |
 
 ---
 
@@ -354,10 +355,22 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
-| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
-| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
+| `test_parse_full_valid_gauntlet_toml` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_parse_valid_gauntlet_json` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_stack_profiles_registry_and_presets` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_detect_stack_from_workspace` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_validation_engine_catches_schema_defects` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_toml_rendering_and_roundtrip` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_load_config_from_workspace_file_or_fallback` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_malformed_syntax_errors` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_real_workspace_gauntlet_toml_passes_validation` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_stack_profiles_default_format_lint_types_optional` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_parse_toml_command_list_preserves_escaped_quotes_and_backslashes` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_workspace_manifests_synchronized_to_version_0_18_2` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
+| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `1e3b2fb781668f67...` | `2026-12-13T16:28:56+01:00` |
 | `test_workspace_manifests_synchronized_to_version_0_18_1` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
-| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
 | `AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
 | `AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
 | `AC4: ci.yml restricts PR runs to Linux runners via valid strategy.matrix.os without matrix in job-level if` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |

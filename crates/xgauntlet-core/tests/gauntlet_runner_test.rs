@@ -98,7 +98,7 @@ async fn test_streaming_capture_does_not_deadlock_on_large_stdout_and_stderr() {
         vec![
             "cmd".to_string(),
             "/C".to_string(),
-            "for /L %i in (1,1,2500) do @(echo STDOUT_PADDING_LINE_0123456789012345678901234567890123456789 & echo STDERR_PADDING_LINE_0123456789012345678901234567890123456789 1>&2) & echo FINAL_STDOUT_MARKER & echo FINAL_STDERR_MARKER 1>&2 & exit /b 1".to_string(),
+            "(for /L %i in (1,1,2500) do @(echo STDOUT_PADDING_LINE_0123456789012345678901234567890123456789 & echo STDERR_PADDING_LINE_0123456789012345678901234567890123456789 1>&2)) & echo FINAL_STDOUT_MARKER & echo FINAL_STDERR_MARKER 1>&2 & exit /b 1".to_string(),
         ]
     } else {
         vec![

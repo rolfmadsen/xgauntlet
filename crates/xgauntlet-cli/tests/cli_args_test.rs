@@ -258,7 +258,7 @@ fn test_verify_incomplete_prints_unresolved_criteria_and_early_warning() {
 fn test_verify_failed_layer_prints_tail_lines_and_log_file_path() {
     let bin = env!("CARGO_BIN_EXE_xgauntlet");
     let toml = if cfg!(windows) {
-        "stack = \"rust\"\n[[layers]]\nname = \"noisy-fail\"\ncommand = [\"cmd\", \"/C\", \"for /L %i in (1,1,40) do @echo TAIL_LINE_%i & exit /b 1\"]\ntimeout_seconds = 10.0\n"
+        "stack = \"rust\"\n[[layers]]\nname = \"noisy-fail\"\ncommand = [\"cmd\", \"/C\", \"(for /L %i in (1,1,40) do @echo TAIL_LINE_%i) & exit /b 1\"]\ntimeout_seconds = 10.0\n"
     } else {
         "stack = \"rust\"\n[[layers]]\nname = \"noisy-fail\"\ncommand = [\"sh\", \"-c\", \"i=1; while [ $i -le 40 ]; do printf 'TAIL_LINE_%02d\\n' $i; i=$((i+1)); done; exit 1\"]\ntimeout_seconds = 10.0\n"
     };
@@ -296,9 +296,9 @@ fn test_verify_failed_layer_prints_tail_lines_and_log_file_path() {
 fn test_verify_timeout_margin_warning_at_85_percent() {
     let bin = env!("CARGO_BIN_EXE_xgauntlet");
     let toml = if cfg!(windows) {
-        "stack = \"rust\"\n[[layers]]\nname = \"near-timeout\"\ncommand = [\"powershell\", \"-NoProfile\", \"-Command\", \"Start-Sleep -Milliseconds 450\"]\ntimeout_seconds = 0.50\n"
+        "stack = \"rust\"\n[[layers]]\nname = \"near-timeout\"\ncommand = [\"cmd\", \"/C\", \"ping -n 4 127.0.0.1 >NUL\"]\ntimeout_seconds = 3.45\n"
     } else {
-        "stack = \"rust\"\n[[layers]]\nname = \"near-timeout\"\ncommand = [\"sleep\", \"0.45\"]\ntimeout_seconds = 0.50\n"
+        "stack = \"rust\"\n[[layers]]\nname = \"near-timeout\"\ncommand = [\"sleep\", \"2.70\"]\ntimeout_seconds = 3.00\n"
     };
     let ws = create_verify_test_workspace("verify_margin", toml, "- [x] Done\n");
 
@@ -428,10 +428,11 @@ fn test_checkpoint_done_force_verify_flag_forces_rerun() {
     std::fs::create_dir_all(ws.join("crates")).unwrap();
     std::fs::create_dir_all(&sidecar).unwrap();
     let counter_file = sidecar.join("runs.txt");
-    let p = counter_file.to_string_lossy().replace('\\', "/");
     let cmd_toml = if cfg!(windows) {
-        format!("[\"cmd\", \"/C\", \"echo x>>\\\"{p}\\\"\"]")
+        let p_win = counter_file.to_string_lossy();
+        format!("['cmd', '/C', 'echo x>>\"{p_win}\"']")
     } else {
+        let p = counter_file.to_string_lossy().replace('\\', "/");
         format!("[\"sh\", \"-c\", \"printf x >> '{p}'\"]")
     };
 

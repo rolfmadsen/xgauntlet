@@ -85,10 +85,11 @@ fn git_commit_all(ws: &Path, msg: &str) {
 }
 
 fn counter_layer_toml(counter_file: &Path, include_optional_failing: bool) -> String {
-    let p = counter_file.to_string_lossy().replace('\\', "/");
     let cmd_toml = if cfg!(windows) {
-        format!("[\"cmd\", \"/C\", \"echo x>>\\\"{p}\\\"\"]")
+        let p_win = counter_file.to_string_lossy();
+        format!("['cmd', '/C', 'echo x>>\"{p_win}\"']")
     } else {
+        let p = counter_file.to_string_lossy().replace('\\', "/");
         format!("[\"sh\", \"-c\", \"printf x >> '{p}'\"]")
     };
     let mut toml = format!(

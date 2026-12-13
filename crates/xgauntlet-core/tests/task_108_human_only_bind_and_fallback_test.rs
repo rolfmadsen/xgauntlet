@@ -35,7 +35,12 @@ impl TempWorkspace {
         ));
         fs::create_dir_all(&path).unwrap();
         let canon = path.canonicalize().unwrap();
-        Self { path: canon }
+        let normalized = canon
+            .to_str()
+            .and_then(|s| s.strip_prefix(r"\\?\"))
+            .map(PathBuf::from)
+            .unwrap_or(canon);
+        Self { path: normalized }
     }
 
     fn path(&self) -> &Path {

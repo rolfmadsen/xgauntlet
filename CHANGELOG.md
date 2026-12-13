@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.2] - 2026-12-13
+
+### 🐛 Fixed
+- **Cross-Platform CI Parity & TOML Command Escape Parsing (`Task 121`, `crates/xgauntlet-core`, `crates/xgauntlet-cli`)**:
+  - Fixed `parse_str_list` and `serialize_config_toml` in `crates/xgauntlet-core/src/features/config/loader.rs` to properly unescape/escape `\"` and `\\` inside double-quoted TOML arrays while keeping single-quoted TOML literal strings verbatim, fixing broken Windows `cmd /C` redirection parsing in `gauntlet.toml`.
+  - Fixed Windows `cmd.exe` `for /L ... & exit /b 1` precedence bugs in `cli_args_test.rs` and `gauntlet_runner_test.rs`, switched Windows file-redirection test commands to native backslashes inside TOML literal strings (`cli_args_test.rs`, `rust_build_and_verification_dx_test.rs`), and stripped Windows `\\?\` verbatim prefixes before `git worktree add` in `task_108_human_only_bind_and_fallback_test.rs`.
+  - Hardened `test_verify_timeout_margin_warning_at_85_percent` in `cli_args_test.rs` with generous cross-platform timing windows (`3.00s`/`sleep 2.70` on Unix and `3.45s`/`ping -n 4` on Windows without PowerShell cold-start jitter).
+
 ## [0.18.1] - 2026-12-13
 
 ### 🐛 Fixed

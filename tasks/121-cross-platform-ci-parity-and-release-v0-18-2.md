@@ -57,9 +57,9 @@ Rette alle 5 krydsplatform-CI-fejl afdækket på `v0.18.1` (både observerede fe
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 — RED tests for TOML escapes & manifest-paritet (`RED`)**: `crates/xgauntlet-core/tests/config_engine_test.rs` verificerer `parse_str_list` og `to_toml()` roundtrip for `\"` og `\\` samt verbatim `'...'`-strenge; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.2`. Begge fejler før rettelse.
-- [ ] **AC2 — Krydsplatform rettelser på tværs af loader og tests (`GREEN`)**: `crates/xgauntlet-core/src/features/config/loader.rs` håndterer `\"` og `\\` korrekt; `cli_args_test.rs`, `rust_build_and_verification_dx_test.rs`, `gauntlet_runner_test.rs` og `task_108_human_only_bind_and_fallback_test.rs` retter `cmd.exe` `for /L`-præcedens, Windows-omdirigeringsstier, 85 %-timeout-margin og `\\?\`-normalisering før `git worktree add`.
-- [ ] **AC3 — Patch Release `v0.18.2` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.2`, roterer `CHANGELOG.md` (`[0.18.2] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.2`), arkiverer `tasks/120-fix-ci-matrix-and-release-v0-18-1.md`, og `xgauntlet check-release --strict`, `cargo test --workspace` samt `checkpoint --phase done` passerer uden `git push`.
+- [x] **AC1 — RED tests for TOML escapes & manifest-paritet (`RED`)**: `crates/xgauntlet-core/tests/config_engine_test.rs` verificerer `parse_str_list` og `to_toml()` roundtrip for `\"` og `\\` samt verbatim `'...'`-strenge; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.2`. Begge fejler før rettelse.
+- [x] **AC2 — Krydsplatform rettelser på tværs af loader og tests (`GREEN`)**: `crates/xgauntlet-core/src/features/config/loader.rs` håndterer `\"` og `\\` korrekt; `cli_args_test.rs`, `rust_build_and_verification_dx_test.rs`, `gauntlet_runner_test.rs` og `task_108_human_only_bind_and_fallback_test.rs` retter `cmd.exe` `for /L`-præcedens, Windows-omdirigeringsstier, 85 %-timeout-margin og `\\?\`-normalisering før `git worktree add`.
+- [x] **AC3 — Patch Release `v0.18.2` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.2`, roterer `CHANGELOG.md` (`[0.18.2] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.2`), arkiverer `tasks/120-fix-ci-matrix-and-release-v0-18-1.md`, og `xgauntlet check-release --strict`, `cargo test --workspace` samt `checkpoint --phase done` passerer uden `git push`.
 
 ---
 
