@@ -511,11 +511,25 @@ fn test_windows_cmd_invocations_do_not_embed_quoted_redirection() {
             .to_string();
 
         for (idx, line) in content.lines().enumerate() {
-            if (line.contains("echo x>>\\\"") || line.contains("echo x>>\""))
-                && !line.contains("%~dp0")
+            if line.contains("%~dp0") {
+                continue;
+            }
+            let has_escaped_cmd_c = line.contains(r#"\"cmd\""#)
+                && (line.contains(r#"\"/C\""#) || line.contains(r#"\"/c\""#));
+            let has_raw_cmd_c = line.contains(r#""cmd""#)
+                && (line.contains(r#""/C""#) || line.contains(r#""/c""#));
+            let has_embedded_quote_in_escaped_cmd =
+                has_escaped_cmd_c && line.contains(r#"\\\""#);
+            let has_embedded_quote_in_raw_cmd = has_raw_cmd_c && line.contains(r#"\""#);
+            let has_legacy_echo_redir =
+                line.contains(r#"echo x>>\""#) || line.contains(r#"echo x>>""#);
+
+            if has_embedded_quote_in_escaped_cmd
+                || has_embedded_quote_in_raw_cmd
+                || has_legacy_echo_redir
             {
                 violations.push(format!(
-                    "{rel}:{}: embedded-quote Windows redirection (`echo x>>\"...\"`) breaks under Rust Command::args escaping; write a sidecar `.cmd` script using `%~dp0` and invoke `[\"cmd\", \"/C\", \"call\", \"<script>\"]`",
+                    "{rel}:{}: embedded-quote Windows `cmd /C` invocation breaks under Rust Command::args escaping (`\\\"` is not unescaped by cmd.exe); write a sidecar `.cmd` script using `%~dp0` and invoke `['cmd', '/C', 'call', '<script>']`",
                     idx + 1
                 ));
             }

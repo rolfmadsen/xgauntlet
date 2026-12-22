@@ -33,11 +33,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 333 lineage entries (313 older anchored at `c1727b57d54d145b...`; full chain in `verification-report.json`).
+> Showing latest 20 of 334 lineage entries (314 older anchored at `96b337cbce22e71c...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-90637367` | `TDD Craftsman` | `GREEN` | `9063736` | `2026-12-13T15:31:52Z` | `VALID` |
 | `sess-7aa513c9` | `Software Engineer` | `DONE` | `7aa513c` | `2026-12-13T15:33:42Z` | `VALID` |
 | `sess-480c54ca` | `System Architect` | `SPEC` | `480c54c` | `2026-12-13T15:46:53Z` | `VALID` |
 | `sess-cdcaa104` | `TDD Craftsman` | `RED` | `cdcaa10` | `2026-12-13T15:47:28Z` | `VALID` |
@@ -57,17 +56,6 @@
 | `sess-1d54a69d` | `TDD Craftsman` | `RED` | `1d54a69` | `2026-12-22T10:38:50Z` | `VALID` |
 | `sess-b05b8a29` | `TDD Craftsman` | `GREEN` | `b05b8a2` | `2026-12-22T10:40:45Z` | `VALID` |
 | `sess-ff568bd8` | `Software Engineer` | `DONE` | `ff568bd` | `2026-12-22T10:43:13Z` | `VALID` |
-
----
-
-### 🧪 Test Provenance & Born-Green Verification
-
-| Test Identifier | Status | Baseline Failure Digest | Verified At |
-|---|---|---|---|
-| `test_ac1_summarize_failure_output_compacts_raw_cargo_logs` | `RedCheckpointVerified` | `0880f2787ce900b1...` | `2026-12-22T11:38:50+01:00` |
-| `test_ac1_inverse_preflight_stores_compact_summary_and_full_failure_digest` | `RedCheckpointVerified` | `0880f2787ce900b1...` | `2026-12-22T11:38:50+01:00` |
-| `test_ac1_pipeline_and_checkpoint_scope_test_provenance_to_current_task` | `RedCheckpointVerified` | `0880f2787ce900b1...` | `2026-12-22T11:38:50+01:00` |
-| `test_ac2_evidence_markdown_bounds_lineage_and_stays_under_150_lines_while_preserving_json_chain` | `RedCheckpointVerified` | `0880f2787ce900b1...` | `2026-12-22T11:38:50+01:00` |
-| `test_ac3_antigravity_pre_tool_use_fast_path_and_fail_closed_invariants` | `RedCheckpointVerified` | `0880f2787ce900b1...` | `2026-12-22T11:38:50+01:00` |
+| `sess-2a4ce8df` | `System Architect` | `SPEC` | `2a4ce8d` | `2026-12-22T10:47:58Z` | `VALID` |
 
 ---
