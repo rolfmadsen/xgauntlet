@@ -654,3 +654,90 @@ fn test_status_command_prints_compact_cockpit_snapshot() {
 
     let _ = std::fs::remove_dir_all(&ws);
 }
+
+#[test]
+fn test_verify_fail_fast_incomplete_allow_incomplete_opt_in_and_verify_active_env() {
+    let bin = env!("CARGO_BIN_EXE_xgauntlet");
+    let count = TEST_COUNTER.fetch_add(1, Ordering::Relaxed);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let sidecar = std::env::temp_dir().join(format!(
+        "xgauntlet_cli_t123_sidecar_{}_{count}_{nanos}",
+        std::process::id()
+    ));
+    std::fs::create_dir_all(&sidecar).unwrap();
+    let marker = sidecar.join("ran.txt");
+    let env_file = sidecar.join("env.txt");
+    let marker_s = marker.to_string_lossy().replace('\\', "/");
+    let env_s = env_file.to_string_lossy().replace('\\', "/");
+    let toml = if cfg!(windows) {
+        format!(
+            "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"probe\"\ncommand = [\"cmd\", \"/C\", \"echo ran > \\\"{marker_s}\\\" && echo %XGAUNTLET_VERIFY_ACTIVE% > \\\"{env_s}\\\"\"]\ntimeout_seconds = 10.0\n"
+        )
+    } else {
+        format!(
+            "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"probe\"\ncommand = [\"sh\", \"-c\", \"printf ran > '{marker_s}' && printf '%s' \\\"$XGAUNTLET_VERIFY_ACTIVE\\\" > '{env_s}'\"]\ntimeout_seconds = 10.0\n"
+        )
+    };
+    let ws = create_verify_test_workspace("t123_allow_incomplete", &toml, "- [ ] Pending criterion\n");
+
+    // 1. Default verify must fail fast without running layers
+    let out = Command::new(bin)
+        .env_remove("XGAUNTLET_VERIFY_ACTIVE")
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--workspace",
+            ws.to_str().unwrap(),
+        ])
+        .output()
+        .expect("failed to run xgauntlet verify");
+    assert!(!out.status.success());
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("[INCOMPLETE]"),
+        "expected [INCOMPLETE] on fail-fast verify, got:\n{stdout}"
+    );
+    assert!(
+        !marker.exists(),
+        "default verify must NOT run layers when task has unresolved criteria"
+    );
+
+    // 2. --allow-incomplete must run layers and inject XGAUNTLET_VERIFY_ACTIVE=1
+    let out_allow = Command::new(bin)
+        .env_remove("XGAUNTLET_VERIFY_ACTIVE")
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--allow-incomplete",
+            "--workspace",
+            ws.to_str().unwrap(),
+        ])
+        .output()
+        .expect("failed to run xgauntlet verify --allow-incomplete");
+    assert!(!out_allow.status.success());
+    let stdout_allow = String::from_utf8_lossy(&out_allow.stdout);
+    assert!(
+        stdout_allow.contains("[INCOMPLETE]"),
+        "expected [INCOMPLETE] with --allow-incomplete when criteria remain unchecked, got:\n{stdout_allow}"
+    );
+    assert!(
+        marker.exists(),
+        "--allow-incomplete must execute verification layers"
+    );
+    let captured_env = std::fs::read_to_string(&env_file)
+        .expect("env capture file should be written")
+        .trim()
+        .to_string();
+    assert_eq!(
+        captured_env, "1",
+        "verify must inject XGAUNTLET_VERIFY_ACTIVE=1 into layer env"
+    );
+
+    let _ = std::fs::remove_dir_all(&ws);
+    let _ = std::fs::remove_dir_all(&sidecar);
+}
