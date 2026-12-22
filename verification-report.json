@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "124-bounded-evidence-reports-and-pretooluse-matcher-hygiene",
     "task_title": "Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene",
-    "task_digest": "a72ec0d766399ea4d86b30fd2462b3871956debf75c35251302bb9cb83b1da73",
+    "task_digest": "c2dd164376fec893ae641747f0dbdff5766e8a95958416f5b45bd7ff2f5b3af1",
     "acceptance_criteria": [
       "**AC1 (Afgrænset `test_provenance` uden rå compiler-logs):** `verification-report.json` og `evidence.md` viser kun `test_provenance` for den aktuelle task (eller seneste N) og erstatter store rå `cargo`-logs i `failure_output` med kort 1-linjes summary + `failure_digest`.",
       "**AC2 (Kompakt `evidence.md` & begrænset lineage-visning):** `evidence.md` renderer kun de seneste N lineage-entries (mens kryptografisk kædeintegritet bevares i JSON eller via anchor), så `evidence.md` forbliver kompakt (<150 linjer) i langlivede repos.",
@@ -16,19 +16,19 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "bde138ff4d189cec28621ce5d42fc8da78985a704a286e98753d2daff19248cd",
+    "source_content_digest": "bb4520ea6d01517eb7454d45007ea7aeecb79834b67788aa1050dfb28f9e800c",
     "source_manifest_digest_pre": "30678b04f41318eaf29fb2626dea6d2a735c487ee80c200785cc92fae6610d77",
-    "source_manifest_digest_post": "30678b04f41318eaf29fb2626dea6d2a735c487ee80c200785cc92fae6610d77",
+    "source_manifest_digest_post": "2af6628ebed1ef55bb247bc47a58ec9886cc0f7eb0692c20a7bf21afd3cfb3e2",
     "config_digest": "20e5440f5cdcb20ecc58c72b0b45d7f4fde408e4284f7e7f75e4340d88ba57fb",
-    "task_digest": "a72ec0d766399ea4d86b30fd2462b3871956debf75c35251302bb9cb83b1da73",
+    "task_digest": "c2dd164376fec893ae641747f0dbdff5766e8a95958416f5b45bd7ff2f5b3af1",
     "policy_digest": "b5055b4f2955c0843684f889512204505ff45743f9988540ffa979fc439f590a",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 390,
     "vcs": {
       "type": "git",
-      "head": "b05b8a2",
-      "commit": "b05b8a2",
-      "is_dirty": true
+      "head": "ff568bd",
+      "commit": "ff568bd",
+      "is_dirty": false
     }
   },
   "execution_metadata": {
@@ -65,7 +65,7 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.6918201480000001,
+      "duration_seconds": 1.691820148,
       "optional": false,
       "passed": true,
       "log_digest": "b617be6ec3259b45d0a2b5ec1f1f2ad3413549fa683fecdf5c91edd51de15b4d"
@@ -2776,6 +2776,14 @@
         "commit_oid": "b05b8a29bebf10a091db6907853093da1a263d79",
         "timestamp": "2026-12-22T10:40:45Z",
         "digest": "22b99f955d506276b8e44abc9809b8719299059556ea1baedf92816194e18a81"
+      },
+      {
+        "session_nonce": "sess-ff568bd8",
+        "role": "Software Engineer",
+        "phase": "DONE",
+        "commit_oid": "ff568bd888df1c06ca1c46be75b7fed96715d1a6",
+        "timestamp": "2026-12-22T10:43:13Z",
+        "digest": "8da27dddb5259531926a49bc1c45335b3c3eae9ce447959548885a1c1d423cb7"
       }
     ]
   },
@@ -2786,7 +2794,7 @@
       "failure_digest": "0880f2787ce900b10bcf3b1e4049352146c8915f6ca52f660beaf3a439df9c61",
       "verified_at": "2026-12-22T11:38:50+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "124-bounded-evidence-reports-and-pretooluse-matcher-hygiene"
+      "task_id": "124"
     },
     {
       "test_identifier": "test_ac1_inverse_preflight_stores_compact_summary_and_full_failure_digest",
@@ -2794,7 +2802,7 @@
       "failure_digest": "0880f2787ce900b10bcf3b1e4049352146c8915f6ca52f660beaf3a439df9c61",
       "verified_at": "2026-12-22T11:38:50+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "124-bounded-evidence-reports-and-pretooluse-matcher-hygiene"
+      "task_id": "124"
     },
     {
       "test_identifier": "test_ac1_pipeline_and_checkpoint_scope_test_provenance_to_current_task",
@@ -2802,7 +2810,7 @@
       "failure_digest": "0880f2787ce900b10bcf3b1e4049352146c8915f6ca52f660beaf3a439df9c61",
       "verified_at": "2026-12-22T11:38:50+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "124-bounded-evidence-reports-and-pretooluse-matcher-hygiene"
+      "task_id": "124"
     },
     {
       "test_identifier": "test_ac2_evidence_markdown_bounds_lineage_and_stays_under_150_lines_while_preserving_json_chain",
@@ -2810,7 +2818,7 @@
       "failure_digest": "0880f2787ce900b10bcf3b1e4049352146c8915f6ca52f660beaf3a439df9c61",
       "verified_at": "2026-12-22T11:38:50+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "124-bounded-evidence-reports-and-pretooluse-matcher-hygiene"
+      "task_id": "124"
     },
     {
       "test_identifier": "test_ac3_antigravity_pre_tool_use_fast_path_and_fail_closed_invariants",
@@ -2818,7 +2826,7 @@
       "failure_digest": "0880f2787ce900b10bcf3b1e4049352146c8915f6ca52f660beaf3a439df9c61",
       "verified_at": "2026-12-22T11:38:50+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "124-bounded-evidence-reports-and-pretooluse-matcher-hygiene"
+      "task_id": "124"
     }
   ]
 }

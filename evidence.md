@@ -4,10 +4,10 @@
 **Task Title**: Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `30678b04f41318eaf29fb2626dea6d2a735c487ee80c200785cc92fae6610d77`  
+**Source Manifest Digest**: `2af6628ebed1ef55bb247bc47a58ec9886cc0f7eb0692c20a7bf21afd3cfb3e2`  
 **Timestamp**: `2026-12-22T10:42:44Z`  
-**Head**: `b05b8a2`  
-**Commit**: `b05b8a2`  
+**Head**: `ff568bd`  
+**Commit**: `ff568bd`  
 
 ## Acceptance Criteria
 
@@ -33,11 +33,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 332 lineage entries (312 older anchored at `16942414ac56db73...`; full chain in `verification-report.json`).
+> Showing latest 20 of 333 lineage entries (313 older anchored at `c1727b57d54d145b...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-0eb13097` | `TDD Craftsman` | `RED` | `0eb1309` | `2026-12-13T15:28:56Z` | `VALID` |
 | `sess-90637367` | `TDD Craftsman` | `GREEN` | `9063736` | `2026-12-13T15:31:52Z` | `VALID` |
 | `sess-7aa513c9` | `Software Engineer` | `DONE` | `7aa513c` | `2026-12-13T15:33:42Z` | `VALID` |
 | `sess-480c54ca` | `System Architect` | `SPEC` | `480c54c` | `2026-12-13T15:46:53Z` | `VALID` |
@@ -57,6 +56,7 @@
 | `sess-76a88992` | `System Architect` | `SPEC` | `76a8899` | `2026-12-22T10:38:23Z` | `VALID` |
 | `sess-1d54a69d` | `TDD Craftsman` | `RED` | `1d54a69` | `2026-12-22T10:38:50Z` | `VALID` |
 | `sess-b05b8a29` | `TDD Craftsman` | `GREEN` | `b05b8a2` | `2026-12-22T10:40:45Z` | `VALID` |
+| `sess-ff568bd8` | `Software Engineer` | `DONE` | `ff568bd` | `2026-12-22T10:43:13Z` | `VALID` |
 
 ---
 
