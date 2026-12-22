@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 128: Sync Public README, NPM CLI README, TDD Skill & CHANGELOG"
 description: "Opdater README.md, packages/cli/README.md (byte-paritet), CHANGELOG.md [Unreleased], tdd/SKILL.md og spec.md for ændringerne i Tasks 116 og 123–127 samt ADR 0015."
-status: active
+status: done
 intent: enhancement
 feature: release
 spec_ref: "specs/release.md"
@@ -24,7 +24,7 @@ test_refs:
 
 # Task 128: Sync Public README, NPM CLI README, TDD Skill & CHANGELOG
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-12-22`
 
@@ -38,9 +38,9 @@ Opdatere de brugervendte og procesorienterede dokumenter (`README.md`, `packages
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 (RED regressions-test):** `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` afviser forældet `--diagnostics-json` i `README.md`/`packages/cli/README.md` og kræver dokumentation for `--allow-incomplete`, `XGAUNTLET_VERIFY_ACTIVE=1`, `ADR 0015` samt `CHANGELOG.md`-dækning af Tasks 116, 123, 124, 126 og 127.
-- [ ] **AC2 (`README.md` & `packages/cli/README.md` byte-paritet):** `README.md` opdateres for Tasks 123–124 (CLI-flag, fail-fast `[INCOMPLETE]`, `XGAUNTLET_VERIFY_ACTIVE=1`, atomisk pre-stage scope-tjek, shift-left `check-architecture`, afgrænset evidens og Antigravity fast-path) samt `ADR 0015`, og `packages/cli/README.md` synkroniseres byte-for-byte.
-- [ ] **AC3 (`CHANGELOG.md` `[Unreleased]`, `tdd/SKILL.md` & `spec.md`):** `CHANGELOG.md` dokumenterer Tasks 116 og 123–127 under `## [Unreleased]` uden versionsbump eller ændring i frigivne sektioner; `.agents/plugins/xgauntlet/skills/tdd/SKILL.md` og `spec.md` opdateres konsistent.
+- [x] **AC1 (RED regressions-test):** `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` afviser forældet `--diagnostics-json` i `README.md`/`packages/cli/README.md` og kræver dokumentation for `--allow-incomplete`, `XGAUNTLET_VERIFY_ACTIVE=1`, `ADR 0015` samt `CHANGELOG.md`-dækning af Tasks 116, 123, 124, 126 og 127.
+- [x] **AC2 (`README.md` & `packages/cli/README.md` byte-paritet):** `README.md` opdateres for Tasks 123–124 (CLI-flag, fail-fast `[INCOMPLETE]`, `XGAUNTLET_VERIFY_ACTIVE=1`, atomisk pre-stage scope-tjek, shift-left `check-architecture`, afgrænset evidens og Antigravity fast-path) samt `ADR 0015`, og `packages/cli/README.md` synkroniseres byte-for-byte.
+- [x] **AC3 (`CHANGELOG.md` `[Unreleased]`, `tdd/SKILL.md` & `spec.md`):** `CHANGELOG.md` dokumenterer Tasks 116 og 123–127 under `## [Unreleased]` uden versionsbump eller ændring i frigivne sektioner; `.agents/plugins/xgauntlet/skills/tdd/SKILL.md` og `spec.md` opdateres konsistent.
 
 ---
 
@@ -56,6 +56,7 @@ Opdatere de brugervendte og procesorienterede dokumenter (`README.md`, `packages
 ## 📝 Revisions
 
 - 2026-12-22: Oprettet opgavepakke for dokumentations- og changelog-synkronisering (Tasks 116, 123–127 og ADR 0015).
+- 2026-12-22: Tilføjet regressions-test (`RED` `169750f`), opdateret `README.md`, `packages/cli/README.md`, `CHANGELOG.md`, `tdd/SKILL.md` og `spec.md` (`GREEN` `3c35102`), og afkrydset AC1–AC3 før fuld `verify`.
 
 ---
 

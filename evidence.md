@@ -1,19 +1,19 @@
 # Verification Report
 
-**Task ID**: `127-upgrade-github-actions-to-node24-runtime`  
-**Task Title**: Task 127: Upgrade GitHub Actions to Node 24 Runtime  
+**Task ID**: `128-sync-public-docs-and-changelog`  
+**Task Title**: Task 128: Sync Public README, NPM CLI README, TDD Skill & CHANGELOG  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `e59bc1583302c6d60f6947bda44a7cea2a2970b762d3b01ee0eaba90ea16a23a`  
-**Timestamp**: `2026-12-22T11:24:37Z`  
-**Head**: `6189932`  
-**Commit**: `6189932`  
+**Source Manifest Digest**: `3056cc3bc811c546337dec1d1ed416b7dd74e08d004269202cf1358c1b297371`  
+**Timestamp**: `2026-12-22T11:36:52Z`  
+**Head**: `3c35102`  
+**Commit**: `3c35102`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 — RED regressions-tjek:** `cross_platform_ci_parity_test.rs` (`test_github_workflows_avoid_deprecated_node20_actions`) og `packages/cli/test/workflow_billing.test.js` (`AC5`) afviser `actions/checkout@v4`, `actions/setup-node@v4` og `Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0`.
-- [x] **AC2 — Node 24-native workflow-opgradering:** `ci.yml` og `release.yml` opgraderes til `actions/checkout@v6`, `actions/setup-node@v6` (`node-version: 22`) og SHA-pinned `Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3`, mens `upload-artifact`, `download-artifact`, `attest` og `softprops/action-gh-release` forbliver urørte.
-- [x] **AC3 — Fuld verifikation:** `cargo test -p xgauntlet-core --test cross_platform_ci_parity_test`, `npm test --workspaces` og `xgauntlet verify --task 127` består alle obligatoriske lag.
+- [x] **AC1 (RED regressions-test):** `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` afviser forældet `--diagnostics-json` i `README.md`/`packages/cli/README.md` og kræver dokumentation for `--allow-incomplete`, `XGAUNTLET_VERIFY_ACTIVE=1`, `ADR 0015` samt `CHANGELOG.md`-dækning af Tasks 116, 123, 124, 126 og 127.
+- [x] **AC2 (`README.md` & `packages/cli/README.md` byte-paritet):** `README.md` opdateres for Tasks 123–124 (CLI-flag, fail-fast `[INCOMPLETE]`, `XGAUNTLET_VERIFY_ACTIVE=1`, atomisk pre-stage scope-tjek, shift-left `check-architecture`, afgrænset evidens og Antigravity fast-path) samt `ADR 0015`, og `packages/cli/README.md` synkroniseres byte-for-byte.
+- [x] **AC3 (`CHANGELOG.md` `[Unreleased]`, `tdd/SKILL.md` & `spec.md`):** `CHANGELOG.md` dokumenterer Tasks 116 og 123–127 under `## [Unreleased]` uden versionsbump eller ændring i frigivne sektioner; `.agents/plugins/xgauntlet/skills/tdd/SKILL.md` og `spec.md` opdateres konsistent.
 
 ---
 
@@ -21,23 +21,22 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.391s` |
-| `format` | `PASSED` | `0` | `0.348s` |
-| `lint` | `PASSED` | `0` | `0.286s` |
-| `unit` | `PASSED` | `0` | `86.363s` |
-| `npm` | `PASSED` | `0` | `1.133s` |
-| `invariants` | `PASSED` | `0` | `0.181s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.015s` |
+| `architecture` | `PASSED` | `0` | `0.375s` |
+| `format` | `PASSED` | `0` | `0.349s` |
+| `lint` | `PASSED` | `0` | `1.651s` |
+| `unit` | `PASSED` | `0` | `89.897s` |
+| `npm` | `PASSED` | `0` | `1.195s` |
+| `invariants` | `PASSED` | `0` | `0.270s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.012s` |
 
 ---
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 347 lineage entries (327 older anchored at `ab9d939a9e53fdc4...`; full chain in `verification-report.json`).
+> Showing latest 20 of 348 lineage entries (328 older anchored at `7bd9a89e0c22362a...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-13313c35` | `TDD Craftsman` | `GREEN` | `13313c3` | `2026-12-22T10:22:33Z` | `VALID` |
 | `sess-cb62695a` | `Software Engineer` | `DONE` | `cb62695` | `2026-12-22T10:28:33Z` | `VALID` |
 | `sess-76a88992` | `System Architect` | `SPEC` | `76a8899` | `2026-12-22T10:38:23Z` | `VALID` |
 | `sess-1d54a69d` | `TDD Craftsman` | `RED` | `1d54a69` | `2026-12-22T10:38:50Z` | `VALID` |
@@ -57,6 +56,7 @@
 | `sess-6189932b` | `Software Engineer` | `DONE` | `6189932` | `2026-12-22T11:24:50Z` | `VALID` |
 | `sess-7cc70aab` | `System Architect` | `SPEC` | `7cc70aa` | `2026-12-22T11:34:34Z` | `VALID` |
 | `sess-169750fb` | `TDD Craftsman` | `RED` | `169750f` | `2026-12-22T11:34:45Z` | `VALID` |
+| `sess-3c351020` | `TDD Craftsman` | `GREEN` | `3c35102` | `2026-12-22T11:35:08Z` | `VALID` |
 
 ---
 
