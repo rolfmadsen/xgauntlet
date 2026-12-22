@@ -16,7 +16,9 @@ use xgauntlet_core::features::evidence::{
     SessionLineageTrail, VerificationReport, MAX_MARKDOWN_LINEAGE_ENTRIES,
     MAX_MARKDOWN_PROVENANCE_ENTRIES,
 };
-use xgauntlet_core::features::gauntlet::{execute_gauntlet_pipeline, GauntletOptions, LayerDefinition};
+use xgauntlet_core::features::gauntlet::{
+    execute_gauntlet_pipeline, GauntletOptions, LayerDefinition,
+};
 use xgauntlet_core::features::plugin::get_embedded_hooks_manifest;
 
 static TEST_COUNTER: AtomicU64 = AtomicU64::new(1);
@@ -59,7 +61,12 @@ fn init_git_repo(path: &Path) {
         .args(["init", "-b", "main"])
         .current_dir(path)
         .output()
-        .or_else(|_| Command::new("git").args(["init"]).current_dir(path).output());
+        .or_else(|_| {
+            Command::new("git")
+                .args(["init"])
+                .current_dir(path)
+                .output()
+        });
     let _ = Command::new("git")
         .args(["config", "user.name", "Test Craftsman"])
         .current_dir(path)
@@ -89,7 +96,9 @@ fn git_commit_all(path: &Path, msg: &str) {
 fn test_ac1_summarize_failure_output_compacts_raw_cargo_logs() {
     let mut lines = Vec::new();
     for i in 0..195 {
-        lines.push(format!("   Compiling crate_{i} v0.1.0 (/path/to/crate_{i})"));
+        lines.push(format!(
+            "   Compiling crate_{i} v0.1.0 (/path/to/crate_{i})"
+        ));
     }
     lines.push("   Checking xgauntlet-core v0.1.0".to_string());
     lines.push("error[E0425]: cannot find value `missing_symbol` in this scope".to_string());
@@ -102,8 +111,14 @@ fn test_ac1_summarize_failure_output_compacts_raw_cargo_logs() {
     let summary = summarize_failure_output(&raw_log, Some(101));
 
     assert!(!summary.is_empty());
-    assert!(!summary.contains('\n'), "summary must be single-line: {summary}");
-    assert!(!summary.contains('\r'), "summary must not contain CR: {summary}");
+    assert!(
+        !summary.contains('\n'),
+        "summary must be single-line: {summary}"
+    );
+    assert!(
+        !summary.contains('\r'),
+        "summary must not contain CR: {summary}"
+    );
     assert!(
         summary.chars().count() <= MAX_PROVENANCE_SUMMARY_CHARS,
         "summary length {} exceeds {}: {summary}",
@@ -170,8 +185,16 @@ command = ["sh", "-c", "cat fail_script.txt >&2; exit 1"]
     assert_eq!(evidences.len(), 1);
     let ev = &evidences[0];
     assert_eq!(ev.status, TestProvenanceStatus::InversePreflightVerified);
-    assert!(!ev.failure_output.contains('\n'), "got: {}", ev.failure_output);
-    assert!(!ev.failure_output.contains('\r'), "got: {}", ev.failure_output);
+    assert!(
+        !ev.failure_output.contains('\n'),
+        "got: {}",
+        ev.failure_output
+    );
+    assert!(
+        !ev.failure_output.contains('\r'),
+        "got: {}",
+        ev.failure_output
+    );
     assert!(
         ev.failure_output.chars().count() <= MAX_PROVENANCE_SUMMARY_CHARS,
         "summary too long: {}",
@@ -268,7 +291,11 @@ Test
         save_evidence: true,
         layers: Some(vec![LayerDefinition::new(
             "check",
-            vec!["git".to_string(), "rev-parse".to_string(), "HEAD".to_string()],
+            vec![
+                "git".to_string(),
+                "rev-parse".to_string(),
+                "HEAD".to_string(),
+            ],
         )]),
         allow_incomplete: false,
     };
@@ -357,7 +384,10 @@ fn test_ac2_evidence_markdown_bounds_lineage_and_stays_under_150_lines_while_pre
         "evidence.md must remain <150 lines, got {line_count}"
     );
 
-    assert!(md.contains("`sess-349`"), "latest lineage entry must appear");
+    assert!(
+        md.contains("`sess-349`"),
+        "latest lineage entry must appear"
+    );
     assert!(
         !md.contains("`sess-000`"),
         "oldest lineage entry must be omitted from markdown"
@@ -371,7 +401,10 @@ fn test_ac2_evidence_markdown_bounds_lineage_and_stays_under_150_lines_while_pre
         "markdown must include preceding chain anchor digest prefix '{anchor_prefix}'"
     );
 
-    assert!(md.contains("`test_prov_59`"), "latest provenance entry must appear");
+    assert!(
+        md.contains("`test_prov_59`"),
+        "latest provenance entry must appear"
+    );
     assert!(
         !md.contains("`test_prov_00`"),
         "oldest provenance entry must be omitted when exceeding {MAX_MARKDOWN_PROVENANCE_ENTRIES}"
@@ -432,12 +465,18 @@ fn test_ac3_antigravity_pre_tool_use_fast_path_and_fail_closed_invariants() {
     }
 
     for (tool, args) in [
-        ("run_command", serde_json::json!({ "CommandLine": "rm -rf /" })),
+        (
+            "run_command",
+            serde_json::json!({ "CommandLine": "rm -rf /" }),
+        ),
         ("write_file", serde_json::json!({ "Path": "src/main.rs" })),
         ("edit_file", serde_json::json!({ "Path": "src/main.rs" })),
         ("write_to_file", serde_json::json!({ "TargetFile": "a.rs" })),
         ("read_file", serde_json::json!({ "Path": "/etc/passwd" })),
-        ("view_file", serde_json::json!({ "AbsolutePath": "/etc/passwd" })),
+        (
+            "view_file",
+            serde_json::json!({ "AbsolutePath": "/etc/passwd" }),
+        ),
         ("manage_task", serde_json::json!({ "Action": "send_input" })),
         ("manage_task", serde_json::json!({})),
         ("invoke_subagent", serde_json::json!({ "TypeName": "self" })),
@@ -465,13 +504,22 @@ fn test_ac3_antigravity_pre_tool_use_fast_path_and_fail_closed_invariants() {
     // Mutating, send_input, traversal read_file, and unknown tools remain denied (fail-closed)
     for denied in [
         make_payload("write_file", serde_json::json!({ "Path": "src/lib.rs" })),
-        make_payload("run_command", serde_json::json!({ "CommandLine": "rm -rf /" })),
+        make_payload(
+            "run_command",
+            serde_json::json!({ "CommandLine": "rm -rf /" }),
+        ),
         make_payload("manage_task", serde_json::json!({ "Action": "send_input" })),
-        make_payload("read_file", serde_json::json!({ "Path": "../../etc/passwd" })),
+        make_payload(
+            "read_file",
+            serde_json::json!({ "Path": "../../etc/passwd" }),
+        ),
         make_payload("unknown_tool", serde_json::json!({})),
     ] {
         let (d_code, d_out) = adapter.handle_hook(missing_ws, &denied.to_string());
-        assert_ne!(d_code, 0, "expected fail-closed deny for {denied}, got: {d_out}");
+        assert_ne!(
+            d_code, 0,
+            "expected fail-closed deny for {denied}, got: {d_out}"
+        );
         assert!(!adapter.evaluate_invocation(missing_ws, &denied).allowed);
     }
 }

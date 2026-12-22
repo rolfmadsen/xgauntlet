@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene"
 description: "Afgræns test_provenance i verification-report.json og evidence.md til aktuel task uden rå compiler-logs, begræns lineage-visning i evidence.md, og optimér PreToolUse hook-matcher for read-only/UI-tools."
-status: active
+status: done
 intent: enhancement
 feature: gauntlet
 spec_ref: "specs/gauntlet.md"
@@ -25,7 +25,7 @@ test_refs:
 
 # Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-12-22`
 
@@ -33,9 +33,9 @@ test_refs:
 Forhindre ubegrænset vækst i `verification-report.json` og `evidence.md` (observeret i Kant: 5.709 linjer / 333 KB JSON + 797 linjer / 96 KB Markdown inkl. rå 400-linjers `cargo`-logs) samt reducere unødvendige `PreToolUse` process-spawns på rene read-only/UI-tools.
 
 ## 📋 Acceptance Criteria
-- [ ] **AC1 (Afgrænset `test_provenance` uden rå compiler-logs):** `verification-report.json` og `evidence.md` viser kun `test_provenance` for den aktuelle task (eller seneste N) og erstatter store rå `cargo`-logs i `failure_output` med kort 1-linjes summary + `failure_digest`.
-- [ ] **AC2 (Kompakt `evidence.md` & begrænset lineage-visning):** `evidence.md` renderer kun de seneste N lineage-entries (mens kryptografisk kædeintegritet bevares i JSON eller via anchor), så `evidence.md` forbliver kompakt (<150 linjer) i langlivede repos.
-- [ ] **AC3 (PreToolUse hook-effektivitet & workspace-hygiejne):** Indsnævr `PreToolUse`-matcher i `.agents/plugins/xgauntlet/hooks.json` (hvis harness understøtter det) eller indfør dokumenteret fast-path for read-only/UI-tools.
+- [x] **AC1 (Afgrænset `test_provenance` uden rå compiler-logs):** `verification-report.json` og `evidence.md` viser kun `test_provenance` for den aktuelle task (eller seneste N) og erstatter store rå `cargo`-logs i `failure_output` med kort 1-linjes summary + `failure_digest`.
+- [x] **AC2 (Kompakt `evidence.md` & begrænset lineage-visning):** `evidence.md` renderer kun de seneste N lineage-entries (mens kryptografisk kædeintegritet bevares i JSON eller via anchor), så `evidence.md` forbliver kompakt (<150 linjer) i langlivede repos.
+- [x] **AC3 (PreToolUse hook-effektivitet & workspace-hygiejne):** Indsnævr `PreToolUse`-matcher i `.agents/plugins/xgauntlet/hooks.json` (hvis harness understøtter det) eller indfør dokumenteret fast-path for read-only/UI-tools.
 
 ## 🚫 Must NOT
 - Må IKKE bryde kryptografisk hash-kædeintegritet for `SessionLineageTrail`.
@@ -46,6 +46,7 @@ Forhindre ubegrænset vækst i `verification-report.json` og `evidence.md` (obse
 ## 📝 Revisions
 - 2026-12-22: Oprettet som `DRAFT`-opgavepakke på baggrund af audit af Kant-repoets `verification-report.json` (333 KB) / `evidence.md` (96 KB) og `hooks.json`.
 - 2026-12-22: Aktiveret som `ACTIVE` og udvidet `scope` til at dække `gauntlet/pipeline.rs`, `adapters/antigravity/mod.rs`, `.agents/hooks.json`, `specs/gauntlet.md` og `specs/adapters.md`.
+- 2026-12-22: Implementeret AC1–AC3 (`SPEC` `76a8899`, `RED` `1d54a69`, `GREEN` `b05b8a2`), opdateret `specs/gauntlet.md` og `specs/adapters.md`, og afkrydset alle 3 acceptkriterier før fuld `verify`.
 
 ## 🧪 Verifikation
 - `cargo run -p xgauntlet-cli -- check-spec -t 124`

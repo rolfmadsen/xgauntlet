@@ -44,9 +44,7 @@ pub fn same_task_id(a: &str, b: &str) -> bool {
     }
     let a_prefix = a.split('-').next().unwrap_or("");
     let b_prefix = b.split('-').next().unwrap_or("");
-    !a_prefix.is_empty()
-        && a_prefix == b_prefix
-        && a_prefix.chars().all(|c| c.is_ascii_digit())
+    !a_prefix.is_empty() && a_prefix == b_prefix && a_prefix.chars().all(|c| c.is_ascii_digit())
 }
 
 fn collapse_whitespace(input: &str) -> String {
@@ -69,7 +67,10 @@ fn truncate_chars(text: &str, max_chars: usize) -> String {
 pub fn summarize_failure_output(raw_output: &str, exit_code: Option<i32>) -> String {
     let trimmed = raw_output.trim();
     if trimmed.is_empty() {
-        return format!("Test layer failed with exit code {}", exit_code.unwrap_or(1));
+        return format!(
+            "Test layer failed with exit code {}",
+            exit_code.unwrap_or(1)
+        );
     }
 
     let lines: Vec<&str> = trimmed.lines().collect();
@@ -85,7 +86,12 @@ pub fn summarize_failure_output(raw_output: &str, exit_code: Option<i32>) -> Str
         .iter()
         .map(|l| l.trim())
         .find(|l| !l.is_empty() && DIAGNOSTIC_MARKERS.iter().any(|m| l.contains(m)))
-        .or_else(|| lines.iter().map(|l| l.trim()).find(|l| !l.is_empty() && !is_noisy(l)))
+        .or_else(|| {
+            lines
+                .iter()
+                .map(|l| l.trim())
+                .find(|l| !l.is_empty() && !is_noisy(l))
+        })
         .or_else(|| lines.iter().map(|l| l.trim()).find(|l| !l.is_empty()))
         .unwrap_or(trimmed);
 
@@ -111,7 +117,10 @@ pub fn summarize_failure_output(raw_output: &str, exit_code: Option<i32>) -> Str
 /// Ensures a provenance entry has a SHA-256 `failure_digest` and a bounded single-line `failure_output`.
 pub fn compact_provenance_entry(entry: &mut TestProvenanceEvidence) {
     if entry.failure_digest.is_empty() && !entry.failure_output.is_empty() {
-        entry.failure_digest = format!("{:x}", Sha256::digest(entry.failure_output.trim().as_bytes()));
+        entry.failure_digest = format!(
+            "{:x}",
+            Sha256::digest(entry.failure_output.trim().as_bytes())
+        );
     }
     if entry.failure_output.contains('\n')
         || entry.failure_output.contains('\r')
