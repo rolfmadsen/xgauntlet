@@ -26,15 +26,14 @@ Den indre løkke `[RED ➔ GREEN ➔ REFACTOR]` er **100% autonom**:
 Når en rød accepttest er skrevet og preflight-verificeret via `xgauntlet checkpoint --phase red`, må agenten **IKKE** standse op eller afvente brugergodkendelse. Agenten overgår umiddelbart til GREEN fasen i én sammenhængende eksekvering, da den mekaniske preflight og det atomiske Git-commit allerede garanterer sikkerhed og tilbagerulning.
 
 ### 1. SPEC Checkpoint
-Når opgaven er godkendt af brugeren og valideret via `check-spec`:
+Når opgaven er godkendt af brugeren og valideret via `check-spec`, køres checkpoint med `BypassSandbox: true` (skriver til `.git/index.lock`):
 ```bash
-git commit -m "task(<id>): initialize task specification and criteria"
+xgauntlet checkpoint --phase spec
 ```
 
 ### 2. RED Fase (Skriv den fejlede accepttest først)
 - Skriv nye accepttests i den dedikerede testfil defineret under `test_refs` (IKKE i en monolitisk test-god-fil).
-- Kør testen og **bevis**, at den fejler med den forventede årsag.
-- Udfør lokalt checkpoint (der automatisk validerer preflight og committer):
+- Kør lokalt checkpoint med `BypassSandbox: true` (preflight beviser automatisk RED-fejlen — undgå unødig ekstra manuel `cargo test`-kørsel lige før):
 ```bash
 xgauntlet checkpoint --phase red
 ```
@@ -43,18 +42,18 @@ xgauntlet checkpoint --phase red
 ### 3. GREEN Fase (Minimal implementation)
 - Skriv den *minimale* mængde produktionskode, der får testen til at passere.
 - Hold dig strengt inden for opgavens deklarerede `scope: [...]`.
-- Verificer at alle tests passerer.
-- Udfør lokalt checkpoint:
+- Verificer at alle scoped tests passerer.
+- Udfør lokalt checkpoint med `BypassSandbox: true`:
 ```bash
 xgauntlet checkpoint --phase green
 ```
 
-### 4. REFACTOR Fase (Oprydning uden adfærdsændring)
+### 4. REFACTOR & DONE Fase (Oprydning & Forsegling uden spild-loops)
 - Refaktorer for læsbarhed, modularitet, typesikkerhed og fjernelse af duplikering.
-- Sørg for at ingen filer overstiger `max_file_lines` (800 linjer).
-- Sørg for at ingen rå styling eller forbudte tokens sniger sig ind.
-- Kør testene igen for at bevise, at refaktoreringen ikke brød eksisterende adfærd.
-- Udfør lokalt checkpoint:
+- Overhold både `max_file_lines` (`<= 800` linjer) og `StructuralGodFileDetected`-grænserne (`production_sloc <= 400`, `fan-out <= 10`, `cohesion_clusters <= 3`).
+- Kør `xgauntlet verify` (undgå redundant manuel `cargo clippy` / `xgauntlet check-spec` lige før `verify`, da de allerede er konfigurerede lag i `gauntlet.toml`), og afkryds `- [x]` i opgavefilen før `verify` for at undgå `[INCOMPLETE]`.
+- Udfør `REFACTOR`-checkpoint ved behov og afslut med `xgauntlet checkpoint --phase done` (`BypassSandbox: true`): **redigér IKKE `status: done` manuelt først** (`checkpoint --phase done` sætter selv `status: done` og printer handoff-kortet — kald ikke `xgauntlet handoff` bagefter).
+- **Handoff-grænse ved mætning**: Hvis `Session` er `🔴 Saturated` eller `🚨 Critical`, må næste opgave IKKE påbegyndes i samme session. Afslut igangværende atomiske checkpoint og overdrag rent via `xgauntlet handoff` (mid-task pause) eller `xgauntlet checkpoint --phase done`.
 ```bash
 xgauntlet checkpoint --phase refactor
 ```

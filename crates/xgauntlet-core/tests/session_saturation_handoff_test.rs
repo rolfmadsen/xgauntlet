@@ -329,12 +329,24 @@ fn test_ac3_cockpit_freshness_respects_verified_task_digest_and_exempts_draft_ta
     init_git_repo(ws);
     fs::create_dir_all(ws.join("crates/demo")).unwrap();
     fs::write(ws.join("crates/demo/lib.rs"), "pub fn ok() {}\n").unwrap();
-    write_task(ws, "116-demo", "active", &["crates/demo/**"], &["- [ ] AC1"]);
+    write_task(
+        ws,
+        "116-demo",
+        "active",
+        &["crates/demo/**"],
+        &["- [ ] AC1"],
+    );
     git_ok(ws, &["add", "."]);
     git_ok(ws, &["commit", "-m", "feat(116): base"]);
 
     // Mark AC1 checked in tasks/116-demo.md (working tree now has dirty task file)
-    write_task(ws, "116-demo", "active", &["crates/demo/**"], &["- [x] AC1"]);
+    write_task(
+        ws,
+        "116-demo",
+        "active",
+        &["crates/demo/**"],
+        &["- [x] AC1"],
+    );
     let head_oid = git_ok(ws, &["rev-parse", "HEAD"]);
     let manifest = compute_workspace_manifest(ws, None).expect("compute manifest");
 
@@ -386,7 +398,13 @@ fn test_ac3_cockpit_freshness_respects_verified_task_digest_and_exempts_draft_ta
     );
 
     // Queued draft task in tasks/*.md must NOT trigger false OOS dirty warnings
-    write_task(ws, "123-queued-draft", "draft", &["crates/**"], &["- [ ] Draft"]);
+    write_task(
+        ws,
+        "123-queued-draft",
+        "draft",
+        &["crates/**"],
+        &["- [ ] Draft"],
+    );
     let hygiene = evaluate_scope_hygiene(
         &["crates/demo/**".to_string()],
         &[],
@@ -495,8 +513,9 @@ fn test_ac4_state_aware_handoff_and_governance_directives() {
         .to_path_buf();
     let agents_md = fs::read_to_string(repo_root.join(".agents/plugins/xgauntlet/rules/AGENTS.md"))
         .expect("read AGENTS.md");
-    let tdd_md = fs::read_to_string(repo_root.join(".agents/plugins/xgauntlet/skills/tdd/SKILL.md"))
-        .expect("read tdd SKILL.md");
+    let tdd_md =
+        fs::read_to_string(repo_root.join(".agents/plugins/xgauntlet/skills/tdd/SKILL.md"))
+            .expect("read tdd SKILL.md");
     let spec_md =
         fs::read_to_string(repo_root.join(".agents/plugins/xgauntlet/skills/spec/SKILL.md"))
             .expect("read spec SKILL.md");

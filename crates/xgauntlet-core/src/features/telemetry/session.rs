@@ -23,8 +23,10 @@ pub enum SessionHealthStatus {
     Optimal,
     /// 11–18 turns: Maturing context window, approaching attention dilution threshold.
     Aging,
-    /// >18 turns: Saturated context, recommended session handoff to avoid context rot.
+    /// >18 turns or >=120k tokens: Saturated context, finish current boundary and handoff.
     Saturated,
+    /// >=300k tokens: Critical context saturation, stop at nearest clean checkpoint and handoff now.
+    Critical,
 }
 
 impl SessionHealthStatus {
@@ -35,7 +37,9 @@ impl SessionHealthStatus {
 
     /// Determines health status deterministically from both interaction turns and estimated tokens.
     pub fn from_usage(turns: usize, estimated_tokens: usize) -> Self {
-        if turns > 18 || estimated_tokens >= 120_000 {
+        if estimated_tokens >= 300_000 {
+            SessionHealthStatus::Critical
+        } else if turns > 18 || estimated_tokens >= 120_000 {
             SessionHealthStatus::Saturated
         } else if turns >= 11 || estimated_tokens >= 60_000 {
             SessionHealthStatus::Aging
@@ -44,11 +48,21 @@ impl SessionHealthStatus {
         }
     }
 
+    pub fn severity_rank(&self) -> u8 {
+        match self {
+            SessionHealthStatus::Optimal => 0,
+            SessionHealthStatus::Aging => 1,
+            SessionHealthStatus::Saturated => 2,
+            SessionHealthStatus::Critical => 3,
+        }
+    }
+
     pub fn as_str(&self) -> &'static str {
         match self {
             SessionHealthStatus::Optimal => "Optimal",
             SessionHealthStatus::Aging => "Aging",
             SessionHealthStatus::Saturated => "Saturated",
+            SessionHealthStatus::Critical => "Critical",
         }
     }
 
@@ -57,6 +71,7 @@ impl SessionHealthStatus {
             SessionHealthStatus::Optimal => "🟢 Optimal",
             SessionHealthStatus::Aging => "🟡 Aging",
             SessionHealthStatus::Saturated => "🔴 Saturated",
+            SessionHealthStatus::Critical => "🚨 Critical",
         }
     }
 }
@@ -137,6 +152,15 @@ impl SessionHealth {
             SessionHealthStatus::Aging | SessionHealthStatus::Saturated => {
                 format!(
                     "{} ({} {} • {}) • Forbered Handoff",
+                    self.status.badge(),
+                    self.turns_count,
+                    turn_label,
+                    tok_label
+                )
+            }
+            SessionHealthStatus::Critical => {
+                format!(
+                    "{} ({} {} • {}) • Afslut & Handoff nu",
                     self.status.badge(),
                     self.turns_count,
                     turn_label,
@@ -547,90 +571,7 @@ pub fn record_session_snapshot(
     )
 }
 
-fn json_value_char_len(val: &serde_json::Value) -> usize {
-    match val {
-        serde_json::Value::String(s) => s.chars().count(),
-        serde_json::Value::Null => 0,
-        other => other.to_string().chars().count(),
-    }
-}
-
-fn is_model_transcript_step(val: &serde_json::Value) -> bool {
-    let type_match = val
-        .get("type")
-        .and_then(|v| v.as_str())
-        .map(|s| {
-            s.eq_ignore_ascii_case("PLANNER_RESPONSE")
-                || s.eq_ignore_ascii_case("assistant")
-                || s.eq_ignore_ascii_case("model")
-        })
-        .unwrap_or(false);
-    let role_match = val
-        .get("role")
-        .and_then(|v| v.as_str())
-        .map(|s| s.eq_ignore_ascii_case("assistant") || s.eq_ignore_ascii_case("model"))
-        .unwrap_or(false);
-    let source_match = val
-        .get("source")
-        .and_then(|v| v.as_str())
-        .map(|s| s.eq_ignore_ascii_case("MODEL"))
-        .unwrap_or(false);
-    type_match || role_match || source_match
-}
-
-fn extract_step_chars(val: &serde_json::Value) -> usize {
-    let mut total = 0usize;
-    for key in ["content", "thinking", "tool_calls"] {
-        if let Some(field) = val.get(key) {
-            total += json_value_char_len(field);
-        }
-    }
-    total
-}
-
-/// Parses a local JSONL transcript file into `(turns_count, total_chars, estimated_tokens)`.
-fn parse_transcript_snapshot(transcript_path: &Path) -> Option<(usize, usize, usize)> {
-    if !transcript_path.is_file() {
-        return None;
-    }
-    let content = fs::read_to_string(transcript_path).ok()?;
-    let mut model_turns = 0usize;
-    let mut model_chars = 0usize;
-    let mut total_json_lines = 0usize;
-    let mut all_chars = 0usize;
-
-    for line in content.lines() {
-        let trimmed = line.trim();
-        if trimmed.is_empty() {
-            continue;
-        }
-        if let Ok(val) = serde_json::from_str::<serde_json::Value>(trimmed) {
-            total_json_lines += 1;
-            let step_chars = extract_step_chars(&val);
-            all_chars += step_chars;
-            if is_model_transcript_step(&val) {
-                model_turns += 1;
-                model_chars += step_chars;
-            }
-        }
-    }
-
-    if model_turns > 0 {
-        Some((
-            model_turns,
-            model_chars,
-            estimate_tokens_from_chars(model_chars),
-        ))
-    } else if total_json_lines > 0 {
-        Some((
-            total_json_lines,
-            all_chars,
-            estimate_tokens_from_chars(all_chars),
-        ))
-    } else {
-        None
-    }
-}
+use super::transcript::parse_transcript_snapshot;
 
 fn extract_explicit_snapshot_tokens(payload: &serde_json::Value) -> Option<usize> {
     payload
@@ -669,7 +610,11 @@ pub fn record_session_from_hook_payload(
 
         if transcript_snap.is_some() || explicit_tokens.is_some() {
             let (snap_turns, snap_chars, snap_tokens) = match transcript_snap {
-                Some((t, chars, tok)) => (Some(t), Some(chars.max(raw_payload.len())), Some(tok)),
+                Some(snap) => (
+                    Some(snap.turns_count),
+                    Some(snap.payload_bytes.max(raw_payload.len())),
+                    Some(snap.context_tokens),
+                ),
                 None => (None, Some(raw_payload.len()), None),
             };
             let effective_tokens = explicit_tokens.or(snap_tokens);

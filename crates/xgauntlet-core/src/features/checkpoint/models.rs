@@ -237,27 +237,71 @@ impl SessionHandoff {
             String::new()
         };
 
-        let starter_prompt = format!(
-            "Hej! Vi skal i denne session fortsætte arbejdet efter afslutning af task {short_task}.\n\
-             Læs venligst CONTEXT.md og spec.md samt opgavelisten i tasks/ for at afklare næste opgave."
-        );
+        let task_telemetry =
+            crate::features::tasks::inspect_task_telemetry(workspace, Some(task_id)).ok();
+        let is_mid_task = task_telemetry.as_ref().is_some_and(|t| {
+            !matches!(
+                t.status,
+                crate::features::tasks::models::TaskStatus::Done
+                    | crate::features::tasks::models::TaskStatus::Completed
+                    | crate::features::tasks::models::TaskStatus::Deprecated
+                    | crate::features::tasks::models::TaskStatus::Superseded
+                    | crate::features::tasks::models::TaskStatus::Rejected
+            )
+        });
 
-        let formatted_card = format!(
-            "> ### 🏁 SESSION HANDOFF • {short_task}\n\
-             > **Status**: `TASK: DONE` | **Evidens**: `FORSEGLET (Two-Tier Model)` | **Næste Rolle**: `{role}`\n\
-             > **Git State**: `{branch}@{short_oid}` • `{clean_str}{ahead_note}`\n\
-             > 💡 *Start venligst en frisk chat-session for at bevare et skarpt kontekstvindue uden context rot.*\n\
-             >\n\
-             > 📋 **Kopiér og indsæt følgende starter-prompt i en ny chat:**\n\
-             > ```text\n\
-             > {starter_prompt}\n\
-             > ```\n\
-             >\n\
-             > 🚀 **Synkroniser dine commits til remote:**\n\
-             > ```bash\n\
-             > git push origin {branch}\n\
-             > ```\n"
-        );
+        let formatted_card = if is_mid_task {
+            let t = task_telemetry.as_ref().unwrap();
+            let remaining_lines = Self::extract_unchecked_criteria(workspace, &t.file_path);
+            let remaining_block = if remaining_lines.is_empty() {
+                String::new()
+            } else {
+                let items: String = remaining_lines
+                    .iter()
+                    .take(6)
+                    .map(|l| format!("> - [ ] {l}\n"))
+                    .collect();
+                format!(">\n> **Udestående kriterier:**\n{items}")
+            };
+            let starter_prompt = format!(
+                "Hej! Vi fortsætter arbejdet på den igangværende opgave {}.\n\
+                 Læs venligst CONTEXT.md, spec.md og {} for at genoptage fra nuværende checkpoint.",
+                short_task, t.file_path
+            );
+            format!(
+                "> ### ⏸️ SESSION PAUSE & HANDOFF • {short_task}\n\
+                 > **Status**: `TASK: PAUSED (mid-task)` | **Progress**: `{}/{}` | **Næste Rolle**: `{role}`\n\
+                 > **Git State**: `{branch}@{short_oid}` • `{clean_str}{ahead_note}`\n\
+                 > 💡 *Sessionen er sat på pause ved et rent checkpoint for at bevare et skarpt kontekstvindue.*\n\
+                 {remaining_block}>\n\
+                 > 📋 **Kopiér og indsæt følgende starter-prompt i en ny chat:**\n\
+                 > ```text\n\
+                 > {starter_prompt}\n\
+                 > ```\n",
+                t.criteria.completed, t.criteria.total
+            )
+        } else {
+            let starter_prompt = format!(
+                "Hej! Vi skal i denne session fortsætte arbejdet efter afslutning af task {short_task}.\n\
+                 Læs venligst CONTEXT.md og spec.md samt opgavelisten i tasks/ for at afklare næste opgave."
+            );
+            format!(
+                "> ### 🏁 SESSION HANDOFF • {short_task}\n\
+                 > **Status**: `TASK: DONE` | **Evidens**: `FORSEGLET (Two-Tier Model)` | **Næste Rolle**: `{role}`\n\
+                 > **Git State**: `{branch}@{short_oid}` • `{clean_str}{ahead_note}`\n\
+                 > 💡 *Start venligst en frisk chat-session for at bevare et skarpt kontekstvindue uden context rot.*\n\
+                 >\n\
+                 > 📋 **Kopiér og indsæt følgende starter-prompt i en ny chat:**\n\
+                 > ```text\n\
+                 > {starter_prompt}\n\
+                 > ```\n\
+                 >\n\
+                 > 🚀 **Til brugeren (køres manuelt — agent må ikke køre `git push`):**\n\
+                 > ```bash\n\
+                 > git push origin {branch}\n\
+                 > ```\n"
+            )
+        };
 
         Ok(Self {
             task_id: task_id.to_string(),
@@ -268,6 +312,23 @@ impl SessionHandoff {
             next_role: role,
             formatted_card,
         })
+    }
+
+    fn extract_unchecked_criteria(workspace: &std::path::Path, rel_path: &str) -> Vec<String> {
+        let Ok(content) = std::fs::read_to_string(workspace.join(rel_path)) else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for line in content.lines() {
+            let trimmed = line.trim();
+            if let Some(rest) = trimmed.strip_prefix("- [ ]") {
+                let item = rest.trim();
+                if !item.is_empty() {
+                    out.push(item.to_string());
+                }
+            }
+        }
+        out
     }
 }
 

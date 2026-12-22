@@ -7,7 +7,7 @@ Dette repository følger **Evidence-First Development & Clean Craftsmanship** me
 ## 📊 Standard Response HUD Protocol
 Start-HUD leveres automatisk straks efter brugerprompten via `PreInvocation` (`systemMessage` + `metadata.user_markdown` med **Smart Kadence**: fuld Start-HUD ved ny session/state-skifte, 1-linjes chip ved uændret prompt, undertrykt i interne tool-loops, og Read-Only banner ved `Task: NONE`). Agenten gengiver derfor **kun** det 5-linjers Cockpit Task HUD kort i sit eget svar ved **faseskift / state-delta**, ved **eskalering / bruger-gate** (Gate 1/Gate 2 eller afklaring) og ved **afslutning (`DONE` / `SESSION HANDOFF`)** — udelad det på uændrede svar uden brugerbeslutning (f.eks. *"afventer baggrundsopgave"* eller rent interne statustrin):
 > ### 🛡️ [Task: <Task Title / ID>] `[<Task Type>: <Phase>]`
-> **Status**: `Phase: <SPEC | RED | GREEN | REFACTOR | GAUNTLET | DONE>` | `Gauntlet: <PASS | FAIL | STALE | NONE>` | `Session: <Optimal|Aging|Saturated> (<N> turns • ~<tok>)` | `Git: <branch>@<oid> (+N) [wt] • <clean | dirty: N files>`
+> **Status**: `Phase: <SPEC | RED | GREEN | REFACTOR | GAUNTLET | DONE>` | `Gauntlet: <PASS | FAIL | STALE | NONE>` | `Session: <Optimal|Aging|Saturated|Critical> (<N> turns • ~<tok>)` | `Git: <branch>@<oid> (+N) [wt] • <clean | dirty: N files>`
 > **Progress**: `Criteria: X/Y [■■□□□]` | `Scope: <affected paths>` `(evt. ⚠️ M OOS)`
 > **Links**: 📋 [Task](tasks/) • 📄 [Spec](spec.md) • 🗺️ [Arch](architecture.md) • 📖 [Glossary](CONTEXT.md) • 🏛️ [ADR](docs/adr/README.md) • 🧪 [Evidence](evidence.md)
 > 💡 **Next Action:** <kort beskrivelse af næste umiddelbare handling>
@@ -120,14 +120,16 @@ SPEC / DISCOVER -> (Human Approval) -> [RED -> GREEN -> REFACTOR (Autonomous)] -
 2. **RED**: Skriv fejlede accepttests først, og bevis at de fejler med den forventede årsag (`xgauntlet checkpoint --phase red`). Når en rød accepttest fejler som forventet og `checkpoint --phase red` er udført, må agenten IKKE standse eller afvente brugerbekræftelse; agenten skal umiddelbart overgå til GREEN fasen.
 3. **GREEN**: Minimal implementation for at få testene til at passere.
 4. **REFACTOR**: Oprydning i kode og modularitet, mens assertionerne forbliver frosne.
-5. **GAUNTLET**: Kør multi-layer verifikation via `xgauntlet verify`:
+5. **GAUNTLET**: Kør multi-layer verifikation via `xgauntlet verify` (undlad redundant manuel `cargo clippy` / `xgauntlet check-spec` lige før `verify`, når de allerede er lag i `gauntlet.toml`):
    - Linters & Static Analysis
    - Type Checks & Kompilering
    - Acceptance & Unit Tests
    - Invariant & Spec Tests (`xgauntlet check-spec --context`)
    - Mutation Testing Gauntlet (hvis konfigureret)
-6. **EVIDENCE**: Forsegl verifikationsrapport og evidens i `verification-report.json` og `evidence.md`.
-7. **SESSION HANDOFF**: Vis det rene `🏁 SESSION HANDOFF` kort med kopiér-og-indsæt starter-prompt og næste ingeniørrolle i det afsluttende svar:
+6. **EVIDENCE**: Forsegl verifikationsrapport og evidens i `verification-report.json` og `evidence.md` via `xgauntlet checkpoint --phase done` (sætter selv `status: done` og printer handoff-kortet; kald **ikke** `xgauntlet handoff` bagefter).
+7. **SESSION HANDOFF & MÆTNINGSGRÆNSER**:
+   - Når `Session` er `🔴 Saturated` eller `🚨 Critical`, må agenten **IKKE** påbegynde næste opgave i samme session. Fuldfør igangværende atomiske checkpoint, og brug `xgauntlet handoff` (mid-task pause) eller `xgauntlet checkpoint --phase done` til en frisk session.
+   - Vis det rene `🏁 SESSION HANDOFF` kort med kopiér-og-indsæt starter-prompt og næste ingeniørrolle i det afsluttende svar:
    > ### 🏁 SESSION HANDOFF • `<task_id>`
    > **Status**: `TASK: DONE` | **Evidens**: `FORSEGLET (Two-Tier Model)` | **Næste Rolle**: `<inferred_role>`
    > 💡 *Start venligst en frisk chat-session for at bevare et skarpt kontekstvindue uden context rot.*
@@ -140,12 +142,12 @@ SPEC / DISCOVER -> (Human Approval) -> [RED -> GREEN -> REFACTOR (Autonomous)] -
 ---
 
 ## 🔒 Lokal TDD Phase Checkpoint Protokol
-For at sikre sporbarhed, atomiske tilbagerulningspunkter og beskytte mod context rot, skal agenten udføre lokale checkpoints via `xgauntlet checkpoint --phase <fase>` (der automatisk resolver den aktive opgave og udfører standardiseret git commit):
+For at sikre sporbarhed, atomiske tilbagerulningspunkter og beskytte mod context rot, skal agenten udføre lokale checkpoints via `xgauntlet checkpoint --phase <fase>` (køres med `BypassSandbox: true`, da den skriver til `.git/index.lock` og automatisk resolver den aktive opgave og udfører standardiseret git commit):
 - `SPEC`: `xgauntlet checkpoint --phase spec` (genererer `task(<id>): initialize task specification and criteria`)
 - `RED`: `xgauntlet checkpoint --phase red` (genererer `test(<id>): add failing acceptance test for <feature> [RED]`)
 - `GREEN`: `xgauntlet checkpoint --phase green` (genererer `feat(<id>): implement minimal logic to satisfy test [GREEN]`)
 - `REFACTOR`: `xgauntlet checkpoint --phase refactor` (genererer `refactor(<id>): clean up module boundaries and types [REFACTOR]`)
-- `DONE`: `xgauntlet checkpoint --phase done` (genererer `chore(<id>): seal evidence and mark task DONE`)
+- `DONE`: `xgauntlet checkpoint --phase done` (sætter automatisk `status: done`, forsegler evidens og printer handoff-kort; genererer `chore(<id>): seal evidence and mark task DONE`)
 
 **Kritiske Invarianter:**
 - Foretag ALDRIG remote publication handlinger (`git push`).

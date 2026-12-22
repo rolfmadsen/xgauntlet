@@ -20,8 +20,16 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Commands {
-    /// Show platform and engine status
-    Status,
+    /// Show platform, engine, and compact workspace cockpit status
+    Status {
+        /// Path to repository workspace root
+        #[arg(short, long, default_value = ".")]
+        workspace: std::path::PathBuf,
+
+        /// Output status as structured JSON
+        #[arg(long)]
+        json: bool,
+    },
     /// Fast workspace, environment, Git, and toolchain diagnostics engine
     Doctor {
         /// Path to repository workspace root
@@ -724,13 +732,26 @@ fn dispatch_command(cli: &Cli) -> anyhow::Result<()> {
     let engine = get_engine_info();
 
     match &cli.command {
-        Some(Commands::Status) => {
-            println!("xGauntlet engine: {} v{}", engine.name, engine.version);
-            println!(
-                "Platform target: {}-{}",
-                std::env::consts::OS,
-                std::env::consts::ARCH
-            );
+        Some(Commands::Status { workspace, json }) => {
+            let platform = format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH);
+            let snapshot =
+                xgauntlet_core::features::tasks::inspect_workspace_cockpit(workspace, None, None)
+                    .ok();
+            if *json {
+                let payload = serde_json::json!({
+                    "engine": engine.name,
+                    "version": engine.version,
+                    "platform": platform,
+                    "cockpit": snapshot,
+                });
+                println!("{}", serde_json::to_string_pretty(&payload)?);
+            } else {
+                crate::render::render_workspace_status_summary(
+                    engine.name,
+                    engine.version,
+                    snapshot.as_ref(),
+                );
+            }
         }
         Some(Commands::Doctor {
             workspace,

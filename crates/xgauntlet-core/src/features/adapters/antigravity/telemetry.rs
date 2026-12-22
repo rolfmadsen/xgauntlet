@@ -8,7 +8,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::hud::{
     format_pre_invocation_system_message, format_snapshot_system_message, render_compact_chip,
-    render_start_hud, structural_hud_fingerprint,
+    render_saturation_escalation_notice, render_start_hud, structural_hud_fingerprint,
 };
 
 static DEDUP_TMP_COUNTER: AtomicU64 = AtomicU64::new(1);
@@ -262,6 +262,17 @@ fn is_rapid_duplicate_step(cache_file: &Path, invocation_num: Option<u64>) -> bo
     last_inv == invocation_num
 }
 
+fn snapshot_health_rank(snapshot: &crate::features::tasks::CockpitSnapshot) -> u8 {
+    match snapshot {
+        crate::features::tasks::CockpitSnapshot::Active(t) => t
+            .session_health
+            .as_ref()
+            .map(|sh| sh.status.severity_rank())
+            .unwrap_or(0),
+        crate::features::tasks::CockpitSnapshot::Idle(_) => 0,
+    }
+}
+
 /// Synchronizes session telemetry using an explicit HUD cadence cache directory.
 pub fn prepare_pre_invocation_payload_with_cache_dir(
     workspace: &Path,
@@ -289,6 +300,7 @@ pub fn prepare_pre_invocation_payload_with_cache_dir(
         Some(&session_id),
     )?;
     let current_fp = structural_hud_fingerprint(&snapshot);
+    let current_health_rank = snapshot_health_rank(&snapshot);
     let sys_msg = format_snapshot_system_message(&snapshot);
 
     let prev = read_dedup_cache(&cache_file);
@@ -302,6 +314,11 @@ pub fn prepare_pre_invocation_payload_with_cache_dir(
         .and_then(|v| v.get("model_fp"))
         .and_then(|s| s.as_str())
         .map(str::to_string);
+    let prev_escalated_rank = prev
+        .as_ref()
+        .and_then(|v| v.get("escalated_health_rank"))
+        .and_then(|v| v.as_u64())
+        .unwrap_or(0) as u8;
     let last_ts = prev
         .as_ref()
         .and_then(|v| v.get("timestamp_ms"))
@@ -311,8 +328,26 @@ pub fn prepare_pre_invocation_payload_with_cache_dir(
     let now = now_millis();
     let model_state_changed = prev_model_fp.as_deref() != Some(current_fp.as_str());
     let user_hud_changed = prev_user_fp.as_deref() != Some(current_fp.as_str());
+    let next_escalated_rank = prev_escalated_rank.max(current_health_rank);
 
     if !is_user_prompt_turn {
+        let should_escalate = current_health_rank >= 2 && current_health_rank > prev_escalated_rank;
+        if should_escalate {
+            let notice = render_saturation_escalation_notice(&snapshot);
+            let updated = serde_json::json!({
+                "user_hud_fp": prev_user_fp,
+                "model_fp": current_fp,
+                "escalated_health_rank": current_health_rank,
+                "timestamp_ms": now,
+                "last_invocation_num": invocation_num,
+            });
+            write_json_atomic(&cache_file, &updated);
+            return Ok(format_pre_invocation_system_message(
+                &sys_msg,
+                notice.as_deref(),
+            ));
+        }
+
         if !model_state_changed && !is_test_runtime() && now.saturating_sub(last_ts) < 120_000 {
             return Ok(serde_json::json!({ "injectSteps": [] }));
         }
@@ -320,6 +355,7 @@ pub fn prepare_pre_invocation_payload_with_cache_dir(
         let updated = serde_json::json!({
             "user_hud_fp": prev_user_fp,
             "model_fp": current_fp,
+            "escalated_health_rank": next_escalated_rank,
             "timestamp_ms": now,
             "last_invocation_num": invocation_num,
         });
@@ -336,6 +372,7 @@ pub fn prepare_pre_invocation_payload_with_cache_dir(
     let updated = serde_json::json!({
         "user_hud_fp": current_fp,
         "model_fp": current_fp,
+        "escalated_health_rank": next_escalated_rank,
         "timestamp_ms": now,
         "last_invocation_num": invocation_num,
     });

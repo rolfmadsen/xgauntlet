@@ -152,8 +152,14 @@ pub fn format_ephemeral_telemetry(telemetry: &TaskTelemetry) -> String {
     }
 
     if let Some(ref sh) = telemetry.session_health {
-        if sh.status == SessionHealthStatus::Saturated {
-            msg.push_str("\n\n💡 Anbefaling: Sessionen nærmer sig mætning. Forsegl checkpoints og forbered frisk session via 'xgauntlet handoff'.");
+        match sh.status {
+            SessionHealthStatus::Saturated => {
+                msg.push_str("\n\n⚠️ Handoff-grænse (Saturated): Påbegynd IKKE næste task i denne session. Afslut igangværende opgave eller nærmeste rene grønne checkpoint, og kør 'xgauntlet handoff' (eller 'xgauntlet checkpoint --phase done').");
+            }
+            SessionHealthStatus::Critical => {
+                msg.push_str("\n\n🚨 Kritisk kontekstmætning (Critical): Påbegynd IKKE nyt arbejde. Forsegl nærmeste rene grønne del-checkpoint og aflevér sessionen med 'xgauntlet handoff' for at undgå context rot og compaction.");
+            }
+            _ => {}
         }
     }
 
@@ -389,6 +395,25 @@ pub fn render_compact_chip(snapshot: &CockpitSnapshot) -> String {
                 i.git.head_oid
             )
         }
+    }
+}
+
+/// Renders a compact 1-line inline escalation notice when session health crosses
+/// into `Saturated` or `Critical` during an autonomous tool loop.
+pub fn render_saturation_escalation_notice(snapshot: &CockpitSnapshot) -> Option<String> {
+    let CockpitSnapshot::Active(t) = snapshot else {
+        return None;
+    };
+    let sh = t.session_health.as_ref()?;
+    let summary = sh.format_hud_summary();
+    match sh.status {
+        SessionHealthStatus::Saturated => Some(format!(
+            "> ⚠️ **Session mættet (`{summary}`)** — fuldfør nuværende checkpoint, påbegynd ikke næste task i denne session, og kør `xgauntlet handoff`."
+        )),
+        SessionHealthStatus::Critical => Some(format!(
+            "> 🚨 **Session kritisk mættet (`{summary}`)** — stop ved næste rene checkpoint og start en frisk chat-session via `xgauntlet handoff`."
+        )),
+        _ => None,
     }
 }
 

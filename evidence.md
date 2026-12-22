@@ -355,6 +355,7 @@
 | `sess-62bb926e` | `TDD Craftsman` | `GREEN` | `62bb926` | `2026-12-13T15:50:10Z` | `VALID` |
 | `sess-d90bfba7` | `Software Engineer` | `DONE` | `d90bfba` | `2026-12-13T15:51:58Z` | `VALID` |
 | `sess-384a1f78` | `System Architect` | `SPEC` | `384a1f7` | `2026-12-22T09:41:05Z` | `VALID` |
+| `sess-244e55bc` | `TDD Craftsman` | `RED` | `244e55b` | `2026-12-22T09:41:41Z` | `VALID` |
 
 ---
 
@@ -715,5 +716,10 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_status_command_prints_compact_cockpit_snapshot` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_ac1_transcript_counts_user_turns_and_reads_exact_context_tokens_and_critical` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_ac2_pre_invocation_emits_one_shot_user_markdown_on_saturation_and_critical_escalation` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_ac3_cockpit_freshness_respects_verified_task_digest_and_exempts_draft_tasks_from_oos` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_ac4_state_aware_handoff_and_governance_directives` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
 
 ---

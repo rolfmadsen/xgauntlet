@@ -2,6 +2,7 @@
 
 pub mod jit;
 pub mod session;
+pub(crate) mod transcript;
 
 pub use jit::{get_phase_directive, render_jit_directive, JitPhaseDirective, PipelinePhase};
 pub use session::{

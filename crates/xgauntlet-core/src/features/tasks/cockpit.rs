@@ -307,12 +307,23 @@ pub fn evaluate_verification_summary(
         }
     }
 
+    let task_digest_verified = {
+        let has_dirty_task_md = dirty_paths.iter().any(|p| is_top_level_task_file(p));
+        if has_dirty_task_md && !report.workspace_state.task_digest.is_empty() {
+            compute_tasks_dir_digest(workspace).as_deref()
+                == Some(report.workspace_state.task_digest.as_str())
+        } else {
+            false
+        }
+    };
+
     let has_non_evidence_dirty = if dirty_paths.is_empty() {
         !git.is_clean
     } else {
-        dirty_paths
-            .iter()
-            .any(|p| !is_always_allowed_runtime_file(p))
+        dirty_paths.iter().any(|p| {
+            !is_always_allowed_runtime_file(p)
+                && !(task_digest_verified && is_top_level_task_file(p))
+        })
     };
 
     if has_non_evidence_dirty {
@@ -440,6 +451,35 @@ fn path_matches_pattern(path: &str, pattern: &str) -> bool {
     path == p.trim_start_matches("./")
 }
 
+fn is_top_level_task_file(path: &str) -> bool {
+    let norm = path.trim_start_matches("./");
+    if let Some(rest) = norm.strip_prefix("tasks/") {
+        return !rest.contains('/') && rest.ends_with(".md");
+    }
+    false
+}
+
+fn is_governance_task_file(path: &str) -> bool {
+    let norm = path.trim_start_matches("./");
+    norm.starts_with("tasks/") && norm.ends_with(".md")
+}
+
+fn compute_tasks_dir_digest(workspace: &Path) -> Option<String> {
+    let canon_root = workspace.canonicalize().ok()?;
+    let task_dir = canon_root.join("tasks");
+    if !task_dir.is_dir() {
+        return None;
+    }
+    let mut task_files = Vec::new();
+    for entry in fs::read_dir(&task_dir).ok()?.flatten() {
+        let p = entry.path();
+        if p.is_file() && p.extension().is_some_and(|e| e == "md") {
+            task_files.push(p);
+        }
+    }
+    crate::features::evidence::manifest::compute_digest_of_files(&canon_root, &task_files).ok()
+}
+
 fn is_always_allowed_runtime_file(path: &str) -> bool {
     let norm = path.trim_start_matches("./");
     norm == "verification-report.json"
@@ -488,6 +528,7 @@ pub fn evaluate_scope_hygiene(
 
     for path in dirty_paths {
         let matches = is_always_allowed_runtime_file(path)
+            || is_governance_task_file(path)
             || scope.iter().any(|pat| path_matches_pattern(path, pat))
             || test_refs.iter().any(|pat| path_matches_pattern(path, pat));
         if matches {

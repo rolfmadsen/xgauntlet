@@ -233,6 +233,10 @@ pub fn render_task_scaffold_summary(res: &xgauntlet_core::TaskScaffoldResult) {
     println!("   Path:   {}", res.path.display());
 }
 
+#[path = "status_render.rs"]
+mod status_render;
+pub use status_render::render_workspace_status_summary;
+
 pub fn render_task_status_summary(telemetry: &xgauntlet_core::TaskTelemetry) {
     println!(
         "🛡️  Task Telemetry: [{}] {}",

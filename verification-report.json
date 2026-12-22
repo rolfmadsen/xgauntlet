@@ -2680,6 +2680,14 @@
         "commit_oid": "384a1f78a147b6fb000f25d3408f17a221ccc061",
         "timestamp": "2026-12-22T09:41:05Z",
         "digest": "beab47bbea3d93755802f3efc74663aa455e55c792a722137cc3b96110609f74"
+      },
+      {
+        "session_nonce": "sess-244e55bc",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "244e55bc34368bb1ea33bf8dd5ca94e2eccb13f8",
+        "timestamp": "2026-12-22T09:41:41Z",
+        "digest": "13da9d32fbc34b4dc2ad90110d379d711842e68a29e33703d5688e71efd66363"
       }
     ]
   },
@@ -5154,6 +5162,41 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
+    },
+    {
+      "test_identifier": "test_status_command_prints_compact_cockpit_snapshot",
+      "failure_output": "Verified in RED checkpoint commit 244e55b",
+      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
+      "verified_at": "2026-12-22T10:41:41+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac1_transcript_counts_user_turns_and_reads_exact_context_tokens_and_critical",
+      "failure_output": "Verified in RED checkpoint commit 244e55b",
+      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
+      "verified_at": "2026-12-22T10:41:41+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac2_pre_invocation_emits_one_shot_user_markdown_on_saturation_and_critical_escalation",
+      "failure_output": "Verified in RED checkpoint commit 244e55b",
+      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
+      "verified_at": "2026-12-22T10:41:41+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac3_cockpit_freshness_respects_verified_task_digest_and_exempts_draft_tasks_from_oos",
+      "failure_output": "Verified in RED checkpoint commit 244e55b",
+      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
+      "verified_at": "2026-12-22T10:41:41+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac4_state_aware_handoff_and_governance_directives",
+      "failure_output": "Verified in RED checkpoint commit 244e55b",
+      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
+      "verified_at": "2026-12-22T10:41:41+01:00",
+      "status": "red_checkpoint_verified"
     }
   ]
 }
