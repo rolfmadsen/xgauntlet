@@ -117,7 +117,7 @@ fn test_ac1_embedded_rules_agents_md_content_and_antigravity_constraints() {
 
     // Standard Response HUD Protocol + Smart Kadence
     assert!(embedded.contains("Standard Response HUD Protocol"));
-    assert!(embedded.contains("Session: <Optimal|Aging|Saturated> (<N> turns • ~<tok>)"));
+    assert!(embedded.contains("Session: <Optimal|Aging|Saturated|Critical> (<N> turns • ~<tok>)"));
     assert!(embedded.contains("🗺️ [Arch](architecture.md)"));
     assert!(embedded.contains("Gauntlet: <PASS | FAIL | STALE | NONE>"));
     assert!(embedded.contains("PreInvocation"));
@@ -433,7 +433,7 @@ fn test_ac3_scaffold_default_slim_vs_standalone_and_non_destructive() {
     let standalone_agents = fs::read_to_string(ws_standalone.join(".agents/AGENTS.md")).unwrap();
     assert!(standalone_agents.contains("standalone-demo"));
     assert!(standalone_agents.contains("> ### 🛡️"));
-    assert!(standalone_agents.contains("Session: <Optimal|Aging|Saturated>"));
+    assert!(standalone_agents.contains("Session: <Optimal|Aging|Saturated|Critical>"));
     assert!(standalone_agents.contains("🗺️ [Arch](architecture.md)"));
     assert!(standalone_agents.contains("xgauntlet checkpoint --phase done"));
     assert!(standalone_agents.contains("Intent-to-Task"));

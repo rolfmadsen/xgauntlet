@@ -25,6 +25,7 @@ scope:
   - "CONTEXT.md"
   - "crates/xgauntlet-core/tests/session_saturation_handoff_test.rs"
   - "crates/xgauntlet-core/tests/antigravity_hooks_test.rs"
+  - "crates/xgauntlet-core/tests/task_110_plugin_rules_bundle_test.rs"
   - "crates/xgauntlet-cli/tests/cli_args_test.rs"
 test_refs:
   - "crates/xgauntlet-core/tests/session_saturation_handoff_test.rs"

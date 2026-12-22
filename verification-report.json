@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "116-session-saturation-visibility-and-handoff-boundaries",
     "task_title": "Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries",
-    "task_digest": "45518d106d364e4ef747cb8eee1c339e794dae84a5f44af0facd1b92802f08cc",
+    "task_digest": "bf686f9f837801f5bd8f1fe53ca2207c8718b8bd06a72325516ef51e58b3d90a",
     "acceptance_criteria": [
       "**AC1 (Kalibreret transcript-parsing & `SessionHealth` uden alarmtræthed):** Udskil transcript-parsing til `telemetry/transcript.rs`; tæl reelle `USER_INPUT` bruger-turns (fallback til model-steps kun hvis 0 user-linjer) og læs eksakte `input_tokens + cache_read_tokens` fra seneste `PLANNER_RESPONSE` i JSONL (fallback til char-estimat inkl. tool-outputs); tilføj `SessionHealthStatus::Critical` (`🚨 Critical`) ved `estimated_tokens >= 300_000` mens eksisterende `from_turns`/`from_usage`-kontrakter (`<=10` Optimal, `11..=18` Aging, `>=19` / `>=120k` Saturated) bevares bagudkompatible.",
       "**AC2 (Synlig engangs-eskalering under tool-loops i Antigravity `PreInvocation`):** Når `SessionHealthStatus` krydser op i `Saturated` eller `Critical` under et internt tool-loop (`invocationNum > 1`), udsender `PreInvocation` et kompakt 1-linjes inline `metadata.user_markdown`-varsel én gang pr. eskaleringstrin (uden at forstyrre Smart Kadence for almindelige tool-loops uden eskalering).",
@@ -18,25 +18,25 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "3d5c8af460ad7b077ad73bfb1a0e77007c27de74c0dd87e86aa2962993601526",
-    "source_manifest_digest_pre": "18e908640089c890090d2288e5e7ffd2b14c34ab4bb1b2d002b2d0793a1979fa",
-    "source_manifest_digest_post": "18e908640089c890090d2288e5e7ffd2b14c34ab4bb1b2d002b2d0793a1979fa",
+    "source_content_digest": "e7e42a33952c20373ad6e876d09c9ce324a15f45be23dcd96890eab60bb7f8d9",
+    "source_manifest_digest_pre": "e5a7092871ca1f274bee3c437a3dd1ec54719db00a40c5ed9998c7986921103e",
+    "source_manifest_digest_post": "e5a7092871ca1f274bee3c437a3dd1ec54719db00a40c5ed9998c7986921103e",
     "config_digest": "7fc2840102b4f9c1e6ff969a9723aff912c956e1ec7f62ad609c64b666982a3c",
-    "task_digest": "45518d106d364e4ef747cb8eee1c339e794dae84a5f44af0facd1b92802f08cc",
+    "task_digest": "bf686f9f837801f5bd8f1fe53ca2207c8718b8bd06a72325516ef51e58b3d90a",
     "policy_digest": "4ad734edc1b33a41a21009288c7fcc44997c075e0a6b100f8f27d4e4aeda8583",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 387,
     "vcs": {
       "type": "git",
-      "head": "6713876",
-      "commit": "6713876",
+      "head": "e120afc",
+      "commit": "e120afc",
       "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-22T09:43:54Z",
-    "finished_at": "2026-12-22T09:44:22Z",
-    "total_duration_seconds": 27.297972826,
+    "started_at": "2026-12-22T09:45:32Z",
+    "finished_at": "2026-12-22T09:47:02Z",
+    "total_duration_seconds": 90.206694218,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -49,16 +49,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.493586792,
+      "duration_seconds": 0.450327313,
       "optional": false,
       "passed": true,
-      "log_digest": "aaf64c02d1a7a4066e5ecf3e623622594041006edadc87f6fffe14a983b21e1a"
+      "log_digest": "f321549123c6898bce2caccf2d1ff3cf4a96e566bdba8d4a51bdb86c3633da1a"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.338473229,
+      "duration_seconds": 0.438431149,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -67,41 +67,51 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.686287829,
+      "duration_seconds": 0.209272851,
       "optional": false,
       "passed": true,
-      "log_digest": "affa8de757603d0711a717ba9e346d1ff22f814c732103e4157c025a8ffde047"
+      "log_digest": "45c4231df50d383dae4ed0c40bbcfe81fc69046ea4acc6a5a09549b97d11c1d3"
     },
     {
       "name": "unit",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 25.571241071,
+      "duration_seconds": 88.914547165,
       "optional": false,
       "passed": false,
-      "log_digest": "8fc6312f6b79ff275e004c4aad5a47944d2056589a5fbf88383146c32e2b8c17"
+      "log_digest": "9c26c7369e5e3230bd3959dbc785d048df32c6254c69c5f8f73233a3dd4c3c16"
     }
   ],
   "diagnostics": [
     {
       "finding_type": "TEST_FAILURE",
       "tool_name": "cargo-test",
-      "file_path": "crates/xgauntlet-core/tests/antigravity_hooks_test.rs",
-      "line_number": 396,
+      "file_path": "crates/xgauntlet-core/tests/task_110_plugin_rules_bundle_test.rs",
+      "line_number": 120,
       "column_number": null,
       "message": "",
       "remediation_hint": "Fix failing test assertion.",
-      "raw_context": "test test_task_085_ac4_pre_invocation_snapshot_transcript_and_explicit_tokens ... FAILED"
+      "raw_context": "test test_ac1_embedded_rules_agents_md_content_and_antigravity_constraints ... FAILED"
     },
     {
       "finding_type": "TEST_FAILURE",
       "tool_name": "cargo-test",
-      "file_path": "crates/xgauntlet-core/tests/antigravity_hooks_test.rs",
+      "file_path": "crates/xgauntlet-core/tests/task_110_plugin_rules_bundle_test.rs",
       "line_number": null,
       "column_number": null,
-      "message": "Test assertion failure: 396:5:",
+      "message": "Test assertion failure: 120:5:",
       "remediation_hint": "Update code or assertions to fulfill task contract.",
-      "raw_context": "thread 'test_task_085_ac4_pre_invocation_snapshot_transcript_and_explicit_tokens' (5607) panicked at crates/xgauntlet-core/tests/antigravity_hooks_test.rs:396:5:"
+      "raw_context": "thread 'test_ac1_embedded_rules_agents_md_content_and_antigravity_constraints' (4673) panicked at crates/xgauntlet-core/tests/task_110_plugin_rules_bundle_test.rs:120:5:"
+    },
+    {
+      "finding_type": "TEST_FAILURE",
+      "tool_name": "cargo-test",
+      "file_path": "crates/xgauntlet-core/tests/task_110_plugin_rules_bundle_test.rs",
+      "line_number": null,
+      "column_number": null,
+      "message": "Test assertion failure: 436:5:",
+      "remediation_hint": "Update code or assertions to fulfill task contract.",
+      "raw_context": "thread 'test_ac3_scaffold_default_slim_vs_standalone_and_non_destructive' (4677) panicked at crates/xgauntlet-core/tests/task_110_plugin_rules_bundle_test.rs:436:5:"
     }
   ],
   "lineage": {
@@ -2681,6 +2691,14 @@
         "commit_oid": "6713876f27c9b026ffbbf1d939385543fb2316d3",
         "timestamp": "2026-12-22T09:43:42Z",
         "digest": "975ec30fec6997d9c86953782deb6bacc3a503bd84fe4fb4153a45a8c11b9581"
+      },
+      {
+        "session_nonce": "sess-e120afcd",
+        "role": "TDD Craftsman",
+        "phase": "REFACTOR",
+        "commit_oid": "e120afcdd80309db298d15a5220444b7b1d8ecb4",
+        "timestamp": "2026-12-22T09:45:27Z",
+        "digest": "0bff84562c61735225434c5fc4f8581aff55244cfb68a861a1b9dd2cc3fde609"
       }
     ]
   },
