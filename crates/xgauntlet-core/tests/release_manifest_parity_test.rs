@@ -220,3 +220,43 @@ fn test_npm_cli_readme_identical_to_root_readme() {
         "packages/cli/README.md must be byte-for-byte identical to root README.md to avoid npm registry drift"
     );
 }
+
+#[test]
+fn test_public_docs_and_changelog_cover_recent_cli_and_hygiene_changes() {
+    let repo_root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap();
+
+    for rel_path in ["README.md", "packages/cli/README.md"] {
+        let content = fs::read_to_string(repo_root.join(rel_path))
+            .unwrap_or_else(|e| panic!("failed to read {rel_path}: {e}"));
+
+        assert!(
+            content.contains("--allow-incomplete"),
+            "{rel_path} must document --allow-incomplete for verify fail-fast override"
+        );
+        assert!(
+            content.contains("XGAUNTLET_VERIFY_ACTIVE=1"),
+            "{rel_path} must document XGAUNTLET_VERIFY_ACTIVE=1 env var"
+        );
+        assert!(
+            content.contains("0015-structural-god-file-detection-and-cohesion-gates.md"),
+            "{rel_path} must reference ADR 0015 in the ADR list"
+        );
+        assert!(
+            !content.contains("--diagnostics-json"),
+            "{rel_path} must not advertise removed/non-existent --diagnostics-json flag"
+        );
+    }
+
+    let changelog =
+        fs::read_to_string(repo_root.join("CHANGELOG.md")).expect("CHANGELOG.md must exist");
+    for task_label in ["Task 116", "Task 123", "Task 124", "Task 126", "Task 127"] {
+        assert!(
+            changelog.contains(task_label),
+            "CHANGELOG.md must document {task_label}"
+        );
+    }
+}
