@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 129: Add End-to-End Mermaid Sequence Diagram to README & NPM CLI README"
 description: "Tilføj et detaljeret 7-faset Mermaid sequenceDiagram (med ensartet FASE 1–7 visning) i README.md og synkronisér byte-for-byte med packages/cli/README.md."
-status: active
+status: done
 intent: enhancement
 feature: release
 spec_ref: "specs/release.md"
@@ -21,7 +21,7 @@ test_refs:
 
 # Task 129: Add End-to-End Mermaid Sequence Diagram to README & NPM CLI README
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-12-22`
 
@@ -35,8 +35,8 @@ Indsætte det detaljerede 7-fasede Mermaid `sequenceDiagram` over xGauntlets ful
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 (RED paritetstest):** `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` kræver, at både `README.md` og `packages/cli/README.md` indeholder et `sequenceDiagram` med eksplicitte fase-overskrifter `FASE 1` til `FASE 7` (`Note over User,CI:`).
-- [ ] **AC2 (Sekvensdiagram i `README.md` & byte-paritet i `packages/cli/README.md`):** Det fulde 7-fasede Mermaid-sekvensdiagram indsættes i `README.md` under `### 4. Dybdegående Kodediagnostik & Runtime Udfaldsrum` med `Note over User,CI: FASE N — ...` placeret over hver `rect`-blok (så `FASE 1` renderer identisk med `FASE 2`–`FASE 7`), og `packages/cli/README.md` synkroniseres byte-for-byte.
+- [x] **AC1 (RED paritetstest):** `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` kræver, at både `README.md` og `packages/cli/README.md` indeholder et `sequenceDiagram` med eksplicitte fase-overskrifter `FASE 1` til `FASE 7` (`Note over User,CI:`).
+- [x] **AC2 (Sekvensdiagram i `README.md` & byte-paritet i `packages/cli/README.md`):** Det fulde 7-fasede Mermaid-sekvensdiagram indsættes i `README.md` under `### 4. Dybdegående Kodediagnostik & Runtime Udfaldsrum` med `Note over User,CI: FASE N — ...` placeret over hver `rect`-blok (så `FASE 1` renderer identisk med `FASE 2`–`FASE 7`), og `packages/cli/README.md` synkroniseres byte-for-byte.
 
 ---
 
@@ -51,6 +51,7 @@ Indsætte det detaljerede 7-fasede Mermaid `sequenceDiagram` over xGauntlets ful
 ## 📝 Revisions
 
 - 2026-12-22: Oprettet opgavepakke for indsættelse af 7-faset Mermaid-sekvensdiagram i `README.md` og `packages/cli/README.md`.
+- 2026-12-22: Tilføjet paritetstest (`RED` `44896c1`), indsat 7-faset `sequenceDiagram` i `README.md` og synkroniseret `packages/cli/README.md` byte-for-byte (`GREEN` `4e9a853`), og afkrydset AC1–AC2 før fuld `verify`.
 
 ---
 

@@ -4,37 +4,36 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "128-sync-public-docs-and-changelog",
-    "task_title": "Task 128: Sync Public README, NPM CLI README, TDD Skill & CHANGELOG",
-    "task_digest": "06edadbf431f44eef4349ed8354c17cffa76034292b72c3a28afa453d84a7097",
+    "task_id": "129-add-runtime-sequence-diagram-to-readme",
+    "task_title": "Task 129: Add End-to-End Mermaid Sequence Diagram to README & NPM CLI README",
+    "task_digest": "edfc0671875a1e18c3b4db5eb994f90c14c8c1c59d851588403613aaebe1cb3a",
     "acceptance_criteria": [
-      "**AC1 (RED regressions-test):** `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` afviser forældet `--diagnostics-json` i `README.md`/`packages/cli/README.md` og kræver dokumentation for `--allow-incomplete`, `XGAUNTLET_VERIFY_ACTIVE=1`, `ADR 0015` samt `CHANGELOG.md`-dækning af Tasks 116, 123, 124, 126 og 127.",
-      "**AC2 (`README.md` & `packages/cli/README.md` byte-paritet):** `README.md` opdateres for Tasks 123–124 (CLI-flag, fail-fast `[INCOMPLETE]`, `XGAUNTLET_VERIFY_ACTIVE=1`, atomisk pre-stage scope-tjek, shift-left `check-architecture`, afgrænset evidens og Antigravity fast-path) samt `ADR 0015`, og `packages/cli/README.md` synkroniseres byte-for-byte.",
-      "**AC3 (`CHANGELOG.md` `[Unreleased]`, `tdd/SKILL.md` & `spec.md`):** `CHANGELOG.md` dokumenterer Tasks 116 og 123–127 under `## [Unreleased]` uden versionsbump eller ændring i frigivne sektioner; `.agents/plugins/xgauntlet/skills/tdd/SKILL.md` og `spec.md` opdateres konsistent."
+      "**AC1 (RED paritetstest):** `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` kræver, at både `README.md` og `packages/cli/README.md` indeholder et `sequenceDiagram` med eksplicitte fase-overskrifter `FASE 1` til `FASE 7` (`Note over User,CI:`).",
+      "**AC2 (Sekvensdiagram i `README.md` & byte-paritet i `packages/cli/README.md`):** Det fulde 7-fasede Mermaid-sekvensdiagram indsættes i `README.md` under `### 4. Dybdegående Kodediagnostik & Runtime Udfaldsrum` med `Note over User,CI: FASE N — ...` placeret over hver `rect`-blok (så `FASE 1` renderer identisk med `FASE 2`–`FASE 7`), og `packages/cli/README.md` synkroniseres byte-for-byte."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "a8de9068862f158389175ca24154efa51b8f662d7154df897d060d8002b53439",
-    "source_manifest_digest_pre": "3056cc3bc811c546337dec1d1ed416b7dd74e08d004269202cf1358c1b297371",
-    "source_manifest_digest_post": "e4d142ef5e7e93be183d0a79fb1ca1988b6c40f00abf0fb8bf51ec3946a8b6c6",
+    "source_content_digest": "12e614e4e2d5cf894a471662b9fc03b2339e10910ec2d4aa838f0383be880c54",
+    "source_manifest_digest_pre": "e9799004710a6bc01d171be4ac63a0002a34652a3b04c370d692e619df15d421",
+    "source_manifest_digest_post": "e9799004710a6bc01d171be4ac63a0002a34652a3b04c370d692e619df15d421",
     "config_digest": "20e5440f5cdcb20ecc58c72b0b45d7f4fde408e4284f7e7f75e4340d88ba57fb",
-    "task_digest": "06edadbf431f44eef4349ed8354c17cffa76034292b72c3a28afa453d84a7097",
+    "task_digest": "edfc0671875a1e18c3b4db5eb994f90c14c8c1c59d851588403613aaebe1cb3a",
     "policy_digest": "9727cbcdf9e10f4c06433139709830cb970b8a317be628f90f42da13b6d3206c",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 396,
+    "included_files_count": 397,
     "vcs": {
       "type": "git",
-      "head": "ea55218",
-      "commit": "ea55218",
-      "is_dirty": false
+      "head": "4e9a853",
+      "commit": "4e9a853",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-22T11:35:18Z",
-    "finished_at": "2026-12-22T11:36:52Z",
-    "total_duration_seconds": 94.02367736,
+    "started_at": "2026-12-22T11:43:42Z",
+    "finished_at": "2026-12-22T11:45:11Z",
+    "total_duration_seconds": 89.766826144,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -47,16 +46,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.375480187,
+      "duration_seconds": 0.605360096,
       "optional": false,
       "passed": true,
-      "log_digest": "936130b3cfc9b0476fb75c0119b0dd2d89582b3a83c7f003d5f5f497a42fa53f"
+      "log_digest": "c9670de913b0377a6cd9009f162d461856262f81c1bf2a98dfb6cf558d29c832"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.348765126,
+      "duration_seconds": 0.338771298,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -65,43 +64,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.650802549,
+      "duration_seconds": 0.273023467,
       "optional": false,
       "passed": true,
-      "log_digest": "07716cf637a6ef24460757d7bb5875633e5e9e7952ee8078038fc258d9f54269"
+      "log_digest": "558aef9481ef10dcbb0039ba0dd90e5a6ba627947d2137e5c701fe62b2758ed6"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 89.897131629,
+      "duration_seconds": 87.132277394,
       "optional": false,
       "passed": true,
-      "log_digest": "c7d3ba8d05b15abaad347743ff8dc6bc8e0bb5660af8d3cd4396efa56ca94c81"
+      "log_digest": "e9ce01a62c40c2633515a316b82c690f91b9eebce379cd961a1dcfc8e30e2b18"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.195290024,
+      "duration_seconds": 1.029564547,
       "optional": false,
       "passed": true,
-      "log_digest": "27b419fd2629e675015c49f9fe65803ad7c3ebd8f4ecef8829cb357ce0c76a6b"
+      "log_digest": "e231df419f3f3ccebf01e0af5ab0d1bc591ba7d495c97d15418d3a3e25083e86"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.269859626,
+      "duration_seconds": 0.116079058,
       "optional": false,
       "passed": true,
-      "log_digest": "e9672a9887c70c994374bd6866ccc619a47c4181162b8e7bb7fc13c1e4a8b990"
+      "log_digest": "748e16aa7cafa62beb1df96fee0958276580bdff5607832237f4895816ca2e18"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.011657795,
+      "duration_seconds": 0.011436736,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2928,6 +2927,14 @@
         "commit_oid": "44896c1af6922effb1d85c9351c210a4a2847159",
         "timestamp": "2026-12-22T11:43:13Z",
         "digest": "a95059b27768fea55893e76b8d5833c8bc22a122c75eedb45d351049699192cf"
+      },
+      {
+        "session_nonce": "sess-4e9a8536",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "4e9a8536e95feb099b9506405680133aac3baaaf",
+        "timestamp": "2026-12-22T11:43:32Z",
+        "digest": "b018055fcebe8e94024057ca5ef688cbfeb8de2afeac84e0644944c30c61a6e0"
       }
     ]
   },

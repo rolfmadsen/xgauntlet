@@ -1,19 +1,18 @@
 # Verification Report
 
-**Task ID**: `128-sync-public-docs-and-changelog`  
-**Task Title**: Task 128: Sync Public README, NPM CLI README, TDD Skill & CHANGELOG  
+**Task ID**: `129-add-runtime-sequence-diagram-to-readme`  
+**Task Title**: Task 129: Add End-to-End Mermaid Sequence Diagram to README & NPM CLI README  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `e4d142ef5e7e93be183d0a79fb1ca1988b6c40f00abf0fb8bf51ec3946a8b6c6`  
-**Timestamp**: `2026-12-22T11:36:52Z`  
-**Head**: `ea55218`  
-**Commit**: `ea55218`  
+**Source Manifest Digest**: `e9799004710a6bc01d171be4ac63a0002a34652a3b04c370d692e619df15d421`  
+**Timestamp**: `2026-12-22T11:45:11Z`  
+**Head**: `4e9a853`  
+**Commit**: `4e9a853`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 (RED regressions-test):** `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` afviser forældet `--diagnostics-json` i `README.md`/`packages/cli/README.md` og kræver dokumentation for `--allow-incomplete`, `XGAUNTLET_VERIFY_ACTIVE=1`, `ADR 0015` samt `CHANGELOG.md`-dækning af Tasks 116, 123, 124, 126 og 127.
-- [x] **AC2 (`README.md` & `packages/cli/README.md` byte-paritet):** `README.md` opdateres for Tasks 123–124 (CLI-flag, fail-fast `[INCOMPLETE]`, `XGAUNTLET_VERIFY_ACTIVE=1`, atomisk pre-stage scope-tjek, shift-left `check-architecture`, afgrænset evidens og Antigravity fast-path) samt `ADR 0015`, og `packages/cli/README.md` synkroniseres byte-for-byte.
-- [x] **AC3 (`CHANGELOG.md` `[Unreleased]`, `tdd/SKILL.md` & `spec.md`):** `CHANGELOG.md` dokumenterer Tasks 116 og 123–127 under `## [Unreleased]` uden versionsbump eller ændring i frigivne sektioner; `.agents/plugins/xgauntlet/skills/tdd/SKILL.md` og `spec.md` opdateres konsistent.
+- [x] **AC1 (RED paritetstest):** `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` kræver, at både `README.md` og `packages/cli/README.md` indeholder et `sequenceDiagram` med eksplicitte fase-overskrifter `FASE 1` til `FASE 7` (`Note over User,CI:`).
+- [x] **AC2 (Sekvensdiagram i `README.md` & byte-paritet i `packages/cli/README.md`):** Det fulde 7-fasede Mermaid-sekvensdiagram indsættes i `README.md` under `### 4. Dybdegående Kodediagnostik & Runtime Udfaldsrum` med `Note over User,CI: FASE N — ...` placeret over hver `rect`-blok (så `FASE 1` renderer identisk med `FASE 2`–`FASE 7`), og `packages/cli/README.md` synkroniseres byte-for-byte.
 
 ---
 
@@ -21,23 +20,22 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.375s` |
-| `format` | `PASSED` | `0` | `0.349s` |
-| `lint` | `PASSED` | `0` | `1.651s` |
-| `unit` | `PASSED` | `0` | `89.897s` |
-| `npm` | `PASSED` | `0` | `1.195s` |
-| `invariants` | `PASSED` | `0` | `0.270s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.012s` |
+| `architecture` | `PASSED` | `0` | `0.605s` |
+| `format` | `PASSED` | `0` | `0.339s` |
+| `lint` | `PASSED` | `0` | `0.273s` |
+| `unit` | `PASSED` | `0` | `87.132s` |
+| `npm` | `PASSED` | `0` | `1.030s` |
+| `invariants` | `PASSED` | `0` | `0.116s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.011s` |
 
 ---
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 351 lineage entries (331 older anchored at `d3c9dbe7456474bb...`; full chain in `verification-report.json`).
+> Showing latest 20 of 352 lineage entries (332 older anchored at `22b99f955d506276...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-b05b8a29` | `TDD Craftsman` | `GREEN` | `b05b8a2` | `2026-12-22T10:40:45Z` | `VALID` |
 | `sess-ff568bd8` | `Software Engineer` | `DONE` | `ff568bd` | `2026-12-22T10:43:13Z` | `VALID` |
 | `sess-2a4ce8df` | `System Architect` | `SPEC` | `2a4ce8d` | `2026-12-22T10:47:58Z` | `VALID` |
 | `sess-f9094581` | `TDD Craftsman` | `RED` | `f909458` | `2026-12-22T10:48:23Z` | `VALID` |
@@ -57,6 +55,7 @@
 | `sess-ea552182` | `Software Engineer` | `DONE` | `ea55218` | `2026-12-22T11:36:59Z` | `VALID` |
 | `sess-a7e634f5` | `System Architect` | `SPEC` | `a7e634f` | `2026-12-22T11:42:57Z` | `VALID` |
 | `sess-44896c1a` | `TDD Craftsman` | `RED` | `44896c1` | `2026-12-22T11:43:13Z` | `VALID` |
+| `sess-4e9a8536` | `TDD Craftsman` | `GREEN` | `4e9a853` | `2026-12-22T11:43:32Z` | `VALID` |
 
 ---
 
