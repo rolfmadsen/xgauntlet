@@ -2761,6 +2761,14 @@
         "commit_oid": "76a88992e23b72c93ba50ac488e1ea8b5ace3ae3",
         "timestamp": "2026-12-22T10:38:23Z",
         "digest": "666d56b9b152390dc1c5df170feeeb8b2296c920fe8d9ce552533295461b91c7"
+      },
+      {
+        "session_nonce": "sess-1d54a69d",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "1d54a69d14a4369da9e12bd1cb31162e2bccba61",
+        "timestamp": "2026-12-22T10:38:50Z",
+        "digest": "d3c9dbe7456474bb79f7def105145643d588668da20993c043dbda70b07b0603"
       }
     ]
   },
@@ -5305,6 +5313,41 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
+    },
+    {
+      "test_identifier": "test_ac1_summarize_failure_output_compacts_raw_cargo_logs",
+      "failure_output": "Verified in RED checkpoint commit 1d54a69",
+      "failure_digest": "0880f2787ce900b10bcf3b1e4049352146c8915f6ca52f660beaf3a439df9c61",
+      "verified_at": "2026-12-22T11:38:50+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac1_inverse_preflight_stores_compact_summary_and_full_failure_digest",
+      "failure_output": "Verified in RED checkpoint commit 1d54a69",
+      "failure_digest": "0880f2787ce900b10bcf3b1e4049352146c8915f6ca52f660beaf3a439df9c61",
+      "verified_at": "2026-12-22T11:38:50+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac1_pipeline_and_checkpoint_scope_test_provenance_to_current_task",
+      "failure_output": "Verified in RED checkpoint commit 1d54a69",
+      "failure_digest": "0880f2787ce900b10bcf3b1e4049352146c8915f6ca52f660beaf3a439df9c61",
+      "verified_at": "2026-12-22T11:38:50+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac2_evidence_markdown_bounds_lineage_and_stays_under_150_lines_while_preserving_json_chain",
+      "failure_output": "Verified in RED checkpoint commit 1d54a69",
+      "failure_digest": "0880f2787ce900b10bcf3b1e4049352146c8915f6ca52f660beaf3a439df9c61",
+      "verified_at": "2026-12-22T11:38:50+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac3_antigravity_pre_tool_use_fast_path_and_fail_closed_invariants",
+      "failure_output": "Verified in RED checkpoint commit 1d54a69",
+      "failure_digest": "0880f2787ce900b10bcf3b1e4049352146c8915f6ca52f660beaf3a439df9c61",
+      "verified_at": "2026-12-22T11:38:50+01:00",
+      "status": "red_checkpoint_verified"
     }
   ]
 }

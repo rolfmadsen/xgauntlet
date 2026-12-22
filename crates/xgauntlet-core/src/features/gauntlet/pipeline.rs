@@ -92,9 +92,19 @@ fn build_fail_fast_incomplete_outcome(
 ) -> GauntletExecutionOutcome {
     let existing_report = load_verification_report(workspace).ok();
     let existing_lineage = existing_report.as_ref().and_then(|r| r.lineage.clone());
-    let existing_provenance = existing_report
+    let existing_report_task_id = existing_report
         .as_ref()
-        .and_then(|r| r.test_provenance.clone());
+        .map(|r| r.task_contract.task_id.as_str())
+        .unwrap_or("");
+    let existing_provenance = crate::features::checkpoint::provenance::merge_task_test_provenance(
+        &task_contract.task_id,
+        existing_report_task_id,
+        existing_report
+            .as_ref()
+            .and_then(|r| r.test_provenance.clone()),
+        Vec::new(),
+        true,
+    );
     let check_definitions_digest = compute_check_definitions_digest(layers);
 
     let report = VerificationReport {
@@ -385,6 +395,10 @@ pub async fn execute_gauntlet_pipeline(
 
     let existing_report = load_verification_report(workspace).ok();
     let existing_lineage = existing_report.as_ref().and_then(|r| r.lineage.clone());
+    let existing_report_task_id = existing_report
+        .as_ref()
+        .map(|r| r.task_contract.task_id.as_str())
+        .unwrap_or("");
     let existing_provenance = existing_report
         .as_ref()
         .and_then(|r| r.test_provenance.clone());
@@ -393,24 +407,23 @@ pub async fn execute_gauntlet_pipeline(
         match crate::features::checkpoint::provenance::collect_task_test_provenance(
             workspace, &task_id,
         ) {
-            Ok(mut list) => {
-                if let Some(existing) = existing_provenance {
-                    for ex in existing {
-                        if !list.iter().any(|p| p.test_identifier == ex.test_identifier) {
-                            list.push(ex);
-                        }
-                    }
-                }
-                if list.is_empty() {
-                    None
-                } else {
-                    Some(list)
-                }
-            }
-            Err(_) => existing_provenance,
+            Ok(list) => crate::features::checkpoint::provenance::merge_task_test_provenance(
+                &task_id,
+                existing_report_task_id,
+                existing_provenance,
+                list,
+                false,
+            ),
+            Err(_) => crate::features::checkpoint::provenance::merge_task_test_provenance(
+                &task_id,
+                existing_report_task_id,
+                existing_provenance,
+                Vec::new(),
+                true,
+            ),
         }
     } else {
-        existing_provenance
+        None
     };
 
     let report = VerificationReport {

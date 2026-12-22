@@ -366,6 +366,7 @@
 | `sess-13313c35` | `TDD Craftsman` | `GREEN` | `13313c3` | `2026-12-22T10:22:33Z` | `VALID` |
 | `sess-cb62695a` | `Software Engineer` | `DONE` | `cb62695` | `2026-12-22T10:28:33Z` | `VALID` |
 | `sess-76a88992` | `System Architect` | `SPEC` | `76a8899` | `2026-12-22T10:38:23Z` | `VALID` |
+| `sess-1d54a69d` | `TDD Craftsman` | `RED` | `1d54a69` | `2026-12-22T10:38:50Z` | `VALID` |
 
 ---
 
@@ -736,5 +737,10 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_ac1_summarize_failure_output_compacts_raw_cargo_logs` | `RedCheckpointVerified` | `0880f2787ce900b1...` | `2026-12-22T11:38:50+01:00` |
+| `test_ac1_inverse_preflight_stores_compact_summary_and_full_failure_digest` | `RedCheckpointVerified` | `0880f2787ce900b1...` | `2026-12-22T11:38:50+01:00` |
+| `test_ac1_pipeline_and_checkpoint_scope_test_provenance_to_current_task` | `RedCheckpointVerified` | `0880f2787ce900b1...` | `2026-12-22T11:38:50+01:00` |
+| `test_ac2_evidence_markdown_bounds_lineage_and_stays_under_150_lines_while_preserving_json_chain` | `RedCheckpointVerified` | `0880f2787ce900b1...` | `2026-12-22T11:38:50+01:00` |
+| `test_ac3_antigravity_pre_tool_use_fast_path_and_fail_closed_invariants` | `RedCheckpointVerified` | `0880f2787ce900b1...` | `2026-12-22T11:38:50+01:00` |
 
 ---

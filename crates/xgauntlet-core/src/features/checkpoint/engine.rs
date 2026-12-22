@@ -219,18 +219,14 @@ pub async fn run_checkpoint(
     if let Ok(provenance_list) =
         super::provenance::collect_task_test_provenance(&options.workspace, &task_id)
     {
-        let mut combined = report.test_provenance.take().unwrap_or_default();
-        for p in provenance_list {
-            if !combined
-                .iter()
-                .any(|c| c.test_identifier == p.test_identifier)
-            {
-                combined.push(p);
-            }
-        }
-        if !combined.is_empty() {
-            report.test_provenance = Some(combined);
-        }
+        let report_task_id = report.task_contract.task_id.clone();
+        report.test_provenance = super::provenance_summary::merge_task_test_provenance(
+            &task_id,
+            &report_task_id,
+            report.test_provenance.take(),
+            provenance_list,
+            false,
+        );
     }
 
     if options.phase == super::models::CheckpointPhase::Done && !options.skip_verify {

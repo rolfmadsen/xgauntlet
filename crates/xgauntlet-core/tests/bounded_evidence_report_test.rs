@@ -238,12 +238,15 @@ type: Task Package
 title: "Task 124: Current"
 description: "Scoped provenance test"
 status: active
-generated: { by: test, at: "2026-12-22T00:00:00Z" }
+generated: { by: process:test, at: "2026-12-22T00:00:00Z" }
 tags: [test]
 scope: ["tests/**"]
 test_refs: ["tests/current_test.rs"]
 ---
 # Task 124: Current
+
+**Status**: `ACTIVE`
+
 ## 🎯 Formål
 Test
 ## 📋 Acceptance Criteria
@@ -330,7 +333,7 @@ fn test_ac2_evidence_markdown_bounds_lineage_and_stays_under_150_lines_while_pre
         );
     }
     let anchor_idx = 350 - MAX_MARKDOWN_LINEAGE_ENTRIES - 1;
-    let anchor_prefix = &trail.entries()[anchor_idx].digest[..16];
+    let anchor_prefix = trail.entries()[anchor_idx].digest[..16].to_string();
     report.lineage = Some(trail);
 
     let mut prov = Vec::new();
@@ -364,7 +367,7 @@ fn test_ac2_evidence_markdown_bounds_lineage_and_stays_under_150_lines_while_pre
         "markdown must mention total lineage entry count (350)"
     );
     assert!(
-        md.contains(anchor_prefix),
+        md.contains(&anchor_prefix),
         "markdown must include preceding chain anchor digest prefix '{anchor_prefix}'"
     );
 

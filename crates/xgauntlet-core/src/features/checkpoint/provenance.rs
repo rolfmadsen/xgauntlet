@@ -17,6 +17,10 @@ use sha2::{Digest, Sha256};
 
 use super::models::CheckpointError;
 use super::preflight::resolve_test_layer;
+pub use super::provenance_summary::{
+    compact_provenance_entry, merge_task_test_provenance, same_task_id, summarize_failure_output,
+    MAX_PROVENANCE_SUMMARY_CHARS, MAX_REPORT_PROVENANCE_ENTRIES,
+};
 use crate::features::evidence::current_iso_utc;
 
 /// Provenance status indicating how a test proved its negative capability.
@@ -34,7 +38,7 @@ pub enum TestProvenanceStatus {
 pub struct TestProvenanceEvidence {
     /// Name or description of the verified test identifier.
     pub test_identifier: String,
-    /// Failure stdout/stderr proving rejection against baseline source code.
+    /// Failure stdout/stderr summary proving rejection against baseline source code.
     pub failure_output: String,
     /// Baseline failure SHA-256 digest proving non-empty negative failure capability.
     #[serde(default)]
@@ -43,6 +47,9 @@ pub struct TestProvenanceEvidence {
     pub verified_at: String,
     /// Classification of how provenance was confirmed.
     pub status: TestProvenanceStatus,
+    /// Task identifier owning this provenance entry, if known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
 }
 
 /// Determines whether a given relative path represents a test file.
@@ -487,14 +494,16 @@ pub fn verify_inverse_test_failure(
     let timestamp = current_iso_utc();
     let failure_trimmed = failure_log.trim().to_string();
     let failure_digest = format!("{:x}", Sha256::digest(failure_trimmed.as_bytes()));
+    let failure_summary = summarize_failure_output(&failure_trimmed, test_output.status.code());
     let mut evidences = Vec::new();
     for id in test_identifiers {
         evidences.push(TestProvenanceEvidence {
             test_identifier: id.clone(),
-            failure_output: failure_trimmed.clone(),
+            failure_output: failure_summary.clone(),
             failure_digest: failure_digest.clone(),
             verified_at: timestamp.clone(),
             status: TestProvenanceStatus::InversePreflightVerified,
+            task_id: None,
         });
     }
 
@@ -590,6 +599,7 @@ pub fn collect_task_test_provenance(
                                                         failure_digest,
                                                         verified_at: timestamp.to_string(),
                                                         status: TestProvenanceStatus::RedCheckpointVerified,
+                                                        task_id: Some(task_id.to_string()),
                                                     });
                                                 }
                                             }

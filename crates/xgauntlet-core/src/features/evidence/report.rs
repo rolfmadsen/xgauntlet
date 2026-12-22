@@ -6,6 +6,13 @@ use thiserror::Error;
 
 use super::models::VerificationReport;
 
+/// Maximum number of recent lineage entries rendered in `evidence.md`.
+/// The full cryptographically chained trail remains in `verification-report.json`.
+pub const MAX_MARKDOWN_LINEAGE_ENTRIES: usize = 20;
+
+/// Maximum number of recent test provenance entries rendered in `evidence.md`.
+pub const MAX_MARKDOWN_PROVENANCE_ENTRIES: usize = 25;
+
 #[derive(Debug, Error)]
 pub enum ReportError {
     #[error("JSON serialization error: {0}")]
@@ -169,14 +176,31 @@ pub fn generate_report_markdown(report: &VerificationReport, title: Option<&str>
 
     if let Some(ref lineage) = report.lineage {
         if !lineage.is_empty() {
+            let entries = lineage.entries();
+            let omitted = entries.len().saturating_sub(MAX_MARKDOWN_LINEAGE_ENTRIES);
+            let visible = &entries[omitted..];
             lines.push(String::new());
             lines.push("---".to_string());
             lines.push(String::new());
             lines.push("### 📜 Multi-Session Audit Lineage".to_string());
             lines.push(String::new());
+            if omitted > 0 {
+                let anchor = &entries[omitted - 1].digest;
+                let anchor_prefix = if anchor.len() >= 16 {
+                    &anchor[..16]
+                } else {
+                    anchor.as_str()
+                };
+                lines.push(format!(
+                    "> Showing latest {} of {} lineage entries ({omitted} older anchored at `{anchor_prefix}...`; full chain in `verification-report.json`).",
+                    visible.len(),
+                    entries.len()
+                ));
+                lines.push(String::new());
+            }
             lines.push("| Session | Rolle | Fase | Commit | Tidsstempel | Status |".to_string());
             lines.push("|---|---|---|---|---|---|".to_string());
-            for entry in lineage.entries() {
+            for entry in visible {
                 let short_oid = if entry.commit_oid.len() >= 7 {
                     &entry.commit_oid[..7]
                 } else {
@@ -192,16 +216,28 @@ pub fn generate_report_markdown(report: &VerificationReport, title: Option<&str>
 
     if let Some(ref provenance) = report.test_provenance {
         if !provenance.is_empty() {
+            let omitted = provenance
+                .len()
+                .saturating_sub(MAX_MARKDOWN_PROVENANCE_ENTRIES);
+            let visible = &provenance[omitted..];
             lines.push(String::new());
             lines.push("---".to_string());
             lines.push(String::new());
             lines.push("### 🧪 Test Provenance & Born-Green Verification".to_string());
             lines.push(String::new());
+            if omitted > 0 {
+                lines.push(format!(
+                    "> Showing latest {} of {} provenance entries ({omitted} older omitted; see `verification-report.json`).",
+                    visible.len(),
+                    provenance.len()
+                ));
+                lines.push(String::new());
+            }
             lines.push(
                 "| Test Identifier | Status | Baseline Failure Digest | Verified At |".to_string(),
             );
             lines.push("|---|---|---|---|".to_string());
-            for p in provenance {
+            for p in visible {
                 let status_str = match p.status {
                     crate::features::checkpoint::provenance::TestProvenanceStatus::RedCheckpointVerified => {
                         "RedCheckpointVerified"

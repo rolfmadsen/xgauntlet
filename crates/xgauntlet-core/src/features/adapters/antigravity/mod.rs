@@ -141,13 +141,17 @@ impl AntigravityAdapter {
         let pre_tool_cmd = "xgauntlet hook antigravity";
         let pre_invocation_cmd = CANONICAL_PRE_INVOCATION_CMD;
 
+        // Keep `"matcher": "*"` fail-closed: Antigravity RE2 regex lacks negative lookahead, so a
+        // positive allowlist would fail-open on unknown/new/MCP mutating tools and bypass read_file
+        // containment. Pure UI/control tools short-circuit in `is_fast_path_ui_control_tool`.
+        // `timeout` is in seconds per Antigravity's hooks specification.
         let pre_tool_entry = serde_json::json!({
             "matcher": "*",
             "hooks": [
                 {
                     "type": "command",
                     "command": pre_tool_cmd,
-                    "timeout": 5000
+                    "timeout": 10
                 }
             ]
         });
@@ -330,18 +334,41 @@ impl AntigravityAdapter {
         Ok(hooks_path)
     }
 
-    /// Wraps response output with the 5-line Markdown Blockquote HUD card.
-    pub fn wrap_response(blockquote_hud: &str, body: &str) -> String {
-        crate::features::adapters::wrap_response_with_hud(blockquote_hud, body)
-    }
-}
+    /// Returns `true` strictly for non-mutating, non-filesystem Antigravity UI/control tools
+    /// that can safely short-circuit before workspace resolution, disk reads, or WASM policy startup.
+    pub fn is_fast_path_ui_control_tool(payload: &Value) -> bool {
+        let (tool_name, args) = Self::extract_tool_name_and_args(payload);
+        let name_lower = tool_name.to_ascii_lowercase();
 
-impl HarnessAdapter for AntigravityAdapter {
-    fn name(&self) -> &'static str {
-        "antigravity"
+        if matches!(
+            name_lower.as_str(),
+            "ask_question"
+                | "enter_plan_mode"
+                | "exit_plan_mode"
+                | "list_plugin_accounts"
+                | "search_marketplace"
+                | "search_web"
+                | "update_focus"
+                | "update_steps"
+        ) {
+            return true;
+        }
+
+        if name_lower == "manage_task" {
+            let action = args
+                .get("Action")
+                .or_else(|| args.get("action"))
+                .and_then(|a| a.as_str())
+                .unwrap_or("")
+                .trim()
+                .to_ascii_lowercase();
+            return matches!(action.as_str(), "list" | "status" | "kill");
+        }
+
+        false
     }
 
-    fn normalize_tool_call(&self, payload: &Value) -> NormalizedToolCall {
+    fn extract_tool_name_and_args(payload: &Value) -> (String, Value) {
         let mut tool_name = String::new();
         let mut args = Value::Object(serde_json::Map::new());
 
@@ -379,6 +406,23 @@ impl HarnessAdapter for AntigravityAdapter {
                 args = p.clone();
             }
         }
+
+        (tool_name, args)
+    }
+
+    /// Wraps response output with the 5-line Markdown Blockquote HUD card.
+    pub fn wrap_response(blockquote_hud: &str, body: &str) -> String {
+        crate::features::adapters::wrap_response_with_hud(blockquote_hud, body)
+    }
+}
+
+impl HarnessAdapter for AntigravityAdapter {
+    fn name(&self) -> &'static str {
+        "antigravity"
+    }
+
+    fn normalize_tool_call(&self, payload: &Value) -> NormalizedToolCall {
+        let (tool_name, args) = Self::extract_tool_name_and_args(payload);
 
         let name_lower = tool_name.to_ascii_lowercase();
 
@@ -520,6 +564,14 @@ impl HarnessAdapter for AntigravityAdapter {
     }
 
     fn evaluate_invocation(&self, workspace: &Path, payload: &Value) -> AdapterHookVerdict {
+        if Self::is_fast_path_ui_control_tool(payload) {
+            return AdapterHookVerdict {
+                allowed: true,
+                decision: crate::features::policy::DecisionVerdict::Allow,
+                reason: "Fast-path non-mutating Antigravity UI/control tool".to_string(),
+                reason_code: Some(2000),
+            };
+        }
         let effective_ws = Self::resolve_effective_workspace(workspace, payload);
         evaluate_invocation_in_workspace(self, &effective_ws, payload)
     }
@@ -553,17 +605,6 @@ impl HarnessAdapter for AntigravityAdapter {
             }
         };
 
-        let effective_ws = Self::resolve_effective_workspace(workspace, &payload);
-
-        let hooks_path = effective_ws.join(".agents").join("hooks.json");
-        if hooks_path.is_file() {
-            if let Ok(content) = fs::read_to_string(&hooks_path) {
-                if content.contains("\"agent-gauntlet-gatekeeper\"") {
-                    eprintln!("⚠️ Legacy hook namespace 'agent-gauntlet-gatekeeper' detected in .agents/hooks.json. Run 'xgauntlet migrate' to upgrade.");
-                }
-            }
-        }
-
         let is_pre_invocation = payload
             .get("hookEventName")
             .and_then(|v| v.as_str())
@@ -579,6 +620,21 @@ impl HarnessAdapter for AntigravityAdapter {
                 .and_then(|v| v.as_str())
                 .map(|s| s.eq_ignore_ascii_case("PreInvocation"))
                 .unwrap_or(false);
+
+        if !is_pre_invocation && Self::is_fast_path_ui_control_tool(&payload) {
+            return (0, serde_json::json!({ "decision": "allow" }).to_string());
+        }
+
+        let effective_ws = Self::resolve_effective_workspace(workspace, &payload);
+
+        let hooks_path = effective_ws.join(".agents").join("hooks.json");
+        if hooks_path.is_file() {
+            if let Ok(content) = fs::read_to_string(&hooks_path) {
+                if content.contains("\"agent-gauntlet-gatekeeper\"") {
+                    eprintln!("⚠️ Legacy hook namespace 'agent-gauntlet-gatekeeper' detected in .agents/hooks.json. Run 'xgauntlet migrate' to upgrade.");
+                }
+            }
+        }
 
         if is_pre_invocation {
             let out_payload = match Self::prepare_pre_invocation_payload(

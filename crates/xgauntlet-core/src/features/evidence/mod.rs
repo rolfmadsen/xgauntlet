@@ -27,6 +27,7 @@ pub use models::{
 };
 pub use report::{
     classify_evidence_payload, generate_report_json, generate_report_markdown, load_report_json,
-    load_verification_report, save_verification_report, ReportError,
+    load_verification_report, save_verification_report, ReportError, MAX_MARKDOWN_LINEAGE_ENTRIES,
+    MAX_MARKDOWN_PROVENANCE_ENTRIES,
 };
 pub use time::current_iso_utc;

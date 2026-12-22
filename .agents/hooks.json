@@ -8,7 +8,7 @@
           {
             "type": "command",
             "command": "xgauntlet hook antigravity",
-            "timeout": 5000
+            "timeout": 10
           }
         ]
       }

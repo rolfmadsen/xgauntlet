@@ -88,7 +88,10 @@ pub(crate) struct PreflightOutcome {
     pub details: Option<String>,
 }
 
-fn enforce_born_green_provenance(options: &CheckpointOptions) -> Result<(), CheckpointError> {
+fn enforce_born_green_provenance(
+    options: &CheckpointOptions,
+    task_id: &str,
+) -> Result<(), CheckpointError> {
     if !should_enforce_provenance(options) {
         return Ok(());
     }
@@ -97,18 +100,22 @@ fn enforce_born_green_provenance(options: &CheckpointOptions) -> Result<(), Chec
             if options.strict_provenance {
                 return Err(CheckpointError::BornGreenTestDetected { tests: new_tests });
             }
-            let inv_evidences =
+            let mut inv_evidences =
                 super::provenance::verify_inverse_test_failure(&options.workspace, &new_tests)?;
+            for ev in &mut inv_evidences {
+                ev.task_id = Some(task_id.to_string());
+            }
             if let Ok(mut report) =
                 crate::features::evidence::load_verification_report(&options.workspace)
             {
-                let mut list = report.test_provenance.unwrap_or_default();
-                for ev in inv_evidences {
-                    if !list.iter().any(|e| e.test_identifier == ev.test_identifier) {
-                        list.push(ev);
-                    }
-                }
-                report.test_provenance = Some(list);
+                let report_task_id = report.task_contract.task_id.clone();
+                report.test_provenance = super::provenance_summary::merge_task_test_provenance(
+                    task_id,
+                    &report_task_id,
+                    report.test_provenance.take(),
+                    inv_evidences,
+                    true,
+                );
                 let _ = crate::features::evidence::save_verification_report(
                     &options.workspace,
                     &report,
@@ -233,7 +240,7 @@ pub(crate) async fn run_preflight_check_detailed(
         }
         CheckpointPhase::Green => {
             // Epistemic test provenance check (Task 032)
-            enforce_born_green_provenance(options)?;
+            enforce_born_green_provenance(options, &task_id)?;
 
             let layers = resolve_preflight_test_layers(&options.workspace, &task_id);
             for layer in layers {
@@ -255,7 +262,7 @@ pub(crate) async fn run_preflight_check_detailed(
         }
         CheckpointPhase::Refactor => {
             // Refactor invariant: No new tests may be introduced during refactoring without provenance
-            enforce_born_green_provenance(options)?;
+            enforce_born_green_provenance(options, &task_id)?;
 
             let layers = resolve_preflight_test_layers(&options.workspace, &task_id);
             let pre_manifest = compute_workspace_manifest(&options.workspace, None).ok();
