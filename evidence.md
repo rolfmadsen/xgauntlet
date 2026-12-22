@@ -33,11 +33,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 349 lineage entries (329 older anchored at `9d1e7686d8059b53...`; full chain in `verification-report.json`).
+> Showing latest 20 of 350 lineage entries (330 older anchored at `666d56b9b152390d...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-76a88992` | `System Architect` | `SPEC` | `76a8899` | `2026-12-22T10:38:23Z` | `VALID` |
 | `sess-1d54a69d` | `TDD Craftsman` | `RED` | `1d54a69` | `2026-12-22T10:38:50Z` | `VALID` |
 | `sess-b05b8a29` | `TDD Craftsman` | `GREEN` | `b05b8a2` | `2026-12-22T10:40:45Z` | `VALID` |
 | `sess-ff568bd8` | `Software Engineer` | `DONE` | `ff568bd` | `2026-12-22T10:43:13Z` | `VALID` |
@@ -57,17 +56,6 @@
 | `sess-169750fb` | `TDD Craftsman` | `RED` | `169750f` | `2026-12-22T11:34:45Z` | `VALID` |
 | `sess-3c351020` | `TDD Craftsman` | `GREEN` | `3c35102` | `2026-12-22T11:35:08Z` | `VALID` |
 | `sess-ea552182` | `Software Engineer` | `DONE` | `ea55218` | `2026-12-22T11:36:59Z` | `VALID` |
-
----
-
-### 🧪 Test Provenance & Born-Green Verification
-
-| Test Identifier | Status | Baseline Failure Digest | Verified At |
-|---|---|---|---|
-| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `7b9eb7c5d43354fa...` | `2026-12-22T12:34:45+01:00` |
-| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `7b9eb7c5d43354fa...` | `2026-12-22T12:34:45+01:00` |
-| `test_workspace_manifests_synchronized_to_version_0_18_3` | `RedCheckpointVerified` | `7b9eb7c5d43354fa...` | `2026-12-22T12:34:45+01:00` |
-| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `7b9eb7c5d43354fa...` | `2026-12-22T12:34:45+01:00` |
-| `test_public_docs_and_changelog_cover_recent_cli_and_hygiene_changes` | `RedCheckpointVerified` | `7b9eb7c5d43354fa...` | `2026-12-22T12:34:45+01:00` |
+| `sess-a7e634f5` | `System Architect` | `SPEC` | `a7e634f` | `2026-12-22T11:42:57Z` | `VALID` |
 
 ---

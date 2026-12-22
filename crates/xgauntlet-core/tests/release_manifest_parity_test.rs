@@ -260,3 +260,29 @@ fn test_public_docs_and_changelog_cover_recent_cli_and_hygiene_changes() {
         );
     }
 }
+
+#[test]
+fn test_readme_contains_seven_phase_sequence_diagram() {
+    let repo_root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap();
+
+    for rel_path in ["README.md", "packages/cli/README.md"] {
+        let content = fs::read_to_string(repo_root.join(rel_path))
+            .unwrap_or_else(|e| panic!("failed to read {rel_path}: {e}"));
+
+        assert!(
+            content.contains("sequenceDiagram"),
+            "{rel_path} must contain a Mermaid sequenceDiagram"
+        );
+        for phase in 1..=7 {
+            let marker = format!("Note over User,CI: FASE {phase}");
+            assert!(
+                content.contains(&marker),
+                "{rel_path} must include sequence diagram header '{marker}'"
+            );
+        }
+    }
+}

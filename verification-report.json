@@ -2912,49 +2912,15 @@
         "commit_oid": "ea552182f787900d95d11fed35d0d1fa2996c4dd",
         "timestamp": "2026-12-22T11:36:59Z",
         "digest": "4ad38a35e86ae35fbccea62a89eeeeedc57c416fce0ce52c9c982f60d3f3adfd"
+      },
+      {
+        "session_nonce": "sess-a7e634f5",
+        "role": "System Architect",
+        "phase": "SPEC",
+        "commit_oid": "a7e634f5efb46fb49010324f2b1c301424cdc1c6",
+        "timestamp": "2026-12-22T11:42:57Z",
+        "digest": "f452bc0b8aa924290003d678c74b5958b59f163c3ba50e73580521b15ceab0a8"
       }
     ]
-  },
-  "test_provenance": [
-    {
-      "test_identifier": "test_extract_declared_versions_includes_plugin_and_policy",
-      "failure_output": "Verified in RED checkpoint commit 169750f",
-      "failure_digest": "7b9eb7c5d43354faf59f3274bc8bd193f59aa9ccade5bd1f70c936e5d4cb70a4",
-      "verified_at": "2026-12-22T12:34:45+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "128-sync-public-docs-and-changelog"
-    },
-    {
-      "test_identifier": "test_update_manifest_versions_bumps_plugin_and_policy",
-      "failure_output": "Verified in RED checkpoint commit 169750f",
-      "failure_digest": "7b9eb7c5d43354faf59f3274bc8bd193f59aa9ccade5bd1f70c936e5d4cb70a4",
-      "verified_at": "2026-12-22T12:34:45+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "128-sync-public-docs-and-changelog"
-    },
-    {
-      "test_identifier": "test_workspace_manifests_synchronized_to_version_0_18_3",
-      "failure_output": "Verified in RED checkpoint commit 169750f",
-      "failure_digest": "7b9eb7c5d43354faf59f3274bc8bd193f59aa9ccade5bd1f70c936e5d4cb70a4",
-      "verified_at": "2026-12-22T12:34:45+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "128-sync-public-docs-and-changelog"
-    },
-    {
-      "test_identifier": "test_npm_cli_readme_identical_to_root_readme",
-      "failure_output": "Verified in RED checkpoint commit 169750f",
-      "failure_digest": "7b9eb7c5d43354faf59f3274bc8bd193f59aa9ccade5bd1f70c936e5d4cb70a4",
-      "verified_at": "2026-12-22T12:34:45+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "128-sync-public-docs-and-changelog"
-    },
-    {
-      "test_identifier": "test_public_docs_and_changelog_cover_recent_cli_and_hygiene_changes",
-      "failure_output": "Verified in RED checkpoint commit 169750f",
-      "failure_digest": "7b9eb7c5d43354faf59f3274bc8bd193f59aa9ccade5bd1f70c936e5d4cb70a4",
-      "verified_at": "2026-12-22T12:34:45+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "128-sync-public-docs-and-changelog"
-    }
-  ]
+  }
 }
