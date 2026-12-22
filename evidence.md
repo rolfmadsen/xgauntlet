@@ -4,10 +4,10 @@
 **Task Title**: Task 131: Polyglot Topology Navigation (Path-Unique Graph, Line Spans, Find & Outline)  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `f35e8080cf11a14845be294dab18509e365b8516454eae14458981bc7ce61caa`  
+**Source Manifest Digest**: `a582d41e2c0d7e16ff0113de07f3e110ce13061737b2a5f31366e065a3824425`  
 **Timestamp**: `2026-12-22T14:12:10Z`  
-**Head**: `c92bf7d`  
-**Commit**: `c92bf7d`  
+**Head**: `dc2ced7`  
+**Commit**: `dc2ced7`  
 
 ## Acceptance Criteria
 
@@ -36,11 +36,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 356 lineage entries (336 older anchored at `b83fc7c000a4279d...`; full chain in `verification-report.json`).
+> Showing latest 20 of 357 lineage entries (337 older anchored at `ad0b16212f70b0ae...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-0bad5090` | `Software Engineer` | `DONE` | `0bad509` | `2026-12-22T10:51:02Z` | `VALID` |
 | `sess-4d766245` | `System Architect` | `SPEC` | `4d76624` | `2026-12-22T10:55:27Z` | `VALID` |
 | `sess-bcddb74a` | `TDD Craftsman` | `RED` | `bcddb74` | `2026-12-22T10:56:06Z` | `VALID` |
 | `sess-d780cf6b` | `TDD Craftsman` | `GREEN` | `d780cf6` | `2026-12-22T10:57:45Z` | `VALID` |
@@ -60,6 +59,7 @@
 | `sess-9a274954` | `System Architect` | `SPEC` | `9a27495` | `2026-12-22T14:06:39Z` | `VALID` |
 | `sess-69fd7ec4` | `TDD Craftsman` | `RED` | `69fd7ec` | `2026-12-22T14:07:11Z` | `VALID` |
 | `sess-c92bf7de` | `TDD Craftsman` | `GREEN` | `c92bf7d` | `2026-12-22T14:10:12Z` | `VALID` |
+| `sess-dc2ced7c` | `Software Engineer` | `DONE` | `dc2ced7` | `2026-12-22T14:17:30Z` | `VALID` |
 
 ---
 
