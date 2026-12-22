@@ -493,7 +493,8 @@ fn render_verify_summary(outcome: &xgauntlet_core::GauntletExecutionOutcome, sav
         outcome.report.execution_metadata.total_duration_seconds
     );
 
-    let skipped_incomplete = outcome.report.verdict == xgauntlet_core::VerificationVerdict::Incomplete
+    let skipped_incomplete = outcome.report.verdict
+        == xgauntlet_core::VerificationVerdict::Incomplete
         && outcome.report.checks.is_empty();
     if skipped_incomplete {
         println!(

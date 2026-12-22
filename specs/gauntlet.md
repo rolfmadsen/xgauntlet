@@ -9,7 +9,8 @@
 
 ## 🎯 Purpose & Capability Boundary
 The `gauntlet` feature executes sequential, fail-closed multi-layer verification pipelines (`runner.rs`, `pipeline.rs`, `models.rs`):
-- **Sequential Fail-Closed Execution & Self-Mutation Guard**: Runs configured verification layers with per-layer timeouts (`exit 124` on timeout), compares pre- and post-execution `CanonicalWorkspaceManifest` digests, and halts on required layer failures or self-mutation.
+- **Sequential Fail-Closed Execution, Pre-Manifest Diagram Sync & Self-Mutation Guard**: When `save_evidence` is enabled, synchronizes `architecture.mermaid`, `architecture.md`, and `docs/architecture/<feature>.md` *before* computing `manifest_pre` (never mutating the tree after `manifest_post`), runs configured verification layers with per-layer timeouts (`exit 124` on timeout) and `XGAUNTLET_VERIFY_ACTIVE=1` injected into child layer environments (`VERIFY_ACTIVE_ENV_VAR`), compares pre- and post-execution `CanonicalWorkspaceManifest` digests, and halts on required layer failures or self-mutation.
+- **Fail-Fast on Unresolved Criteria (`--allow-incomplete`)**: Returns `[INCOMPLETE]` immediately without executing build/test layers or overwriting `verification-report.json` when the target task still has unchecked `- [ ]` acceptance criteria, unless `allow_incomplete` (`--allow-incomplete`) is explicitly enabled.
 - **Streaming Capture & Bounded Tail-Logs (`runner.rs`)**: Continuously drains child `stdout`/`stderr` into bounded tail buffers (4 MiB cap) so partial output is preserved on both failure and timeout, persisted under `.xgauntlet/logs/`, and surfaced as the last ~30 lines + log path in CLI output.
 - **Diagnostic Verdicts, Auto-Save & Timeout Classification (`verify`, `diagnostics/parser.rs`)**: Full `xgauntlet verify` (without `--layer`) defaults `save_evidence` to the configured `gauntlet.toml` value (`save_evidence = true`), with `--no-save` for read-only dry runs and `--save` preserved for explicit saves (including `--layer` runs). Emits early `stderr` warnings when `!json` for unresolved criteria or unguarded Rust `build.rs` scripts (`cargo::rerun-if-changed`), highlights passing layers at `>= 85%` of `timeout_seconds`, and distinguishes compile/link/file-lock timeouts (`exit 124`) from hanging test-execution timeouts with targeted remediation hints.
 
@@ -22,3 +23,4 @@ The `gauntlet` feature executes sequential, fail-closed multi-layer verification
 ## 📋 Relaterede Tasks
 - [Task 113: Verify `[INCOMPLETE]`-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel](../tasks/archive/113-verify-incomplete-reasons-and-timeout-tail-logs.md)
 - [Task 118: Rust Build- og Verifikations-DX: Digest-reuse ved DONE, Single-Binary Scoped Tests & build.rs-guard](../tasks/archive/118-rust-build-and-verification-dx.md)
+- [Task 123: Atomic Checkpoint Scope Check & Verify Pipeline Hygiene](../tasks/123-atomic-checkpoint-scope-and-verify-pipeline-hygiene.md)

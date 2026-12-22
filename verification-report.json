@@ -4,39 +4,38 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "116-session-saturation-visibility-and-handoff-boundaries",
-    "task_title": "Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries",
-    "task_digest": "6c2bc02f2c9441b408abdb27abdff8f1e86ebbd73cf1eb5a1f15dea71a76e800",
+    "task_id": "123-atomic-checkpoint-scope-and-verify-pipeline-hygiene",
+    "task_title": "Task 123: Atomic Checkpoint Scope Check & Verify Pipeline Hygiene",
+    "task_digest": "a0ec82d2e4c970d22ef2a673d2a443627785e6203f80021511f9d99dc731f424",
     "acceptance_criteria": [
-      "**AC1 (Kalibreret transcript-parsing & `SessionHealth` uden alarmtræthed):** Udskil transcript-parsing til `telemetry/transcript.rs`; tæl reelle `USER_INPUT` bruger-turns (fallback til model-steps kun hvis 0 user-linjer) og læs eksakte `input_tokens + cache_read_tokens` fra seneste `PLANNER_RESPONSE` i JSONL (fallback til char-estimat inkl. tool-outputs); tilføj `SessionHealthStatus::Critical` (`🚨 Critical`) ved `estimated_tokens >= 300_000` mens eksisterende `from_turns`/`from_usage`-kontrakter (`<=10` Optimal, `11..=18` Aging, `>=19` / `>=120k` Saturated) bevares bagudkompatible.",
-      "**AC2 (Synlig engangs-eskalering under tool-loops i Antigravity `PreInvocation`):** Når `SessionHealthStatus` krydser op i `Saturated` eller `Critical` under et internt tool-loop (`invocationNum > 1`), udsender `PreInvocation` et kompakt 1-linjes inline `metadata.user_markdown`-varsel én gang pr. eskaleringstrin (uden at forstyrre Smart Kadence for almindelige tool-loops uden eskalering).",
-      "**AC3 (Sandfærdig Cockpit Freshness, OOS-hygiejne & brugbar `xgauntlet status`):** `tasks/cockpit.rs` rapporterer `VerificationFreshness::Pass` når de eneste ucommitterede filer ud over runtime/evidens er `tasks/*.md` med uændret `task_digest` i `verification-report.json` (men `STALE` hvis `tasks/*.md` ændres efter `verify` eller kodefiler er dirty), undtager `tasks/*.md` fra `dirty_out_of_scope` i `evaluate_scope_hygiene`, og `xgauntlet status` (med valgfri `--workspace` og `--json`) udskriver både engine/platform-linjer og kompakt cockpit-overblik (aktiv task/idle, fase, gauntlet, dirty/OOS, drafts).",
-      "**AC4 (Tilstandsbevidst `SessionHandoff` & skarpere `AGENTS.md`/`SKILL.md` direktiver):** `SessionHandoff::generate` inspicerer opgavens faktiske status og afkrydsede/resterende AC'er og udsender `⏸️ SESSION PAUSE & HANDOFF` med `TASK: PAUSED (mid-task)` for aktive opgaver vs. `🏁 SESSION HANDOFF` med `TASK: DONE` for afsluttede opgaver (med `git push origin <branch>` eksplicit mærket til manuel brugerkørsel); `hud.rs`, `AGENTS.md`, `tdd/SKILL.md` og `spec/SKILL.md` dokumenterer handoff-grænser ved `Saturated`/`Critical`, `BypassSandbox: true` på `checkpoint`, at `checkpoint --phase done` selv sætter `status: done` og printer handoff, undgåelse af redundant manuel `clippy`/`check-spec` før `verify`, samt `production_sloc <= 400` / `fan-out <= 10`.",
-      "**AC5 (Verifikation & Living Specs):** Accepttests i `crates/xgauntlet-core/tests/session_saturation_handoff_test.rs` samt opdaterede `specs/telemetry.md`, `specs/adapters.md`, `specs/checkpoint.md` og `specs/tasks.md` består fuld `xgauntlet verify --task 116`."
+      "**AC1 (Atomisk Scope-check før staging):** `checkpoint/engine.rs` validerer working tree scope *før* `git add` (eller ruller `.git/index` rent tilbage ved `ScopeViolation`) så `.git/index` aldrig efterlades snavset.",
+      "**AC2 (Diagram-sync før `manifest_pre` i `verify`):** `gauntlet/pipeline.rs` synkroniserer `architecture.mermaid`/`architecture.md`/`docs/architecture/*.md` før `manifest_pre` (eller uden at mutere træet efter `manifest_post`), så `verify` aldrig gør sin egen evidens stale eller tvinger `verify -> refactor -> verify`.",
+      "**AC3 (Fail-fast på uafkrydsede `- [ ]` i `verify` + `XGAUNTLET_VERIFY_ACTIVE=1`):** `verify` fejler hurtigt (`[INCOMPLETE]`) uden at køre dyre build/test-lag når `unresolved_criteria` ikke er tom (med opt-in `--allow-incomplete` hvis man vil køre lagene alligevel), og eksponerer `XGAUNTLET_VERIFY_ACTIVE=1` til lag-kommandoer så nested integrationstests kan undgå dobbelt-spawning.",
+      "**AC4 (Shift-left `check-architecture` i `checkpoint --phase green`):** Kør hurtig arkitekturkontrol i `GREEN` preflight (eller overflade-advarsel) så `StructuralGodFileDetected` (`production_sloc > 400`, `fan-out > 10`) fanges før fuld `verify`."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "6bd84f10be81bac021f5d23d6fa30e1c9f161dca35e2601cc9bf856345b0c022",
-    "source_manifest_digest_pre": "e050f1f14b9fb2afc522f0f64332802a12cba842bd38c5ff52adb38fc5c2b9e3",
-    "source_manifest_digest_post": "18f8418b90b526a7ff8e4a5e636dcc7d864794f8f1c8f987d8659a019114f3e7",
-    "config_digest": "7fc2840102b4f9c1e6ff969a9723aff912c956e1ec7f62ad609c64b666982a3c",
-    "task_digest": "6c2bc02f2c9441b408abdb27abdff8f1e86ebbd73cf1eb5a1f15dea71a76e800",
+    "source_content_digest": "93e98e27ae73832de6860860fdda14539514d7d285283d3294283cb0624581bb",
+    "source_manifest_digest_pre": "1de45d4fc1b60ee8d7548b9da84838660912f90c9fc186ad5e2a5267125eb208",
+    "source_manifest_digest_post": "1de45d4fc1b60ee8d7548b9da84838660912f90c9fc186ad5e2a5267125eb208",
+    "config_digest": "20e5440f5cdcb20ecc58c72b0b45d7f4fde408e4284f7e7f75e4340d88ba57fb",
+    "task_digest": "a0ec82d2e4c970d22ef2a673d2a443627785e6203f80021511f9d99dc731f424",
     "policy_digest": "4ad734edc1b33a41a21009288c7fcc44997c075e0a6b100f8f27d4e4aeda8583",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 387,
+    "included_files_count": 388,
     "vcs": {
       "type": "git",
-      "head": "04c99e8",
-      "commit": "04c99e8",
-      "is_dirty": false
+      "head": "13313c3",
+      "commit": "13313c3",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-22T09:47:54Z",
-    "finished_at": "2026-12-22T09:49:27Z",
-    "total_duration_seconds": 93.101303164,
+    "started_at": "2026-12-22T10:23:02Z",
+    "finished_at": "2026-12-22T10:24:39Z",
+    "total_duration_seconds": 96.401233281,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -49,16 +48,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.409530981,
+      "duration_seconds": 0.489864295,
       "optional": false,
       "passed": true,
-      "log_digest": "1da4fbd73cf297535beff132a88713134cd30c354fae4863a0b87eb32a6df3bd"
+      "log_digest": "7a43b77ff52586e11c83f11dc474fe8f9643c82c89e438cca3e32b4586bf6d32"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.354128073,
+      "duration_seconds": 0.33512751,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -67,43 +66,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.347821427,
+      "duration_seconds": 0.284976729,
       "optional": false,
       "passed": true,
-      "log_digest": "5d9bb0c6122bae490734860e1342c5748ff27e59be652dd5a4d146e4d23e42a1"
+      "log_digest": "558aef9481ef10dcbb0039ba0dd90e5a6ba627947d2137e5c701fe62b2758ed6"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 90.364054668,
+      "duration_seconds": 93.98907756,
       "optional": false,
       "passed": true,
-      "log_digest": "dc74f0fbfc7d242507cf15e01b0ed6af5564d464daa1fce96d525a2a00704d53"
+      "log_digest": "8b3f91740b64e4cd1d1cc7aa7e285d892597ee6d0ec8b042ea0b80c621cc4c8a"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.269330548,
+      "duration_seconds": 0.886247596,
       "optional": false,
       "passed": true,
-      "log_digest": "f20c2811277e230b085172641ee165a6ca1d8b2a7022aef72f2d58cb65bfa157"
+      "log_digest": "7e5beda215a4fba50af67fbde60f1569a1cc1b03e62e2bfcb457f99612c6f5e1"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.113105732,
+      "duration_seconds": 0.121468902,
       "optional": false,
       "passed": true,
-      "log_digest": "ce06c7ba79e192d2d9076bba2be374886d4a0b8464fdc659c09740cb6d6529ba"
+      "log_digest": "52df73114c39448f3bb4d3233cc67a418b0b2b907c65b98a341cc55a1ad3056e"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.027638302,
+      "duration_seconds": 0.011971524,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2738,85 +2737,128 @@
         "commit_oid": "3fb1fb72a2987ea0527eab8ae5f8cd45fdb74f84",
         "timestamp": "2026-12-22T10:21:02Z",
         "digest": "ab9d939a9e53fdc427044673a6197b9337d8f2869375deb94663106e15db39c7"
+      },
+      {
+        "session_nonce": "sess-13313c35",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "13313c35b486b753cb5c802c8358ee926e1b761a",
+        "timestamp": "2026-12-22T10:22:33Z",
+        "digest": "7bd9a89e0c22362a4bf47c57549d111c2ac28c0de3615481b8efbfded8dc334b"
       }
     ]
   },
   "test_provenance": [
     {
       "test_identifier": "test_cli_task_id_alias_supported_on_verify",
-      "failure_output": "Verified in RED checkpoint commit 244e55b",
-      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
-      "verified_at": "2026-12-22T10:41:41+01:00",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
       "status": "red_checkpoint_verified"
     },
     {
       "test_identifier": "test_cli_task_id_alias_supported_on_check_spec",
-      "failure_output": "Verified in RED checkpoint commit 244e55b",
-      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
-      "verified_at": "2026-12-22T10:41:41+01:00",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
       "status": "red_checkpoint_verified"
     },
     {
       "test_identifier": "test_cli_task_id_alias_supported_on_handoff",
-      "failure_output": "Verified in RED checkpoint commit 244e55b",
-      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
-      "verified_at": "2026-12-22T10:41:41+01:00",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
       "status": "red_checkpoint_verified"
     },
     {
       "test_identifier": "test_cli_task_new_bugfix_one_liner_with_scope_and_test",
-      "failure_output": "Verified in RED checkpoint commit 244e55b",
-      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
-      "verified_at": "2026-12-22T10:41:41+01:00",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
       "status": "red_checkpoint_verified"
     },
     {
       "test_identifier": "test_verify_incomplete_prints_unresolved_criteria_and_early_warning",
-      "failure_output": "Verified in RED checkpoint commit 244e55b",
-      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
-      "verified_at": "2026-12-22T10:41:41+01:00",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
       "status": "red_checkpoint_verified"
     },
     {
       "test_identifier": "test_verify_failed_layer_prints_tail_lines_and_log_file_path",
-      "failure_output": "Verified in RED checkpoint commit 244e55b",
-      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
-      "verified_at": "2026-12-22T10:41:41+01:00",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
       "status": "red_checkpoint_verified"
     },
     {
       "test_identifier": "test_verify_timeout_margin_warning_at_85_percent",
-      "failure_output": "Verified in RED checkpoint commit 244e55b",
-      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
-      "verified_at": "2026-12-22T10:41:41+01:00",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
       "status": "red_checkpoint_verified"
     },
     {
       "test_identifier": "test_verify_respects_save_evidence_default_and_no_save_override",
-      "failure_output": "Verified in RED checkpoint commit 244e55b",
-      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
-      "verified_at": "2026-12-22T10:41:41+01:00",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
       "status": "red_checkpoint_verified"
     },
     {
       "test_identifier": "test_checkpoint_done_force_verify_flag_forces_rerun",
-      "failure_output": "Verified in RED checkpoint commit 244e55b",
-      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
-      "verified_at": "2026-12-22T10:41:41+01:00",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
       "status": "red_checkpoint_verified"
     },
     {
       "test_identifier": "test_check_architecture_renders_build_rs_notices_and_verify_warns_early",
-      "failure_output": "Verified in RED checkpoint commit 244e55b",
-      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
-      "verified_at": "2026-12-22T10:41:41+01:00",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
       "status": "red_checkpoint_verified"
     },
     {
       "test_identifier": "test_status_command_prints_compact_cockpit_snapshot",
-      "failure_output": "Verified in RED checkpoint commit 244e55b",
-      "failure_digest": "33c79a1cf8bfad6bed1f5cff0551b794bacf956cd738dca62f8125be5b324fe5",
-      "verified_at": "2026-12-22T10:41:41+01:00",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_verify_fail_fast_incomplete_allow_incomplete_opt_in_and_verify_active_env",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac1_checkpoint_scope_violation_leaves_git_index_untouched",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac2_verify_syncs_diagrams_before_manifest_pre_without_stale_evidence",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac3_verify_fail_fast_on_unresolved_criteria_and_sets_verify_active_env",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
+      "status": "red_checkpoint_verified"
+    },
+    {
+      "test_identifier": "test_ac4_green_checkpoint_surfaces_structural_god_file_warning",
+      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
+      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
+      "verified_at": "2026-12-22T11:21:02+01:00",
       "status": "red_checkpoint_verified"
     },
     {
@@ -5247,41 +5289,6 @@
       "failure_digest": "e63e0e0ec71fb4c652b42099573c22736d702427917c0a9ad0ccac9247b511ca",
       "verified_at": "2026-10-25T19:39:49Z",
       "status": "inverse_preflight_verified"
-    },
-    {
-      "test_identifier": "test_verify_fail_fast_incomplete_allow_incomplete_opt_in_and_verify_active_env",
-      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
-      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
-      "verified_at": "2026-12-22T11:21:02+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac1_checkpoint_scope_violation_leaves_git_index_untouched",
-      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
-      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
-      "verified_at": "2026-12-22T11:21:02+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac2_verify_syncs_diagrams_before_manifest_pre_without_stale_evidence",
-      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
-      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
-      "verified_at": "2026-12-22T11:21:02+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac3_verify_fail_fast_on_unresolved_criteria_and_sets_verify_active_env",
-      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
-      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
-      "verified_at": "2026-12-22T11:21:02+01:00",
-      "status": "red_checkpoint_verified"
-    },
-    {
-      "test_identifier": "test_ac4_green_checkpoint_surfaces_structural_god_file_warning",
-      "failure_output": "Verified in RED checkpoint commit 3fb1fb7",
-      "failure_digest": "579dc44dc7116c60dd5fb2bc4c7bf249dd7f0108ec620ab191679ff82ccc559e",
-      "verified_at": "2026-12-22T11:21:02+01:00",
-      "status": "red_checkpoint_verified"
     }
   ]
 }

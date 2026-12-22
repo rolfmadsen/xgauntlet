@@ -147,7 +147,9 @@ async fn test_ac1_checkpoint_scope_violation_leaves_git_index_untouched() {
     match err {
         CheckpointError::ScopeViolation { violations, .. } => {
             assert!(
-                violations.iter().any(|v| v == "crates/forbidden/secret.txt"),
+                violations
+                    .iter()
+                    .any(|v| v == "crates/forbidden/secret.txt"),
                 "expected exact nested out-of-scope file in violations, got: {violations:?}"
             );
         }
@@ -217,10 +219,12 @@ async fn test_ac2_verify_syncs_diagrams_before_manifest_pre_without_stale_eviden
 
     git_commit_all(ws.path(), "test(001): add failing test [RED]");
 
-    let mut opts = GauntletOptions::default();
-    opts.task_id = Some("001".to_string());
-    opts.save_evidence = true;
-    opts.layers = None;
+    let opts = GauntletOptions {
+        task_id: Some("001".to_string()),
+        save_evidence: true,
+        layers: None,
+        ..Default::default()
+    };
 
     let outcome = execute_gauntlet_pipeline(ws.path(), &opts)
         .await
@@ -284,10 +288,12 @@ async fn test_ac3_verify_fail_fast_on_unresolved_criteria_and_sets_verify_active
     )
     .unwrap();
 
-    let mut opts_a = GauntletOptions::default();
-    opts_a.task_id = Some("001".to_string());
-    opts_a.save_evidence = false;
-    opts_a.layers = None;
+    let opts_a = GauntletOptions {
+        task_id: Some("001".to_string()),
+        save_evidence: false,
+        layers: None,
+        ..Default::default()
+    };
 
     let outcome_a = execute_gauntlet_pipeline(ws_a.path(), &opts_a)
         .await
@@ -326,10 +332,12 @@ async fn test_ac3_verify_fail_fast_on_unresolved_criteria_and_sets_verify_active
     )
     .unwrap();
 
-    let mut opts_b = GauntletOptions::default();
-    opts_b.task_id = Some("001".to_string());
-    opts_b.save_evidence = false;
-    opts_b.layers = None;
+    let opts_b = GauntletOptions {
+        task_id: Some("001".to_string()),
+        save_evidence: false,
+        layers: None,
+        ..Default::default()
+    };
 
     let outcome_b = execute_gauntlet_pipeline(ws_b.path(), &opts_b)
         .await
@@ -375,9 +383,11 @@ async fn test_ac4_green_checkpoint_surfaces_structural_god_file_warning() {
     }
     fs::write(ws.path().join("src/god_module.rs"), god_src).unwrap();
 
-    let res = run_checkpoint(&CheckpointOptions::new(CheckpointPhase::Green, ws.path()).with_task_id("001-demo"))
-        .await
-        .expect("GREEN checkpoint should warn rather than fail hard on structural god-file");
+    let res = run_checkpoint(
+        &CheckpointOptions::new(CheckpointPhase::Green, ws.path()).with_task_id("001-demo"),
+    )
+    .await
+    .expect("GREEN checkpoint should warn rather than fail hard on structural god-file");
     let details = res
         .details
         .expect("GREEN checkpoint must surface shift-left architecture warning in details");
@@ -402,9 +412,17 @@ async fn test_ac4_green_checkpoint_surfaces_structural_god_file_warning() {
     )
     .unwrap();
     fs::create_dir_all(ws_clean.path().join("src")).unwrap();
-    fs::write(ws_clean.path().join("src/clean.rs"), "pub fn ok() -> bool { true }\n").unwrap();
+    fs::write(
+        ws_clean.path().join("src/clean.rs"),
+        "pub fn ok() -> bool { true }\n",
+    )
+    .unwrap();
     git_commit_all(ws_clean.path(), "test(001): baseline [RED]");
-    fs::write(ws_clean.path().join("src/clean.rs"), "pub fn ok() -> bool { !false }\n").unwrap();
+    fs::write(
+        ws_clean.path().join("src/clean.rs"),
+        "pub fn ok() -> bool { !false }\n",
+    )
+    .unwrap();
 
     let clean_res = run_checkpoint(
         &CheckpointOptions::new(CheckpointPhase::Green, ws_clean.path()).with_task_id("001-demo"),

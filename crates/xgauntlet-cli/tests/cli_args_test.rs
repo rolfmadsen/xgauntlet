@@ -681,7 +681,8 @@ fn test_verify_fail_fast_incomplete_allow_incomplete_opt_in_and_verify_active_en
             "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"probe\"\ncommand = [\"sh\", \"-c\", \"printf ran > '{marker_s}' && printf '%s' \\\"$XGAUNTLET_VERIFY_ACTIVE\\\" > '{env_s}'\"]\ntimeout_seconds = 10.0\n"
         )
     };
-    let ws = create_verify_test_workspace("t123_allow_incomplete", &toml, "- [ ] Pending criterion\n");
+    let ws =
+        create_verify_test_workspace("t123_allow_incomplete", &toml, "- [ ] Pending criterion\n");
 
     // 1. Default verify must fail fast without running layers
     let out = Command::new(bin)
