@@ -2,9 +2,9 @@
 type: Task Package
 title: "Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene"
 description: "Afgræns test_provenance i verification-report.json og evidence.md til aktuel task uden rå compiler-logs, begræns lineage-visning i evidence.md, og optimér PreToolUse hook-matcher for read-only/UI-tools."
-status: draft
+status: active
 intent: enhancement
-feature: evidence
+feature: gauntlet
 spec_ref: "specs/gauntlet.md"
 generated: { by: process:antigravity-task-init, at: "2026-12-22T09:40:00Z" }
 tags: [evidence, report, provenance, lineage, hooks, performance, hygiene]
@@ -12,7 +12,12 @@ scope:
   - "tasks/124-bounded-evidence-reports-and-pretooluse-matcher-hygiene.md"
   - "crates/xgauntlet-core/src/features/evidence/**"
   - "crates/xgauntlet-core/src/features/checkpoint/**"
+  - "crates/xgauntlet-core/src/features/gauntlet/pipeline.rs"
+  - "crates/xgauntlet-core/src/features/adapters/antigravity/mod.rs"
   - ".agents/plugins/xgauntlet/hooks.json"
+  - ".agents/hooks.json"
+  - "specs/gauntlet.md"
+  - "specs/adapters.md"
   - "crates/xgauntlet-core/tests/bounded_evidence_report_test.rs"
 test_refs:
   - "crates/xgauntlet-core/tests/bounded_evidence_report_test.rs"
@@ -20,7 +25,7 @@ test_refs:
 
 # Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene
 
-**Status**: `DRAFT`
+**Status**: `ACTIVE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-12-22`
 
@@ -40,6 +45,7 @@ Forhindre ubegrænset vækst i `verification-report.json` og `evidence.md` (obse
 
 ## 📝 Revisions
 - 2026-12-22: Oprettet som `DRAFT`-opgavepakke på baggrund af audit af Kant-repoets `verification-report.json` (333 KB) / `evidence.md` (96 KB) og `hooks.json`.
+- 2026-12-22: Aktiveret som `ACTIVE` og udvidet `scope` til at dække `gauntlet/pipeline.rs`, `adapters/antigravity/mod.rs`, `.agents/hooks.json`, `specs/gauntlet.md` og `specs/adapters.md`.
 
 ## 🧪 Verifikation
 - `cargo run -p xgauntlet-cli -- check-spec -t 124`
