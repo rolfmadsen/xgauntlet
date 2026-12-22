@@ -4,45 +4,42 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "131-polyglot-topology-navigation-find-outline-and-blast-radius",
-    "task_title": "Task 131: Polyglot Topology Navigation (Path-Unique Graph, Line Spans, Find & Outline)",
-    "task_digest": "8b94303c4bf4d8001d0898f6e56c70ac6bde9c1919c2f76cc676dedb10375ad5",
+    "task_id": "132-readonly-topology-provenance-order-and-verify-layer",
+    "task_title": "Task 132: Read-Only Topology Policy, Provenance Order & Verify --layer Fix",
+    "task_digest": "881e980d1cc43bf6e837d9cb1171ef2a65c6ef2ee757bea1e5b61c7714441949",
     "acceptance_criteria": [
-      "**AC1 (Sti-unikke modul-ID'er på alle 5 sprog)**: Rust, TypeScript/JS, Python, Go og Java bruger entydige, deterministiske modul-ID'er baseret på normaliseret relativ filsti (`/`), så filer med samme filnavn i forskellige mapper (`mod.rs`, `models.rs`, `state.rs`, `index.ts`, `__init__.py` m.fl.) aldrig overskriver hinanden.",
-      "**AC2 (Pålidelig polyglot import- og modul-opløsning)**: Interne `EdgeType::Imports`-kanter opløses til eksisterende mål-noder på tværs af alle 5 sprog (Rust `mod`, `use crate::...`, `use super::...`, `use self::...`, `{...}`-træer og `mod.rs`-mapper; TS/JS relative `./`/`../` og `index.*`; Python relative/pakke-imports og `__init__.py`; Go modul-imports mod `go.mod`; Java interne pakke-imports), med genbrug af principper/hjælpere fra `features/architecture/imports.rs` hvor relevant, så interne imports ikke ender som døde mål.",
-      "**AC3 (Linjeintervaller & signaturer på symboler)**: `TopologyNode` registrerer 1-indekseret `start_line` og `end_line` (samt kort signatur) for funktioner, metoder, structs, enums, traits, klasser og interfaces på tværs af alle 5 sprog (brace-matching for Rust/TS/Go/Java, indrykning for Python).",
-      "**AC4 (Token-kompakte CLI-kommandoer: `find`, `outline`, forbedret `blast-radius`)**:",
-      "**AC5 (Kobling til xGauntlets agent-regler & skills)**: Opdatér `.agents/plugins/xgauntlet/rules/AGENTS.md` og `.agents/plugins/xgauntlet/skills/{tdd,diagnose,spec}/SKILL.md` med kort, konkret instruks om at bruge `xgauntlet topology outline`, `find` og `blast-radius` ved store filer (>300 linjer) og tværgående ændringer.",
-      "**AC6 (Modularitet, ADR 0015-grænser, Zero-Daemon & Verifikation)**: Split polyglot parsing og query-logik rent i nye moduler under `crates/xgauntlet-core/src/features/topology/` (hold hver produktionsfil inden for `max_file_lines <= 800`, `production_sloc <= 400`, `fan-out <= 10`, `cohesion_clusters <= 3`, inkl. refaktorering af `parser.rs` som pt. er 760 linjer); bevar eksisterende Mermaid-determinisme; bestå isolerede accepttests i `crates/xgauntlet-core/tests/topology_navigation_test.rs` samt fuld `cargo run -p xgauntlet-cli -- verify`."
+      "**AC1 (Read-Only `xgauntlet topology` i WASM policy-motoren)**: `is_safe_xgauntlet_invocation` i `crates/gauntlet-policy-engine/src/command_read_only.rs` tillader read-only `topology`-underkommandoer (`outline`, `find`, `blast-radius`, `path`, `ascii`, `neighbors`) for `xgauntlet`, `npx xgauntlet` og `cargo run -p xgauntlet-cli --` i `Task: NONE` (Read-Only), mens skrivende underkommandoer og flag (`export`, `open`, `scan`, `--out`, `-o`, `--save`, `--write`) fortsat afvises fail-closed (`4033`). `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` genkompileres med `wasm32-unknown-unknown`, og denial/recovery-teksten opdateres med read-only `topology`.",
+      "**AC2 (Kronologisk rækkefølge i `merge_task_test_provenance` & `evidence.md`)**: `merge_task_test_provenance` i `crates/xgauntlet-core/src/features/checkpoint/provenance_summary.rs` placerer eksisterende task-poster før nye `collected`-poster (og ved duplikeret `test_identifier` erstatter/flytter den opdaterede post til nyeste position), så loftet `MAX_REPORT_PROVENANCE_ENTRIES` (`50`) via `drain(0..drop_count)` altid dropper de *ældste* poster og bevarer de *nyeste*, og `evidence.md` (`&provenance[omitted..]`) altid viser de nyeste 25 poster.",
+      "**AC3 (`xgauntlet verify --layer <navn>` kører laget trods uafkrydsede `- [ ]`):** Når `--layer <navn>` er angivet i `crates/xgauntlet-cli/src/handlers.rs` (hvor `save_evidence` allerede er `false`), kører det valgte lag også når den aktive opgave stadig har uafkrydsede `- [ ]`-kriterier, mens fuld `xgauntlet verify` (uden `--layer` og uden `--allow-incomplete`) fortsat fejler hurtigt som `[INCOMPLETE]` uden at køre lagene."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "ad53d955c4cd1b40c797de695b31752331fa58d4abd8cf8aebc2f208d0e72615",
-    "source_manifest_digest_pre": "0cf93ee0866c7eb1f775a733e4708c27138a4edd609c378d77e072891f09cf5a",
-    "source_manifest_digest_post": "0cf93ee0866c7eb1f775a733e4708c27138a4edd609c378d77e072891f09cf5a",
+    "source_content_digest": "bc72e53fc504d5c5b2f54d539772df5d60c1a89b36ff5b1869721fdccd793748",
+    "source_manifest_digest_pre": "8dc00b919d9f5b2088036420da4cdfc53127cf15f8aef1cfaa8db6431f9c7fe6",
+    "source_manifest_digest_post": "8dc00b919d9f5b2088036420da4cdfc53127cf15f8aef1cfaa8db6431f9c7fe6",
     "config_digest": "056c02954aa8cc301bee15a7a77c1943a06e23ad00b4f05abc2301fc7693caf0",
-    "task_digest": "8b94303c4bf4d8001d0898f6e56c70ac6bde9c1919c2f76cc676dedb10375ad5",
+    "task_digest": "881e980d1cc43bf6e837d9cb1171ef2a65c6ef2ee757bea1e5b61c7714441949",
     "policy_digest": "9727cbcdf9e10f4c06433139709830cb970b8a317be628f90f42da13b6d3206c",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 404,
+    "included_files_count": 406,
     "vcs": {
       "type": "git",
-      "head": "c5c9a75",
-      "commit": "c5c9a75",
+      "head": "523f6d8",
+      "commit": "523f6d8",
       "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-22T14:27:33Z",
-    "finished_at": "2026-12-22T14:29:09Z",
-    "total_duration_seconds": 96.494972571,
+    "started_at": "2026-12-22T15:05:43Z",
+    "finished_at": "2026-12-22T15:07:25Z",
+    "total_duration_seconds": 102.659308977,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
       "platform": "linux",
-      "version": "0.18.3"
+      "version": "0.19.0"
     }
   },
   "checks": [
@@ -50,16 +47,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.596298813,
+      "duration_seconds": 0.380158795,
       "optional": false,
       "passed": true,
-      "log_digest": "7060a17917f8d5ec43a2df7dcc08ae0e1ac5f7380229f0b2868f1cbcf678e86f"
+      "log_digest": "4989fe535bd2e50c9286931b9129638fff235ab505ed1734cd6e9b0448e4ecdb"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.365919636,
+      "duration_seconds": 0.363014725,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -68,43 +65,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.584012137,
+      "duration_seconds": 3.263448769,
       "optional": false,
       "passed": true,
-      "log_digest": "e9b53347bd78ae92bff0a68a8dc5a8bf516be0da203238fd3e7057c00e9c607b"
+      "log_digest": "8565da4fb5ca7f4a0288e290403589efa2349a8a069b89599b29857c6539df13"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 91.187885112,
+      "duration_seconds": 97.234856649,
       "optional": false,
       "passed": true,
-      "log_digest": "db3493a5e1c1326d60ed57b08f5028777ebd13b85eb3fd8034071898fd2c95fb"
+      "log_digest": "af61f1db63bf798def9ee726a42399dae93cd0d75938a46f1123f1c91af1fbaa"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.1321302,
+      "duration_seconds": 0.932709128,
       "optional": false,
       "passed": true,
-      "log_digest": "fc68bef99db69c8aad979f2e22a42286b96c2889e09d2e80e4501598e4466a62"
+      "log_digest": "70742c477fc81b64cc04f21fca8e1325420a0ed612fcf8d9ed911bc68c66c91e"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.192352681,
+      "duration_seconds": 0.098026574,
       "optional": false,
       "passed": true,
-      "log_digest": "bf45d9762b13e5faaaacb38aaa51af21c43a8526d35e24288cf1cfbd9cb8d93e"
+      "log_digest": "bc60a9d0d4b3cb1b97c924f97c1ea81ef237cfb0d283b17ea3f735e730eeb381"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.011463835,
+      "duration_seconds": 0.008957701,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2995,6 +2992,14 @@
         "commit_oid": "775ee67b619747a6e9c544fb2c287d7a50650a2c",
         "timestamp": "2026-12-22T15:04:23Z",
         "digest": "334df5cd05aecf6a61882584d424638653724ff29e22f3e8c7e4fccc13cc97f3"
+      },
+      {
+        "session_nonce": "sess-523f6d8f",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "523f6d8fe3bf8dad8730bbb40253f0217c4ddaab",
+        "timestamp": "2026-12-22T15:05:36Z",
+        "digest": "753011909fd322bd082c6c771ed828acdb770bfd4f9c018c729db16b355b1f20"
       }
     ]
   },
@@ -3005,7 +3010,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_cli_task_id_alias_supported_on_check_spec",
@@ -3013,7 +3018,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_cli_task_id_alias_supported_on_handoff",
@@ -3021,7 +3026,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_cli_task_new_bugfix_one_liner_with_scope_and_test",
@@ -3029,7 +3034,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_verify_incomplete_prints_unresolved_criteria_and_early_warning",
@@ -3037,7 +3042,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_verify_failed_layer_prints_tail_lines_and_log_file_path",
@@ -3045,7 +3050,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_verify_timeout_margin_warning_at_85_percent",
@@ -3053,7 +3058,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_verify_respects_save_evidence_default_and_no_save_override",
@@ -3061,7 +3066,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_checkpoint_done_force_verify_flag_forces_rerun",
@@ -3069,7 +3074,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_check_architecture_renders_build_rs_notices_and_verify_warns_early",
@@ -3077,7 +3082,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_status_command_prints_compact_cockpit_snapshot",
@@ -3085,7 +3090,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_verify_fail_fast_incomplete_allow_incomplete_opt_in_and_verify_active_env",
@@ -3093,7 +3098,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_verify_layer_runs_selected_layer_despite_unresolved_criteria",
@@ -3101,7 +3106,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_ac1_readonly_topology_policy_allowlist_denials_and_recovery_text",
@@ -3109,7 +3114,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_ac2_merge_task_test_provenance_preserves_chronological_order_and_latest_evidence_md",
@@ -3117,7 +3122,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     }
   ]
 }

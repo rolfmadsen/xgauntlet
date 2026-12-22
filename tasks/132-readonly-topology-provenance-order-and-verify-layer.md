@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 132: Read-Only Topology Policy, Provenance Order & Verify --layer Fix"
 description: "Åbn read-only xgauntlet topology-kommandoer i WASM policy-motoren, ret kronologisk rækkefølge i merge_task_test_provenance/evidence.md, og lad xgauntlet verify --layer <navn> køre trods uafkrydsede - [ ]-kriterier."
-status: active
+status: done
 intent: bug
 feature: checkpoint
 spec_ref: "specs/checkpoint.md"
@@ -31,7 +31,7 @@ test_refs:
 
 # Task 132: Read-Only Topology Policy, Provenance Order & Verify --layer Fix
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🐛 BUG FIX`
 **Oprettet**: `2026-12-22`
 
@@ -44,9 +44,9 @@ Ret de tre konkrete fund fra v0.19.0 post-release review:
 *Eksplicit uden for scope i denne opgave:* Mindre oprydningspunkter fra reviewet (forældet `Worktree Inverse Proof`-tekst i `README.md`/`packages/cli/README.md`, `doctor`/`migrate`-tjek for `"timeout": 5000` og `#[allow(clippy::too_many_arguments)]` i `rust_parser.rs`).
 
 ## 📋 Acceptance Criteria
-- [ ] **AC1 (Read-Only `xgauntlet topology` i WASM policy-motoren)**: `is_safe_xgauntlet_invocation` i `crates/gauntlet-policy-engine/src/command_read_only.rs` tillader read-only `topology`-underkommandoer (`outline`, `find`, `blast-radius`, `path`, `ascii`, `neighbors`) for `xgauntlet`, `npx xgauntlet` og `cargo run -p xgauntlet-cli --` i `Task: NONE` (Read-Only), mens skrivende underkommandoer og flag (`export`, `open`, `scan`, `--out`, `-o`, `--save`, `--write`) fortsat afvises fail-closed (`4033`). `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` genkompileres med `wasm32-unknown-unknown`, og denial/recovery-teksten opdateres med read-only `topology`.
-- [ ] **AC2 (Kronologisk rækkefølge i `merge_task_test_provenance` & `evidence.md`)**: `merge_task_test_provenance` i `crates/xgauntlet-core/src/features/checkpoint/provenance_summary.rs` placerer eksisterende task-poster før nye `collected`-poster (og ved duplikeret `test_identifier` erstatter/flytter den opdaterede post til nyeste position), så loftet `MAX_REPORT_PROVENANCE_ENTRIES` (`50`) via `drain(0..drop_count)` altid dropper de *ældste* poster og bevarer de *nyeste*, og `evidence.md` (`&provenance[omitted..]`) altid viser de nyeste 25 poster.
-- [ ] **AC3 (`xgauntlet verify --layer <navn>` kører laget trods uafkrydsede `- [ ]`):** Når `--layer <navn>` er angivet i `crates/xgauntlet-cli/src/handlers.rs` (hvor `save_evidence` allerede er `false`), kører det valgte lag også når den aktive opgave stadig har uafkrydsede `- [ ]`-kriterier, mens fuld `xgauntlet verify` (uden `--layer` og uden `--allow-incomplete`) fortsat fejler hurtigt som `[INCOMPLETE]` uden at køre lagene.
+- [x] **AC1 (Read-Only `xgauntlet topology` i WASM policy-motoren)**: `is_safe_xgauntlet_invocation` i `crates/gauntlet-policy-engine/src/command_read_only.rs` tillader read-only `topology`-underkommandoer (`outline`, `find`, `blast-radius`, `path`, `ascii`, `neighbors`) for `xgauntlet`, `npx xgauntlet` og `cargo run -p xgauntlet-cli --` i `Task: NONE` (Read-Only), mens skrivende underkommandoer og flag (`export`, `open`, `scan`, `--out`, `-o`, `--save`, `--write`) fortsat afvises fail-closed (`4033`). `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` genkompileres med `wasm32-unknown-unknown`, og denial/recovery-teksten opdateres med read-only `topology`.
+- [x] **AC2 (Kronologisk rækkefølge i `merge_task_test_provenance` & `evidence.md`)**: `merge_task_test_provenance` i `crates/xgauntlet-core/src/features/checkpoint/provenance_summary.rs` placerer eksisterende task-poster før nye `collected`-poster (og ved duplikeret `test_identifier` erstatter/flytter den opdaterede post til nyeste position), så loftet `MAX_REPORT_PROVENANCE_ENTRIES` (`50`) via `drain(0..drop_count)` altid dropper de *ældste* poster og bevarer de *nyeste*, og `evidence.md` (`&provenance[omitted..]`) altid viser de nyeste 25 poster.
+- [x] **AC3 (`xgauntlet verify --layer <navn>` kører laget trods uafkrydsede `- [ ]`):** Når `--layer <navn>` er angivet i `crates/xgauntlet-cli/src/handlers.rs` (hvor `save_evidence` allerede er `false`), kører det valgte lag også når den aktive opgave stadig har uafkrydsede `- [ ]`-kriterier, mens fuld `xgauntlet verify` (uden `--layer` og uden `--allow-incomplete`) fortsat fejler hurtigt som `[INCOMPLETE]` uden at køre lagene.
 
 ## 🚫 Must NOT
 - Må IKKE tillade skrivende `xgauntlet topology`-kommandoer (`export`, `open`, `scan`, `--out`, `-o`, `--save`, `--write`) eller usikre shell-metategn (`>`, `<`, `$(...)`, wrappers) i `Task: NONE` (Read-Only).
