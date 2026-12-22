@@ -2857,7 +2857,105 @@
         "commit_oid": "95d5406e4b0ccc651a7df66b38e71c83f9ee095d",
         "timestamp": "2026-12-22T11:22:23Z",
         "digest": "d0c8360100650c2b1d645f1839271a9e35343ba47f56adb4d27c03d2ef46e4db"
+      },
+      {
+        "session_nonce": "sess-ab1ea9a7",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "ab1ea9a75b6c3a6c4b8da842aca91a205919d9a9",
+        "timestamp": "2026-12-22T11:22:43Z",
+        "digest": "609e8bee979c190c616e2ac481952000ddd282faad9144eeb29a8c591b7b24d2"
       }
     ]
-  }
+  },
+  "test_provenance": [
+    {
+      "test_identifier": "test_concurrent_worktree_inverse_preflight_and_nonce_uniqueness",
+      "failure_output": "Verified in RED checkpoint commit ab1ea9a",
+      "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
+      "verified_at": "2026-12-22T12:22:43+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "127"
+    },
+    {
+      "test_identifier": "test_macos_style_symlinked_temp_and_workspace_parity",
+      "failure_output": "Verified in RED checkpoint commit ab1ea9a",
+      "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
+      "verified_at": "2026-12-22T12:22:43+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "127"
+    },
+    {
+      "test_identifier": "test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env",
+      "failure_output": "Verified in RED checkpoint commit ab1ea9a",
+      "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
+      "verified_at": "2026-12-22T12:22:43+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "127"
+    },
+    {
+      "test_identifier": "test_no_unguarded_top_level_imports_in_platform_gated_tests",
+      "failure_output": "Verified in RED checkpoint commit ab1ea9a",
+      "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
+      "verified_at": "2026-12-22T12:22:43+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "127"
+    },
+    {
+      "test_identifier": "test_no_windows_cmd_c_shell_commands_in_integration_tests",
+      "failure_output": "Verified in RED checkpoint commit ab1ea9a",
+      "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
+      "verified_at": "2026-12-22T12:22:43+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "127"
+    },
+    {
+      "test_identifier": "test_windows_autocrlf_parity_and_shared_git_init_helper",
+      "failure_output": "Verified in RED checkpoint commit ab1ea9a",
+      "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
+      "verified_at": "2026-12-22T12:22:43+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "127"
+    },
+    {
+      "test_identifier": "test_github_workflows_avoid_deprecated_node20_actions",
+      "failure_output": "Verified in RED checkpoint commit ab1ea9a",
+      "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
+      "verified_at": "2026-12-22T12:22:43+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "127"
+    },
+    {
+      "test_identifier": "AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job",
+      "failure_output": "Verified in RED checkpoint commit ab1ea9a",
+      "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
+      "verified_at": "2026-12-22T12:22:43+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "127"
+    },
+    {
+      "test_identifier": "AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache",
+      "failure_output": "Verified in RED checkpoint commit ab1ea9a",
+      "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
+      "verified_at": "2026-12-22T12:22:43+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "127"
+    },
+    {
+      "test_identifier": "AC4: ci.yml restricts PR runs to Linux runners via valid strategy.matrix.os without matrix in job-level if",
+      "failure_output": "Verified in RED checkpoint commit ab1ea9a",
+      "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
+      "verified_at": "2026-12-22T12:22:43+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "127"
+    },
+    {
+      "test_identifier": "AC5: ci.yml and release.yml do not pin deprecated Node 20 actions (checkout@v4, setup-node@v4, rust-cache v2.8.0)",
+      "failure_output": "Verified in RED checkpoint commit ab1ea9a",
+      "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
+      "verified_at": "2026-12-22T12:22:43+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "127"
+    }
+  ]
 }
