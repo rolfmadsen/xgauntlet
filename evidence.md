@@ -1,20 +1,19 @@
 # Verification Report
 
-**Task ID**: `126-cross-platform-test-probe-and-crlf-parity`  
-**Task Title**: Task 126: Cross-Platform Test Probe & CRLF Parity  
+**Task ID**: `127-upgrade-github-actions-to-node24-runtime`  
+**Task Title**: Task 127: Upgrade GitHub Actions to Node 24 Runtime  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `d383f54494b72bcd2075758e3fb93c6beb98ca1c8933fb4af3022ecda3c79cef`  
-**Timestamp**: `2026-12-22T10:59:32Z`  
-**Head**: `eebceda`  
-**Commit**: `eebceda`  
+**Source Manifest Digest**: `bceabf187e4d6835ca40adebd74bb254cd332f051fd17b2e64f319fb06aa5685`  
+**Timestamp**: `2026-12-22T11:24:37Z`  
+**Head**: `a0e5ac4`  
+**Commit**: `a0e5ac4`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 — RED mekanisk `cmd /C`-forbud & `core.autocrlf`-paritetstest:** `cross_platform_ci_parity_test.rs` afviser enhver `cmd /C`-invokation i integrationstests (`test_no_windows_cmd_c_shell_commands_in_integration_tests`) og verificerer `common/mod.rs` samt `core.autocrlf=true`-resiliens (`test_windows_autocrlf_parity_and_shared_git_init_helper`).
-- [x] **AC2 — Fælles probe & delt helper:** `crates/xgauntlet-core/tests/fixtures/test_probe.mjs` (zero dependencies) og `crates/xgauntlet-core/tests/common/mod.rs` (`test_probe_path`, `probe_cmd`, `probe_cmd_toml`, `init_git_repo` med `core.autocrlf=false`, `git_commit_all`) er oprettet og verificeret.
-- [x] **AC3 — Migrering af alle 6 integrationstestfiler:** Alle 18 `if cfg!(windows)` / `cmd /C` lag-kommandoer i `cli_args_test.rs`, `bounded_evidence_report_test.rs`, `checkpoint_verify_pipeline_hygiene_test.rs`, `gauntlet_execution_test.rs`, `gauntlet_runner_test.rs` og `rust_build_and_verification_dx_test.rs` er migreret til `test_probe.mjs`.
-- [x] **AC4 — Kodestandard & fuld verifikation:** `CODING_STANDARDS.md` dokumenterer invarianten om cross-platform test-probe, og `xgauntlet verify --task 126` består alle obligatoriske lag.
+- [x] **AC1 — RED regressions-tjek:** `cross_platform_ci_parity_test.rs` (`test_github_workflows_avoid_deprecated_node20_actions`) og `packages/cli/test/workflow_billing.test.js` (`AC5`) afviser `actions/checkout@v4`, `actions/setup-node@v4` og `Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0`.
+- [x] **AC2 — Node 24-native workflow-opgradering:** `ci.yml` og `release.yml` opgraderes til `actions/checkout@v6`, `actions/setup-node@v6` (`node-version: 22`) og SHA-pinned `Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3`, mens `upload-artifact`, `download-artifact`, `attest` og `softprops/action-gh-release` forbliver urørte.
+- [x] **AC3 — Fuld verifikation:** `cargo test -p xgauntlet-core --test cross_platform_ci_parity_test`, `npm test --workspaces` og `xgauntlet verify --task 127` består alle obligatoriske lag.
 
 ---
 
@@ -22,23 +21,22 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.344s` |
-| `format` | `PASSED` | `0` | `0.342s` |
-| `lint` | `PASSED` | `0` | `0.300s` |
-| `unit` | `PASSED` | `0` | `87.050s` |
-| `npm` | `PASSED` | `0` | `1.118s` |
-| `invariants` | `PASSED` | `0` | `0.132s` |
+| `architecture` | `PASSED` | `0` | `0.391s` |
+| `format` | `PASSED` | `0` | `0.348s` |
+| `lint` | `PASSED` | `0` | `0.286s` |
+| `unit` | `PASSED` | `0` | `86.363s` |
+| `npm` | `PASSED` | `0` | `1.133s` |
+| `invariants` | `PASSED` | `0` | `0.181s` |
 | `mutation-testing-gauntlet` | `FAILED` | `101` | `0.015s` |
 
 ---
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 343 lineage entries (323 older anchored at `0bff84562c617352...`; full chain in `verification-report.json`).
+> Showing latest 20 of 344 lineage entries (324 older anchored at `09f591edbffac87c...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-99fd2bcf` | `TDD Craftsman` | `REFACTOR` | `99fd2bc` | `2026-12-22T09:47:51Z` | `VALID` |
 | `sess-04c99e86` | `Software Engineer` | `DONE` | `04c99e8` | `2026-12-22T09:49:39Z` | `VALID` |
 | `sess-4cffac1b` | `System Architect` | `SPEC` | `4cffac1` | `2026-12-22T10:20:18Z` | `VALID` |
 | `sess-3fb1fb72` | `TDD Craftsman` | `RED` | `3fb1fb7` | `2026-12-22T10:21:02Z` | `VALID` |
@@ -58,6 +56,7 @@
 | `sess-eebceda4` | `Software Engineer` | `DONE` | `eebceda` | `2026-12-22T10:59:35Z` | `VALID` |
 | `sess-95d5406e` | `System Architect` | `SPEC` | `95d5406` | `2026-12-22T11:22:23Z` | `VALID` |
 | `sess-ab1ea9a7` | `TDD Craftsman` | `RED` | `ab1ea9a` | `2026-12-22T11:22:43Z` | `VALID` |
+| `sess-a0e5ac45` | `TDD Craftsman` | `GREEN` | `a0e5ac4` | `2026-12-22T11:22:59Z` | `VALID` |
 
 ---
 

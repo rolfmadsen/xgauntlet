@@ -4,38 +4,37 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "126-cross-platform-test-probe-and-crlf-parity",
-    "task_title": "Task 126: Cross-Platform Test Probe & CRLF Parity",
-    "task_digest": "634415312e01755338a4023ede823503fce076f039ce92e0231b32dd00473145",
+    "task_id": "127-upgrade-github-actions-to-node24-runtime",
+    "task_title": "Task 127: Upgrade GitHub Actions to Node 24 Runtime",
+    "task_digest": "63a71094e554f96a60eecbb1655b17d98c8f78e8deef772c059e24f8f3ca4bf9",
     "acceptance_criteria": [
-      "**AC1 — RED mekanisk `cmd /C`-forbud & `core.autocrlf`-paritetstest:** `cross_platform_ci_parity_test.rs` afviser enhver `cmd /C`-invokation i integrationstests (`test_no_windows_cmd_c_shell_commands_in_integration_tests`) og verificerer `common/mod.rs` samt `core.autocrlf=true`-resiliens (`test_windows_autocrlf_parity_and_shared_git_init_helper`).",
-      "**AC2 — Fælles probe & delt helper:** `crates/xgauntlet-core/tests/fixtures/test_probe.mjs` (zero dependencies) og `crates/xgauntlet-core/tests/common/mod.rs` (`test_probe_path`, `probe_cmd`, `probe_cmd_toml`, `init_git_repo` med `core.autocrlf=false`, `git_commit_all`) er oprettet og verificeret.",
-      "**AC3 — Migrering af alle 6 integrationstestfiler:** Alle 18 `if cfg!(windows)` / `cmd /C` lag-kommandoer i `cli_args_test.rs`, `bounded_evidence_report_test.rs`, `checkpoint_verify_pipeline_hygiene_test.rs`, `gauntlet_execution_test.rs`, `gauntlet_runner_test.rs` og `rust_build_and_verification_dx_test.rs` er migreret til `test_probe.mjs`.",
-      "**AC4 — Kodestandard & fuld verifikation:** `CODING_STANDARDS.md` dokumenterer invarianten om cross-platform test-probe, og `xgauntlet verify --task 126` består alle obligatoriske lag."
+      "**AC1 — RED regressions-tjek:** `cross_platform_ci_parity_test.rs` (`test_github_workflows_avoid_deprecated_node20_actions`) og `packages/cli/test/workflow_billing.test.js` (`AC5`) afviser `actions/checkout@v4`, `actions/setup-node@v4` og `Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0`.",
+      "**AC2 — Node 24-native workflow-opgradering:** `ci.yml` og `release.yml` opgraderes til `actions/checkout@v6`, `actions/setup-node@v6` (`node-version: 22`) og SHA-pinned `Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3`, mens `upload-artifact`, `download-artifact`, `attest` og `softprops/action-gh-release` forbliver urørte.",
+      "**AC3 — Fuld verifikation:** `cargo test -p xgauntlet-core --test cross_platform_ci_parity_test`, `npm test --workspaces` og `xgauntlet verify --task 127` består alle obligatoriske lag."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "e8ee8e44c7ed4ee2e67b547fcf976015e5b7cbcef2ca6b8e9f6a5f2cee1a2f10",
-    "source_manifest_digest_pre": "3c39535cbc345062087268c1c759cb89dc5e751e76b27829a3febece0ce24a1b",
-    "source_manifest_digest_post": "d383f54494b72bcd2075758e3fb93c6beb98ca1c8933fb4af3022ecda3c79cef",
+    "source_content_digest": "74880f53c94717eccd90862092d277ff0c2b0b0799217a93a51cdf2ce43c6a70",
+    "source_manifest_digest_pre": "bceabf187e4d6835ca40adebd74bb254cd332f051fd17b2e64f319fb06aa5685",
+    "source_manifest_digest_post": "bceabf187e4d6835ca40adebd74bb254cd332f051fd17b2e64f319fb06aa5685",
     "config_digest": "20e5440f5cdcb20ecc58c72b0b45d7f4fde408e4284f7e7f75e4340d88ba57fb",
-    "task_digest": "634415312e01755338a4023ede823503fce076f039ce92e0231b32dd00473145",
-    "policy_digest": "b5055b4f2955c0843684f889512204505ff45743f9988540ffa979fc439f590a",
+    "task_digest": "63a71094e554f96a60eecbb1655b17d98c8f78e8deef772c059e24f8f3ca4bf9",
+    "policy_digest": "9f1365b07ac7e4d34c02ca611476e083ae23a8123191f425a1e48dc85b29e7c1",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 394,
+    "included_files_count": 395,
     "vcs": {
       "type": "git",
-      "head": "eebceda",
-      "commit": "eebceda",
-      "is_dirty": false
+      "head": "a0e5ac4",
+      "commit": "a0e5ac4",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-22T10:58:03Z",
-    "finished_at": "2026-12-22T10:59:32Z",
-    "total_duration_seconds": 89.578937133,
+    "started_at": "2026-12-22T11:23:08Z",
+    "finished_at": "2026-12-22T11:24:37Z",
+    "total_duration_seconds": 89.001169454,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -48,7 +47,7 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.344320486,
+      "duration_seconds": 0.391061865,
       "optional": false,
       "passed": true,
       "log_digest": "936130b3cfc9b0476fb75c0119b0dd2d89582b3a83c7f003d5f5f497a42fa53f"
@@ -57,7 +56,7 @@
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.342439096,
+      "duration_seconds": 0.348309583,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -66,43 +65,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.299695612,
+      "duration_seconds": 0.28624237,
       "optional": false,
       "passed": true,
-      "log_digest": "46c98c66f23b8a50e224136ca0efd9ec76ce7112c833fdc724f9448a847e0ec7"
+      "log_digest": "558aef9481ef10dcbb0039ba0dd90e5a6ba627947d2137e5c701fe62b2758ed6"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 87.050191344,
+      "duration_seconds": 86.362879387,
       "optional": false,
       "passed": true,
-      "log_digest": "0add9634a838800dcc589984c3bb7e406df149c728a881783ba8a62eeff7668b"
+      "log_digest": "d7b121816ba92b754029ee4678afb3fd770683d8c7d86539412beab9b68b42ef"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.118338439,
+      "duration_seconds": 1.132857964,
       "optional": false,
       "passed": true,
-      "log_digest": "7997527ca365ec56e5ed6360ec9e00541c1aded87025b0fa389d28ffc4913827"
+      "log_digest": "b61933f5e7c09b37c1878f2547f04c01450d85b6c90bfd766d006553d4bd567e"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.13244884,
+      "duration_seconds": 0.180979925,
       "optional": false,
       "passed": true,
-      "log_digest": "91d9bdfdec6ba832be86a03283b592474c495fe78593285357351c9e426a435a"
+      "log_digest": "b9531a3266fa0ebc8c191d788e51d702beaf77864ec0882ec86262e8125d33d9"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.014901287,
+      "duration_seconds": 0.015094775,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2865,6 +2864,14 @@
         "commit_oid": "ab1ea9a75b6c3a6c4b8da842aca91a205919d9a9",
         "timestamp": "2026-12-22T11:22:43Z",
         "digest": "609e8bee979c190c616e2ac481952000ddd282faad9144eeb29a8c591b7b24d2"
+      },
+      {
+        "session_nonce": "sess-a0e5ac45",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "a0e5ac45c8678d27a28eb88aef466d0270326f8e",
+        "timestamp": "2026-12-22T11:22:59Z",
+        "digest": "cb94d6b5ff0ad887d224f298480078777b7154a4690b244cd757d87eb66334e5"
       }
     ]
   },
@@ -2875,7 +2882,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127"
+      "task_id": "127-upgrade-github-actions-to-node24-runtime"
     },
     {
       "test_identifier": "test_macos_style_symlinked_temp_and_workspace_parity",
@@ -2883,7 +2890,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127"
+      "task_id": "127-upgrade-github-actions-to-node24-runtime"
     },
     {
       "test_identifier": "test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env",
@@ -2891,7 +2898,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127"
+      "task_id": "127-upgrade-github-actions-to-node24-runtime"
     },
     {
       "test_identifier": "test_no_unguarded_top_level_imports_in_platform_gated_tests",
@@ -2899,7 +2906,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127"
+      "task_id": "127-upgrade-github-actions-to-node24-runtime"
     },
     {
       "test_identifier": "test_no_windows_cmd_c_shell_commands_in_integration_tests",
@@ -2907,7 +2914,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127"
+      "task_id": "127-upgrade-github-actions-to-node24-runtime"
     },
     {
       "test_identifier": "test_windows_autocrlf_parity_and_shared_git_init_helper",
@@ -2915,7 +2922,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127"
+      "task_id": "127-upgrade-github-actions-to-node24-runtime"
     },
     {
       "test_identifier": "test_github_workflows_avoid_deprecated_node20_actions",
@@ -2923,7 +2930,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127"
+      "task_id": "127-upgrade-github-actions-to-node24-runtime"
     },
     {
       "test_identifier": "AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job",
@@ -2931,7 +2938,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127"
+      "task_id": "127-upgrade-github-actions-to-node24-runtime"
     },
     {
       "test_identifier": "AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache",
@@ -2939,7 +2946,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127"
+      "task_id": "127-upgrade-github-actions-to-node24-runtime"
     },
     {
       "test_identifier": "AC4: ci.yml restricts PR runs to Linux runners via valid strategy.matrix.os without matrix in job-level if",
@@ -2947,7 +2954,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127"
+      "task_id": "127-upgrade-github-actions-to-node24-runtime"
     },
     {
       "test_identifier": "AC5: ci.yml and release.yml do not pin deprecated Node 20 actions (checkout@v4, setup-node@v4, rust-cache v2.8.0)",
@@ -2955,7 +2962,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127"
+      "task_id": "127-upgrade-github-actions-to-node24-runtime"
     }
   ]
 }
