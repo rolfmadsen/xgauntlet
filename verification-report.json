@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "126-cross-platform-test-probe-and-crlf-parity",
     "task_title": "Task 126: Cross-Platform Test Probe & CRLF Parity",
-    "task_digest": "a0f581edaea96be21882e2263b8470d5aaa5378e98aa965e60cd28efcc8d3b09",
+    "task_digest": "634415312e01755338a4023ede823503fce076f039ce92e0231b32dd00473145",
     "acceptance_criteria": [
       "**AC1 — RED mekanisk `cmd /C`-forbud & `core.autocrlf`-paritetstest:** `cross_platform_ci_parity_test.rs` afviser enhver `cmd /C`-invokation i integrationstests (`test_no_windows_cmd_c_shell_commands_in_integration_tests`) og verificerer `common/mod.rs` samt `core.autocrlf=true`-resiliens (`test_windows_autocrlf_parity_and_shared_git_init_helper`).",
       "**AC2 — Fælles probe & delt helper:** `crates/xgauntlet-core/tests/fixtures/test_probe.mjs` (zero dependencies) og `crates/xgauntlet-core/tests/common/mod.rs` (`test_probe_path`, `probe_cmd`, `probe_cmd_toml`, `init_git_repo` med `core.autocrlf=false`, `git_commit_all`) er oprettet og verificeret.",
@@ -17,19 +17,19 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "32534e7379c74b039d1b288ca6f8a2ff30efd91a01ec8e86ee3b53dcdf5b7a8b",
+    "source_content_digest": "e8ee8e44c7ed4ee2e67b547fcf976015e5b7cbcef2ca6b8e9f6a5f2cee1a2f10",
     "source_manifest_digest_pre": "3c39535cbc345062087268c1c759cb89dc5e751e76b27829a3febece0ce24a1b",
-    "source_manifest_digest_post": "3c39535cbc345062087268c1c759cb89dc5e751e76b27829a3febece0ce24a1b",
+    "source_manifest_digest_post": "d383f54494b72bcd2075758e3fb93c6beb98ca1c8933fb4af3022ecda3c79cef",
     "config_digest": "20e5440f5cdcb20ecc58c72b0b45d7f4fde408e4284f7e7f75e4340d88ba57fb",
-    "task_digest": "a0f581edaea96be21882e2263b8470d5aaa5378e98aa965e60cd28efcc8d3b09",
+    "task_digest": "634415312e01755338a4023ede823503fce076f039ce92e0231b32dd00473145",
     "policy_digest": "b5055b4f2955c0843684f889512204505ff45743f9988540ffa979fc439f590a",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 394,
     "vcs": {
       "type": "git",
-      "head": "d780cf6",
-      "commit": "d780cf6",
-      "is_dirty": true
+      "head": "eebceda",
+      "commit": "eebceda",
+      "is_dirty": false
     }
   },
   "execution_metadata": {
@@ -2841,6 +2841,14 @@
         "commit_oid": "d780cf6b24169ca4993210a535d8e744be9ffee6",
         "timestamp": "2026-12-22T10:57:45Z",
         "digest": "246e94ed444dc85b5c142d8741283ecff0b2aff9c7c1c91a57beb7aec13d01d2"
+      },
+      {
+        "session_nonce": "sess-eebceda4",
+        "role": "Software Engineer",
+        "phase": "DONE",
+        "commit_oid": "eebceda42154132649ff4f39341d04af7a1fe0da",
+        "timestamp": "2026-12-22T10:59:35Z",
+        "digest": "f4eea75b864afb3f5857153f534a365360e3fcbb459743565a9555abf01dec36"
       }
     ]
   },
@@ -2851,7 +2859,7 @@
       "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
       "verified_at": "2026-12-22T11:56:06+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "126-cross-platform-test-probe-and-crlf-parity"
+      "task_id": "126"
     },
     {
       "test_identifier": "test_macos_style_symlinked_temp_and_workspace_parity",
@@ -2859,7 +2867,7 @@
       "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
       "verified_at": "2026-12-22T11:56:06+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "126-cross-platform-test-probe-and-crlf-parity"
+      "task_id": "126"
     },
     {
       "test_identifier": "test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env",
@@ -2867,7 +2875,7 @@
       "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
       "verified_at": "2026-12-22T11:56:06+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "126-cross-platform-test-probe-and-crlf-parity"
+      "task_id": "126"
     },
     {
       "test_identifier": "test_no_unguarded_top_level_imports_in_platform_gated_tests",
@@ -2875,7 +2883,7 @@
       "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
       "verified_at": "2026-12-22T11:56:06+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "126-cross-platform-test-probe-and-crlf-parity"
+      "task_id": "126"
     },
     {
       "test_identifier": "test_no_windows_cmd_c_shell_commands_in_integration_tests",
@@ -2883,7 +2891,7 @@
       "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
       "verified_at": "2026-12-22T11:56:06+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "126-cross-platform-test-probe-and-crlf-parity"
+      "task_id": "126"
     },
     {
       "test_identifier": "test_windows_autocrlf_parity_and_shared_git_init_helper",
@@ -2891,7 +2899,7 @@
       "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
       "verified_at": "2026-12-22T11:56:06+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "126-cross-platform-test-probe-and-crlf-parity"
+      "task_id": "126"
     }
   ]
 }

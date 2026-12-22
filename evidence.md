@@ -4,10 +4,10 @@
 **Task Title**: Task 126: Cross-Platform Test Probe & CRLF Parity  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `3c39535cbc345062087268c1c759cb89dc5e751e76b27829a3febece0ce24a1b`  
+**Source Manifest Digest**: `d383f54494b72bcd2075758e3fb93c6beb98ca1c8933fb4af3022ecda3c79cef`  
 **Timestamp**: `2026-12-22T10:59:32Z`  
-**Head**: `d780cf6`  
-**Commit**: `d780cf6`  
+**Head**: `eebceda`  
+**Commit**: `eebceda`  
 
 ## Acceptance Criteria
 
@@ -34,11 +34,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 340 lineage entries (320 older anchored at `beab47bbea3d9375...`; full chain in `verification-report.json`).
+> Showing latest 20 of 341 lineage entries (321 older anchored at `13da9d32fbc34b4d...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-244e55bc` | `TDD Craftsman` | `RED` | `244e55b` | `2026-12-22T09:41:41Z` | `VALID` |
 | `sess-6713876f` | `TDD Craftsman` | `GREEN` | `6713876` | `2026-12-22T09:43:42Z` | `VALID` |
 | `sess-e120afcd` | `TDD Craftsman` | `REFACTOR` | `e120afc` | `2026-12-22T09:45:27Z` | `VALID` |
 | `sess-99fd2bcf` | `TDD Craftsman` | `REFACTOR` | `99fd2bc` | `2026-12-22T09:47:51Z` | `VALID` |
@@ -58,6 +57,7 @@
 | `sess-4d766245` | `System Architect` | `SPEC` | `4d76624` | `2026-12-22T10:55:27Z` | `VALID` |
 | `sess-bcddb74a` | `TDD Craftsman` | `RED` | `bcddb74` | `2026-12-22T10:56:06Z` | `VALID` |
 | `sess-d780cf6b` | `TDD Craftsman` | `GREEN` | `d780cf6` | `2026-12-22T10:57:45Z` | `VALID` |
+| `sess-eebceda4` | `Software Engineer` | `DONE` | `eebceda` | `2026-12-22T10:59:35Z` | `VALID` |
 
 ---
 
