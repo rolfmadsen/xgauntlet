@@ -36,11 +36,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 357 lineage entries (337 older anchored at `ad0b16212f70b0ae...`; full chain in `verification-report.json`).
+> Showing latest 20 of 358 lineage entries (338 older anchored at `edd72763ab9f89ee...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-4d766245` | `System Architect` | `SPEC` | `4d76624` | `2026-12-22T10:55:27Z` | `VALID` |
 | `sess-bcddb74a` | `TDD Craftsman` | `RED` | `bcddb74` | `2026-12-22T10:56:06Z` | `VALID` |
 | `sess-d780cf6b` | `TDD Craftsman` | `GREEN` | `d780cf6` | `2026-12-22T10:57:45Z` | `VALID` |
 | `sess-eebceda4` | `Software Engineer` | `DONE` | `eebceda` | `2026-12-22T10:59:35Z` | `VALID` |
@@ -60,18 +59,6 @@
 | `sess-69fd7ec4` | `TDD Craftsman` | `RED` | `69fd7ec` | `2026-12-22T14:07:11Z` | `VALID` |
 | `sess-c92bf7de` | `TDD Craftsman` | `GREEN` | `c92bf7d` | `2026-12-22T14:10:12Z` | `VALID` |
 | `sess-dc2ced7c` | `Software Engineer` | `DONE` | `dc2ced7` | `2026-12-22T14:17:30Z` | `VALID` |
-
----
-
-### 🧪 Test Provenance & Born-Green Verification
-
-| Test Identifier | Status | Baseline Failure Digest | Verified At |
-|---|---|---|---|
-| `test_ac1_path_unique_module_ids_across_all_five_languages` | `RedCheckpointVerified` | `04b5ab3130de6c91...` | `2026-12-22T15:07:11+01:00` |
-| `test_ac2_polyglot_import_resolution_and_path_blast_radius` | `RedCheckpointVerified` | `04b5ab3130de6c91...` | `2026-12-22T15:07:11+01:00` |
-| `test_ac3_line_spans_signatures_and_duplicate_methods_all_five_languages` | `RedCheckpointVerified` | `04b5ab3130de6c91...` | `2026-12-22T15:07:11+01:00` |
-| `test_ac4_find_outline_api_and_cli_commands` | `RedCheckpointVerified` | `04b5ab3130de6c91...` | `2026-12-22T15:07:11+01:00` |
-| `test_ac5_agent_rules_and_skills_reference_topology_navigation` | `RedCheckpointVerified` | `04b5ab3130de6c91...` | `2026-12-22T15:07:11+01:00` |
-| `test_ac6_mermaid_export_remains_deterministic_with_relations` | `RedCheckpointVerified` | `04b5ab3130de6c91...` | `2026-12-22T15:07:11+01:00` |
+| `sess-5664e514` | `System Architect` | `SPEC` | `5664e51` | `2026-12-22T15:03:45Z` | `VALID` |
 
 ---

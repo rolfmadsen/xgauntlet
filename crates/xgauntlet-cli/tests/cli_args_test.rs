@@ -744,3 +744,103 @@ fn test_verify_fail_fast_incomplete_allow_incomplete_opt_in_and_verify_active_en
     let _ = std::fs::remove_dir_all(&ws);
     let _ = std::fs::remove_dir_all(&sidecar);
 }
+
+#[test]
+fn test_verify_layer_runs_selected_layer_despite_unresolved_criteria() {
+    let bin = env!("CARGO_BIN_EXE_xgauntlet");
+    let count = TEST_COUNTER.fetch_add(1, Ordering::Relaxed);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let sidecar = std::env::temp_dir().join(format!(
+        "xgauntlet_cli_t132_sidecar_{}_{count}_{nanos}",
+        std::process::id()
+    ));
+    std::fs::create_dir_all(&sidecar).unwrap();
+    let marker_fast = sidecar.join("fast.txt");
+    let marker_slow = sidecar.join("slow.txt");
+    let fast_cmd = probe_cmd_toml(&["touch", &marker_fast.to_string_lossy().replace('\\', "/"), "fast"]);
+    let slow_cmd = probe_cmd_toml(&["touch", &marker_slow.to_string_lossy().replace('\\', "/"), "slow"]);
+    let toml = format!(
+        "stack = \"rust\"\nsave_evidence = true\n\n[[layers]]\nname = \"fast\"\ncommand = {fast_cmd}\ntimeout_seconds = 10.0\n\n[[layers]]\nname = \"slow\"\ncommand = {slow_cmd}\ntimeout_seconds = 10.0\n"
+    );
+    let ws = create_verify_test_workspace("t132_verify_layer", &toml, "- [ ] Pending criterion\n");
+
+    // 1. Full verify without --layer or --allow-incomplete must fail fast without running layers
+    let out_full = Command::new(bin)
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--workspace",
+            ws.to_str().unwrap(),
+        ])
+        .output()
+        .expect("failed to run full verify");
+    assert!(!out_full.status.success());
+    let stdout_full = String::from_utf8_lossy(&out_full.stdout);
+    assert!(stdout_full.contains("[INCOMPLETE]"), "got:\n{stdout_full}");
+    assert!(!marker_fast.exists(), "full verify must not run fast layer");
+    assert!(!marker_slow.exists(), "full verify must not run slow layer");
+
+    // 2. verify --layer fast must run selected layer despite unchecked - [ ], without saving evidence
+    let out_layer = Command::new(bin)
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--layer",
+            "fast",
+            "--workspace",
+            ws.to_str().unwrap(),
+        ])
+        .output()
+        .expect("failed to run verify --layer fast");
+    let stdout_layer = String::from_utf8_lossy(&out_layer.stdout);
+    let stderr_layer = String::from_utf8_lossy(&out_layer.stderr);
+    assert!(
+        marker_fast.exists(),
+        "--layer fast must execute selected layer despite unchecked criteria; stdout:\n{stdout_layer}\nstderr:\n{stderr_layer}"
+    );
+    assert!(!marker_slow.exists(), "--layer fast must not run slow layer");
+    assert!(
+        !ws.join("verification-report.json").exists(),
+        "--layer fast must not auto-save verification-report.json"
+    );
+    assert!(
+        stdout_layer.contains("fast")
+            && stdout_layer.contains("[PASSED]")
+            && stdout_layer.contains("[INCOMPLETE]"),
+        "expected fast [PASSED] and task [INCOMPLETE] in stdout:\n{stdout_layer}"
+    );
+    assert!(
+        !stderr_layer.contains("without running layers"),
+        "stderr must not say 'without running layers' for --layer run:\n{stderr_layer}"
+    );
+
+    // 3. verify --layer fast --json returns valid JSON with INCOMPLETE verdict and 1 passing check
+    let out_json = Command::new(bin)
+        .args([
+            "verify",
+            "--task",
+            "001",
+            "--layer",
+            "fast",
+            "--json",
+            "--workspace",
+            ws.to_str().unwrap(),
+        ])
+        .output()
+        .expect("failed to run verify --layer fast --json");
+    let parsed: serde_json::Value = serde_json::from_slice(&out_json.stdout)
+        .unwrap_or_else(|e| panic!("invalid JSON ({e}):\n{}", String::from_utf8_lossy(&out_json.stdout)));
+    assert_eq!(parsed["verdict"], "INCOMPLETE");
+    let checks = parsed["checks"].as_array().expect("checks array");
+    assert_eq!(checks.len(), 1);
+    assert_eq!(checks[0]["name"], "fast");
+    assert_eq!(checks[0]["passed"], true);
+
+    let _ = std::fs::remove_dir_all(&ws);
+    let _ = std::fs::remove_dir_all(&sidecar);
+}

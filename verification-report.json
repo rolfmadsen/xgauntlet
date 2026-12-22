@@ -2979,57 +2979,15 @@
         "commit_oid": "dc2ced7ca51d3cacb40c9bcdf242f40183c0af24",
         "timestamp": "2026-12-22T14:17:30Z",
         "digest": "cd8c6be1c5a799657c68b49f595a6478de6e2677402f496956d334e8c52ae5de"
+      },
+      {
+        "session_nonce": "sess-5664e514",
+        "role": "System Architect",
+        "phase": "SPEC",
+        "commit_oid": "5664e5148fa47e96f75014f9ce1203104c56964e",
+        "timestamp": "2026-12-22T15:03:45Z",
+        "digest": "f0682ec24be3bcf392b1d586e5c57c718ec0be9840701a73bb4150e3ed69c36f"
       }
     ]
-  },
-  "test_provenance": [
-    {
-      "test_identifier": "test_ac1_path_unique_module_ids_across_all_five_languages",
-      "failure_output": "Verified in RED checkpoint commit 69fd7ec",
-      "failure_digest": "04b5ab3130de6c91e444e2e4c0ec23cf009154ae0053e14bbde345941b981860",
-      "verified_at": "2026-12-22T15:07:11+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "131-polyglot-topology-navigation-find-outline-and-blast-radius"
-    },
-    {
-      "test_identifier": "test_ac2_polyglot_import_resolution_and_path_blast_radius",
-      "failure_output": "Verified in RED checkpoint commit 69fd7ec",
-      "failure_digest": "04b5ab3130de6c91e444e2e4c0ec23cf009154ae0053e14bbde345941b981860",
-      "verified_at": "2026-12-22T15:07:11+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "131-polyglot-topology-navigation-find-outline-and-blast-radius"
-    },
-    {
-      "test_identifier": "test_ac3_line_spans_signatures_and_duplicate_methods_all_five_languages",
-      "failure_output": "Verified in RED checkpoint commit 69fd7ec",
-      "failure_digest": "04b5ab3130de6c91e444e2e4c0ec23cf009154ae0053e14bbde345941b981860",
-      "verified_at": "2026-12-22T15:07:11+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "131-polyglot-topology-navigation-find-outline-and-blast-radius"
-    },
-    {
-      "test_identifier": "test_ac4_find_outline_api_and_cli_commands",
-      "failure_output": "Verified in RED checkpoint commit 69fd7ec",
-      "failure_digest": "04b5ab3130de6c91e444e2e4c0ec23cf009154ae0053e14bbde345941b981860",
-      "verified_at": "2026-12-22T15:07:11+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "131-polyglot-topology-navigation-find-outline-and-blast-radius"
-    },
-    {
-      "test_identifier": "test_ac5_agent_rules_and_skills_reference_topology_navigation",
-      "failure_output": "Verified in RED checkpoint commit 69fd7ec",
-      "failure_digest": "04b5ab3130de6c91e444e2e4c0ec23cf009154ae0053e14bbde345941b981860",
-      "verified_at": "2026-12-22T15:07:11+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "131-polyglot-topology-navigation-find-outline-and-blast-radius"
-    },
-    {
-      "test_identifier": "test_ac6_mermaid_export_remains_deterministic_with_relations",
-      "failure_output": "Verified in RED checkpoint commit 69fd7ec",
-      "failure_digest": "04b5ab3130de6c91e444e2e4c0ec23cf009154ae0053e14bbde345941b981860",
-      "verified_at": "2026-12-22T15:07:11+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "131-polyglot-topology-navigation-find-outline-and-blast-radius"
-    }
-  ]
+  }
 }
