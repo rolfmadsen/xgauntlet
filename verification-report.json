@@ -4,37 +4,38 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "125-windows-ci-cmd-redirection-and-crlf-parity",
-    "task_title": "Task 125: Fix Windows CI cmd /C Quoted Redirection & CRLF Parity",
-    "task_digest": "4f645a84cc41a711260d559ed172dadf065ece7a363c51ae65540d1e95e62122",
+    "task_id": "126-cross-platform-test-probe-and-crlf-parity",
+    "task_title": "Task 126: Cross-Platform Test Probe & CRLF Parity",
+    "task_digest": "a0f581edaea96be21882e2263b8470d5aaa5378e98aa965e60cd28efcc8d3b09",
     "acceptance_criteria": [
-      "**AC1 — RED regressions-audit:** `cross_platform_ci_parity_test.rs` udvides til at fange enhver embedded-quote `cmd /C`-invokation i testfiler (ikke kun `echo x>>\"`), og fejler lokalt på både `cli_args_test.rs:677` og `checkpoint_verify_pipeline_hygiene_test.rs:278`.",
-      "**AC2 — Sidecar `.cmd` scripts i Windows testgrene:** `cli_args_test.rs` (`probe.cmd` med ledende omdirigering og `echo.%XGAUNTLET_VERIFY_ACTIVE%`) og `checkpoint_verify_pipeline_hygiene_test.rs` (`touch.cmd`) kalder sidecar-scripts via `['cmd', '/C', 'call', '<script>']`.",
-      "**AC3 — CRLF-paritet for Task 124 inverse preflight:** `bounded_evidence_report_test.rs` sætter `git config core.autocrlf false` i `init_git_repo`, så SHA-256 digest af `fail_script.txt` forbliver identisk på Windows CI."
+      "**AC1 — RED mekanisk `cmd /C`-forbud & `core.autocrlf`-paritetstest:** `cross_platform_ci_parity_test.rs` afviser enhver `cmd /C`-invokation i integrationstests (`test_no_windows_cmd_c_shell_commands_in_integration_tests`) og verificerer `common/mod.rs` samt `core.autocrlf=true`-resiliens (`test_windows_autocrlf_parity_and_shared_git_init_helper`).",
+      "**AC2 — Fælles probe & delt helper:** `crates/xgauntlet-core/tests/fixtures/test_probe.mjs` (zero dependencies) og `crates/xgauntlet-core/tests/common/mod.rs` (`test_probe_path`, `probe_cmd`, `probe_cmd_toml`, `init_git_repo` med `core.autocrlf=false`, `git_commit_all`) er oprettet og verificeret.",
+      "**AC3 — Migrering af alle 6 integrationstestfiler:** Alle 18 `if cfg!(windows)` / `cmd /C` lag-kommandoer i `cli_args_test.rs`, `bounded_evidence_report_test.rs`, `checkpoint_verify_pipeline_hygiene_test.rs`, `gauntlet_execution_test.rs`, `gauntlet_runner_test.rs` og `rust_build_and_verification_dx_test.rs` er migreret til `test_probe.mjs`.",
+      "**AC4 — Kodestandard & fuld verifikation:** `CODING_STANDARDS.md` dokumenterer invarianten om cross-platform test-probe, og `xgauntlet verify --task 126` består alle obligatoriske lag."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "bba43b02e1dabf0f714881f79cbdd340c1c0be28d54af732d757968002d02498",
-    "source_manifest_digest_pre": "aeb279e9ae575a20cac36221d3ec542ae650985223dd1e7a9fe2678d1c56bc68",
-    "source_manifest_digest_post": "a714c4ecfad4616c6cd3a7e3d58af008131e53d44ad848193eef5ea56e6204bf",
+    "source_content_digest": "32534e7379c74b039d1b288ca6f8a2ff30efd91a01ec8e86ee3b53dcdf5b7a8b",
+    "source_manifest_digest_pre": "3c39535cbc345062087268c1c759cb89dc5e751e76b27829a3febece0ce24a1b",
+    "source_manifest_digest_post": "3c39535cbc345062087268c1c759cb89dc5e751e76b27829a3febece0ce24a1b",
     "config_digest": "20e5440f5cdcb20ecc58c72b0b45d7f4fde408e4284f7e7f75e4340d88ba57fb",
-    "task_digest": "4f645a84cc41a711260d559ed172dadf065ece7a363c51ae65540d1e95e62122",
+    "task_digest": "a0f581edaea96be21882e2263b8470d5aaa5378e98aa965e60cd28efcc8d3b09",
     "policy_digest": "b5055b4f2955c0843684f889512204505ff45743f9988540ffa979fc439f590a",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 391,
+    "included_files_count": 394,
     "vcs": {
       "type": "git",
-      "head": "0bad509",
-      "commit": "0bad509",
-      "is_dirty": false
+      "head": "d780cf6",
+      "commit": "d780cf6",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-22T10:49:25Z",
-    "finished_at": "2026-12-22T10:50:55Z",
-    "total_duration_seconds": 89.748783381,
+    "started_at": "2026-12-22T10:58:03Z",
+    "finished_at": "2026-12-22T10:59:32Z",
+    "total_duration_seconds": 89.578937133,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -47,16 +48,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.476228712,
+      "duration_seconds": 0.344320486,
       "optional": false,
       "passed": true,
-      "log_digest": "335a30e75571c3eed59a41fda0fcacda9dc0f4972e0cd907a3dfc65a3ac49f26"
+      "log_digest": "936130b3cfc9b0476fb75c0119b0dd2d89582b3a83c7f003d5f5f497a42fa53f"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.35889622,
+      "duration_seconds": 0.342439096,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -65,43 +66,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.398707248,
+      "duration_seconds": 0.299695612,
       "optional": false,
       "passed": true,
-      "log_digest": "eea767cf74f3d8504ab6a444aaf879fb293ff592596b08391330c3428d515037"
+      "log_digest": "46c98c66f23b8a50e224136ca0efd9ec76ce7112c833fdc724f9448a847e0ec7"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 86.811873607,
+      "duration_seconds": 87.050191344,
       "optional": false,
       "passed": true,
-      "log_digest": "784330927566e7b56d20d114a608bebf2c30a794331b48e19d42f2d2f4a2fbed"
+      "log_digest": "0add9634a838800dcc589984c3bb7e406df149c728a881783ba8a62eeff7668b"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.203401548,
+      "duration_seconds": 1.118338439,
       "optional": false,
       "passed": true,
-      "log_digest": "d66a894fe1c6cfdc6bf62b8c03bc35ee8cac56f9303fa9e1e7937d584e78785d"
+      "log_digest": "7997527ca365ec56e5ed6360ec9e00541c1aded87025b0fa389d28ffc4913827"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.162581111,
+      "duration_seconds": 0.13244884,
       "optional": false,
       "passed": true,
-      "log_digest": "e03d4375fdb1a9c1dbbcf3e6b2a1bdc2e10bc416fae5bf2631be8d7a8c0fdd06"
+      "log_digest": "91d9bdfdec6ba832be86a03283b592474c495fe78593285357351c9e426a435a"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.026051283,
+      "duration_seconds": 0.014901287,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2832,6 +2833,14 @@
         "commit_oid": "bcddb74abba8350351c436cab0fe73199aa3621d",
         "timestamp": "2026-12-22T10:56:06Z",
         "digest": "321452bdceb575f8e393024ce76b7fded5795397b4c2124d42a4816a1540e230"
+      },
+      {
+        "session_nonce": "sess-d780cf6b",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "d780cf6b24169ca4993210a535d8e744be9ffee6",
+        "timestamp": "2026-12-22T10:57:45Z",
+        "digest": "246e94ed444dc85b5c142d8741283ecff0b2aff9c7c1c91a57beb7aec13d01d2"
       }
     ]
   },
@@ -2842,7 +2851,7 @@
       "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
       "verified_at": "2026-12-22T11:56:06+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "126"
+      "task_id": "126-cross-platform-test-probe-and-crlf-parity"
     },
     {
       "test_identifier": "test_macos_style_symlinked_temp_and_workspace_parity",
@@ -2850,7 +2859,7 @@
       "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
       "verified_at": "2026-12-22T11:56:06+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "126"
+      "task_id": "126-cross-platform-test-probe-and-crlf-parity"
     },
     {
       "test_identifier": "test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env",
@@ -2858,7 +2867,7 @@
       "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
       "verified_at": "2026-12-22T11:56:06+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "126"
+      "task_id": "126-cross-platform-test-probe-and-crlf-parity"
     },
     {
       "test_identifier": "test_no_unguarded_top_level_imports_in_platform_gated_tests",
@@ -2866,7 +2875,7 @@
       "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
       "verified_at": "2026-12-22T11:56:06+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "126"
+      "task_id": "126-cross-platform-test-probe-and-crlf-parity"
     },
     {
       "test_identifier": "test_no_windows_cmd_c_shell_commands_in_integration_tests",
@@ -2874,7 +2883,7 @@
       "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
       "verified_at": "2026-12-22T11:56:06+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "126"
+      "task_id": "126-cross-platform-test-probe-and-crlf-parity"
     },
     {
       "test_identifier": "test_windows_autocrlf_parity_and_shared_git_init_helper",
@@ -2882,7 +2891,7 @@
       "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
       "verified_at": "2026-12-22T11:56:06+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "126"
+      "task_id": "126-cross-platform-test-probe-and-crlf-parity"
     }
   ]
 }

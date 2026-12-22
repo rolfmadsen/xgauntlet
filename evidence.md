@@ -1,19 +1,20 @@
 # Verification Report
 
-**Task ID**: `125-windows-ci-cmd-redirection-and-crlf-parity`  
-**Task Title**: Task 125: Fix Windows CI cmd /C Quoted Redirection & CRLF Parity  
+**Task ID**: `126-cross-platform-test-probe-and-crlf-parity`  
+**Task Title**: Task 126: Cross-Platform Test Probe & CRLF Parity  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `a714c4ecfad4616c6cd3a7e3d58af008131e53d44ad848193eef5ea56e6204bf`  
-**Timestamp**: `2026-12-22T10:50:55Z`  
-**Head**: `0bad509`  
-**Commit**: `0bad509`  
+**Source Manifest Digest**: `3c39535cbc345062087268c1c759cb89dc5e751e76b27829a3febece0ce24a1b`  
+**Timestamp**: `2026-12-22T10:59:32Z`  
+**Head**: `d780cf6`  
+**Commit**: `d780cf6`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 — RED regressions-audit:** `cross_platform_ci_parity_test.rs` udvides til at fange enhver embedded-quote `cmd /C`-invokation i testfiler (ikke kun `echo x>>"`), og fejler lokalt på både `cli_args_test.rs:677` og `checkpoint_verify_pipeline_hygiene_test.rs:278`.
-- [x] **AC2 — Sidecar `.cmd` scripts i Windows testgrene:** `cli_args_test.rs` (`probe.cmd` med ledende omdirigering og `echo.%XGAUNTLET_VERIFY_ACTIVE%`) og `checkpoint_verify_pipeline_hygiene_test.rs` (`touch.cmd`) kalder sidecar-scripts via `['cmd', '/C', 'call', '<script>']`.
-- [x] **AC3 — CRLF-paritet for Task 124 inverse preflight:** `bounded_evidence_report_test.rs` sætter `git config core.autocrlf false` i `init_git_repo`, så SHA-256 digest af `fail_script.txt` forbliver identisk på Windows CI.
+- [x] **AC1 — RED mekanisk `cmd /C`-forbud & `core.autocrlf`-paritetstest:** `cross_platform_ci_parity_test.rs` afviser enhver `cmd /C`-invokation i integrationstests (`test_no_windows_cmd_c_shell_commands_in_integration_tests`) og verificerer `common/mod.rs` samt `core.autocrlf=true`-resiliens (`test_windows_autocrlf_parity_and_shared_git_init_helper`).
+- [x] **AC2 — Fælles probe & delt helper:** `crates/xgauntlet-core/tests/fixtures/test_probe.mjs` (zero dependencies) og `crates/xgauntlet-core/tests/common/mod.rs` (`test_probe_path`, `probe_cmd`, `probe_cmd_toml`, `init_git_repo` med `core.autocrlf=false`, `git_commit_all`) er oprettet og verificeret.
+- [x] **AC3 — Migrering af alle 6 integrationstestfiler:** Alle 18 `if cfg!(windows)` / `cmd /C` lag-kommandoer i `cli_args_test.rs`, `bounded_evidence_report_test.rs`, `checkpoint_verify_pipeline_hygiene_test.rs`, `gauntlet_execution_test.rs`, `gauntlet_runner_test.rs` og `rust_build_and_verification_dx_test.rs` er migreret til `test_probe.mjs`.
+- [x] **AC4 — Kodestandard & fuld verifikation:** `CODING_STANDARDS.md` dokumenterer invarianten om cross-platform test-probe, og `xgauntlet verify --task 126` består alle obligatoriske lag.
 
 ---
 
@@ -21,23 +22,22 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.476s` |
-| `format` | `PASSED` | `0` | `0.359s` |
-| `lint` | `PASSED` | `0` | `0.399s` |
-| `unit` | `PASSED` | `0` | `86.812s` |
-| `npm` | `PASSED` | `0` | `1.203s` |
-| `invariants` | `PASSED` | `0` | `0.163s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.026s` |
+| `architecture` | `PASSED` | `0` | `0.344s` |
+| `format` | `PASSED` | `0` | `0.342s` |
+| `lint` | `PASSED` | `0` | `0.300s` |
+| `unit` | `PASSED` | `0` | `87.050s` |
+| `npm` | `PASSED` | `0` | `1.118s` |
+| `invariants` | `PASSED` | `0` | `0.132s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.015s` |
 
 ---
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 339 lineage entries (319 older anchored at `2fa79c2684b5df4b...`; full chain in `verification-report.json`).
+> Showing latest 20 of 340 lineage entries (320 older anchored at `beab47bbea3d9375...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-384a1f78` | `System Architect` | `SPEC` | `384a1f7` | `2026-12-22T09:41:05Z` | `VALID` |
 | `sess-244e55bc` | `TDD Craftsman` | `RED` | `244e55b` | `2026-12-22T09:41:41Z` | `VALID` |
 | `sess-6713876f` | `TDD Craftsman` | `GREEN` | `6713876` | `2026-12-22T09:43:42Z` | `VALID` |
 | `sess-e120afcd` | `TDD Craftsman` | `REFACTOR` | `e120afc` | `2026-12-22T09:45:27Z` | `VALID` |
@@ -57,6 +57,7 @@
 | `sess-0bad5090` | `Software Engineer` | `DONE` | `0bad509` | `2026-12-22T10:51:02Z` | `VALID` |
 | `sess-4d766245` | `System Architect` | `SPEC` | `4d76624` | `2026-12-22T10:55:27Z` | `VALID` |
 | `sess-bcddb74a` | `TDD Craftsman` | `RED` | `bcddb74` | `2026-12-22T10:56:06Z` | `VALID` |
+| `sess-d780cf6b` | `TDD Craftsman` | `GREEN` | `d780cf6` | `2026-12-22T10:57:45Z` | `VALID` |
 
 ---
 
