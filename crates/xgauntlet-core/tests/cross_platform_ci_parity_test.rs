@@ -479,10 +479,16 @@ fn test_no_unguarded_top_level_imports_in_platform_gated_tests() {
 }
 
 #[test]
-fn test_windows_cmd_invocations_do_not_embed_quoted_redirection() {
+fn test_no_windows_cmd_c_shell_commands_in_integration_tests() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let crates_root = manifest_dir.parent().expect("crates/ directory");
+    let probe_path = manifest_dir.join("tests/fixtures/test_probe.mjs");
+    assert!(
+        probe_path.is_file(),
+        "Shared cross-platform test probe must exist at {}",
+        probe_path.display()
+    );
 
+    let crates_root = manifest_dir.parent().expect("crates/ directory");
     let mut rs_files = Vec::new();
     collect_rs_files(
         &crates_root.join("xgauntlet-core").join("tests"),
@@ -510,25 +516,25 @@ fn test_windows_cmd_invocations_do_not_embed_quoted_redirection() {
             .display()
             .to_string();
 
-        for (idx, line) in content.lines().enumerate() {
-            if line.contains("%~dp0") {
+        let lines: Vec<&str> = content.lines().collect();
+        for (idx, line) in lines.iter().enumerate() {
+            let has_cmd_token = line.contains(r#""cmd""#)
+                || line.contains("'cmd'")
+                || line.contains(r#"\"cmd\""#);
+            if !has_cmd_token {
                 continue;
             }
-            let has_escaped_cmd_c = line.contains(r#"\"cmd\""#)
-                && (line.contains(r#"\"/C\""#) || line.contains(r#"\"/c\""#));
-            let has_raw_cmd_c =
-                line.contains(r#""cmd""#) && (line.contains(r#""/C""#) || line.contains(r#""/c""#));
-            let has_embedded_quote_in_escaped_cmd = has_escaped_cmd_c && line.contains(r#"\\\""#);
-            let has_embedded_quote_in_raw_cmd = has_raw_cmd_c && line.contains(r#"\""#);
-            let has_legacy_echo_redir =
-                line.contains(r#"echo x>>\""#) || line.contains(r#"echo x>>""#);
-
-            if has_embedded_quote_in_escaped_cmd
-                || has_embedded_quote_in_raw_cmd
-                || has_legacy_echo_redir
-            {
+            let next_line = lines.get(idx + 1).copied().unwrap_or("");
+            let window = format!("{line}\n{next_line}");
+            let has_slash_c = window.contains(r#""/C""#)
+                || window.contains(r#""/c""#)
+                || window.contains("'/C'")
+                || window.contains("'/c'")
+                || window.contains(r#"\"/C\""#)
+                || window.contains(r#"\"/c\""#);
+            if has_slash_c {
                 violations.push(format!(
-                    "{rel}:{}: embedded-quote Windows `cmd /C` invocation breaks under Rust Command::args escaping (`\\\"` is not unescaped by cmd.exe); write a sidecar `.cmd` script using `%~dp0` and invoke `['cmd', '/C', 'call', '<script>']`",
+                    "{rel}:{}: Windows `cmd /C` shell invocation is forbidden in integration tests; use shared `crates/xgauntlet-core/tests/fixtures/test_probe.mjs` via `probe_cmd` / `probe_cmd_toml`",
                     idx + 1
                 ));
             }
@@ -537,7 +543,86 @@ fn test_windows_cmd_invocations_do_not_embed_quoted_redirection() {
 
     assert!(
         violations.is_empty(),
-        "Windows cmd /C quoted-redirection violations detected:\n  - {}",
+        "Forbidden Windows `cmd /C` invocations detected in integration tests:\n  - {}",
         violations.join("\n  - ")
     );
+}
+
+#[test]
+fn test_windows_autocrlf_parity_and_shared_git_init_helper() {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let common_path = manifest_dir.join("tests/common/mod.rs");
+    assert!(
+        common_path.is_file(),
+        "Shared test helper must exist at {}",
+        common_path.display()
+    );
+    let common_src = fs::read_to_string(&common_path).expect("read common/mod.rs");
+    assert!(
+        common_src.contains("core.autocrlf") && common_src.contains("false"),
+        "common/mod.rs must configure git core.autocrlf = false"
+    );
+
+    let probe_path = manifest_dir
+        .join("tests/fixtures/test_probe.mjs")
+        .to_string_lossy()
+        .replace('\\', "/");
+
+    let temp = TempDir::new("windows_autocrlf_parity");
+    let ws = temp.path();
+    init_git_repo(ws);
+    // Simulate GitHub Windows runner default core.autocrlf = true
+    let cfg = Command::new("git")
+        .args(["config", "core.autocrlf", "true"])
+        .current_dir(ws)
+        .output()
+        .unwrap();
+    assert!(cfg.status.success(), "git config core.autocrlf true failed");
+
+    fs::create_dir_all(ws.join("src")).unwrap();
+    fs::create_dir_all(ws.join("tests")).unwrap();
+    let mut noise = String::new();
+    for i in 0..10 {
+        noise.push_str(&format!("Compiling dep_{i}\n"));
+    }
+    noise.push_str("error[E0308]: autocrlf parity\n");
+    fs::write(ws.join("fail_script.txt"), &noise).unwrap();
+    fs::write(ws.join("src/lib.rs"), "pub fn v() -> i32 { 1 }\n").unwrap();
+    fs::write(
+        ws.join("gauntlet.toml"),
+        format!(
+            "stack = \"custom\"\n\n[[layers]]\nname = \"test\"\ncommand = [\"node\", \"{probe_path}\", \"cat\", \"fail_script.txt\", \"--stderr\", \"--exit\", \"1\"]\n"
+        ),
+    )
+    .unwrap();
+    commit_all(ws, "chore: baseline");
+
+    fs::write(ws.join("src/lib.rs"), "pub fn v() -> i32 { 2 }\n").unwrap();
+    fs::write(
+        ws.join("tests/crlf_test.rs"),
+        "#[test]\nfn test_crlf_case() { assert!(true); }\n",
+    )
+    .unwrap();
+
+    let evidences = verify_inverse_test_failure(ws, &["test_crlf_case".to_string()])
+        .expect("inverse preflight must succeed under core.autocrlf = true");
+    assert_eq!(evidences.len(), 1);
+    let ev = &evidences[0];
+    assert_eq!(ev.status, TestProvenanceStatus::InversePreflightVerified);
+    assert!(
+        !ev.failure_output.contains('\r'),
+        "failure_output must not contain CR: {:?}",
+        ev.failure_output
+    );
+    assert!(
+        !ev.failure_output.contains('\n'),
+        "failure_output must not contain LF: {:?}",
+        ev.failure_output
+    );
+    assert!(
+        ev.failure_output.contains("error[E0308]"),
+        "failure_output must preserve error[E0308]: {:?}",
+        ev.failure_output
+    );
+    assert_eq!(ev.failure_digest.len(), 64);
 }
