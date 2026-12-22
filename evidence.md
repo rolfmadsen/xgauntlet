@@ -33,11 +33,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 350 lineage entries (330 older anchored at `666d56b9b152390d...`; full chain in `verification-report.json`).
+> Showing latest 20 of 351 lineage entries (331 older anchored at `d3c9dbe7456474bb...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-1d54a69d` | `TDD Craftsman` | `RED` | `1d54a69` | `2026-12-22T10:38:50Z` | `VALID` |
 | `sess-b05b8a29` | `TDD Craftsman` | `GREEN` | `b05b8a2` | `2026-12-22T10:40:45Z` | `VALID` |
 | `sess-ff568bd8` | `Software Engineer` | `DONE` | `ff568bd` | `2026-12-22T10:43:13Z` | `VALID` |
 | `sess-2a4ce8df` | `System Architect` | `SPEC` | `2a4ce8d` | `2026-12-22T10:47:58Z` | `VALID` |
@@ -57,5 +56,19 @@
 | `sess-3c351020` | `TDD Craftsman` | `GREEN` | `3c35102` | `2026-12-22T11:35:08Z` | `VALID` |
 | `sess-ea552182` | `Software Engineer` | `DONE` | `ea55218` | `2026-12-22T11:36:59Z` | `VALID` |
 | `sess-a7e634f5` | `System Architect` | `SPEC` | `a7e634f` | `2026-12-22T11:42:57Z` | `VALID` |
+| `sess-44896c1a` | `TDD Craftsman` | `RED` | `44896c1` | `2026-12-22T11:43:13Z` | `VALID` |
+
+---
+
+### 🧪 Test Provenance & Born-Green Verification
+
+| Test Identifier | Status | Baseline Failure Digest | Verified At |
+|---|---|---|---|
+| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `e69b01de8421f3d9...` | `2026-12-22T12:43:13+01:00` |
+| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `e69b01de8421f3d9...` | `2026-12-22T12:43:13+01:00` |
+| `test_workspace_manifests_synchronized_to_version_0_18_3` | `RedCheckpointVerified` | `e69b01de8421f3d9...` | `2026-12-22T12:43:13+01:00` |
+| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `e69b01de8421f3d9...` | `2026-12-22T12:43:13+01:00` |
+| `test_public_docs_and_changelog_cover_recent_cli_and_hygiene_changes` | `RedCheckpointVerified` | `e69b01de8421f3d9...` | `2026-12-22T12:43:13+01:00` |
+| `test_readme_contains_seven_phase_sequence_diagram` | `RedCheckpointVerified` | `e69b01de8421f3d9...` | `2026-12-22T12:43:13+01:00` |
 
 ---

@@ -388,6 +388,143 @@ Dermed tvinges AI-agenter til at afklare og dokumentere nye domæneentiteter i `
 
 For arkitekter og platform-ingeniører, der vil efterprøve eller udvide xGauntlet-kernen, dokumenterer nedenstående diagram det fulde, lavniveau udfaldsrum i Rust-kildekoden (`crates/gauntlet-policy-engine` og `crates/xgauntlet-core`):
 
+#### 🔄 End-to-End Runtime Sekvensdiagram
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Udvikler (Human Gates)
+    participant Harness as AI Agent & Harness<br/>(Antigravity / Claude / Codex / Mistral)
+    participant CLI as xgauntlet CLI & Adapter<br/>(Native Rust, <3ms)
+    participant WASM as gauntlet_policy.wasm<br/>(Zero Ambient Authority)
+    participant Engine as Checkpoint & Gauntlet<br/>(Preflight & Runner)
+    participant Evidence as Evidence & Git<br/>(Manifest, Lineage, Repo)
+    participant CI as GitHub Actions + Sigstore<br/>(Tier 2 Attestation)
+
+    Note over User,CI: FASE 1 — Brugerprompt, PreInvocation & Cockpit HUD (xgauntlet telemetry)
+    rect rgb(235, 245, 255)
+        User->>Harness: Sender prompt / opgaveønske
+        Harness->>CLI: PreInvocation hook (stdin: workspacePaths, transcriptPath, invocationNum)
+        CLI->>Evidence: Opløs worktree & aktiv task (.xgauntlet/active_task / tasks/)
+        CLI->>CLI: Mål SessionHealth (USER_INPUT turns, input+cache_read tokens) & ScopeHygiene
+        alt Ny session / state-delta
+            CLI-->>Harness: injectSteps: systemMessage + fuld Start-HUD (metadata.user_markdown)
+        else Internt tool-loop med eskalering (Saturated >=120k / Critical >=300k)
+            CLI-->>Harness: injectSteps: 1-linjes engangs-eskaleringsadvarsel + stop-ved-taskgrænse
+        else Uændret prompt / normalt tool-loop
+            CLI-->>Harness: 1-linjes status-chip eller tom injectSteps (Smart Kadence)
+        end
+    end
+
+    Note over User,CI: FASE 2 — Discovery, Specifikation & Gate 1 (SPEC)
+    rect rgb(245, 240, 255)
+        Harness->>User: Sokratisk sparring (discover / spec), afstem CONTEXT.md & scope
+        User-->>Harness: Gate 1 Godkendelse (scope, AC'er, Must NOT, test_refs)
+        Harness->>Evidence: Skriv tasks/<id>-<slug>.md (OKF v0.2) & opdater specs/<feature>.md
+        Harness->>Engine: xgauntlet checkpoint --phase spec
+        Engine->>Evidence: check-spec (OKF, AC, Must NOT, feature/spec_ref) + pre-stage scope-tjek
+        Engine->>Evidence: Lokalt git commit: task(id): initialize task specification [SPEC]
+        Engine-->>Harness: SPEC Checkpoint OID
+    end
+
+    Note over User,CI: FASE 3 — Runtime Tool Supervision (PreToolUse ved hvert tool-kald)
+    rect rgb(255, 244, 232)
+        Harness->>CLI: xgauntlet hook <harness> (stdin JSON toolCall)
+        alt Antigravity ikke-muterende UI/kontrol-tool (fx update_focus, ask_question)
+            CLI-->>Harness: Zero-WASM fast-path -> ALLOW (exit 0)
+        else Filsystem-, shell-, delegations- eller ukendt tool
+            CLI->>CLI: Normalisér til CapabilityRequest + byg betroet EnforcementContext fra disk
+            CLI->>WASM: evaluate_json_wasm(CapabilityRequest, EnforcementContext)
+            Note right of WASM: In-memory Wasmtime:<br/>Nul FS, nul netværk, nul ur.<br/>Quote-aware shell-tokenisering.
+            alt Tilladt (2000 Read / 2001 Docs / 2002 Declared Scope)
+                WASM-->>CLI: DecisionVerdict::Allow (2000-2002)
+                CLI-->>Harness: ALLOW (exit 0)
+            else Afvist fail-closed (4031-4041)
+                WASM-->>CLI: DecisionVerdict::Deny (4037 Scope, 4039 Wrapper/Push, 4040 Delegate, 4041 active_task)
+                CLI-->>Harness: DENY (exit != 0 + præcis recovery-hint på stderr)
+            end
+        end
+    end
+
+    Note over User,CI: FASE 4 — Autonom TDD Indre Løkke (RED -> GREEN -> REFACTOR)
+    rect rgb(236, 252, 240)
+        Harness->>Evidence: Skriv fejlet accepttest i test_refs (under PreToolUse-kontrol)
+        Harness->>Engine: xgauntlet checkpoint --phase red
+        Engine->>Engine: Scoped preflight (test_refs): bevis assertion-fejl (ikke syntaksfejl)
+        Engine->>Evidence: Gem test_provenance (1-linjes failure_output + SHA-256 failure_digest)
+        Engine->>Evidence: Atomisk pre-stage scope-tjek -> git add -> commit [RED]
+        Engine-->>Harness: RED godkendt — fortsæt autonomt til GREEN uden brugerpause
+
+        Harness->>Evidence: Implementér minimal produktionskode inden for scope
+        Harness->>Engine: xgauntlet checkpoint --phase green
+        Engine->>Engine: Born-green check (evt. isoleret worktree inverse preflight)
+        Engine->>Engine: Kør scoped test_refs (skal bestå) + shift-left check-architecture advarsler
+        Engine->>Evidence: Atomisk pre-stage scope-tjek -> git add -> commit [GREEN]
+        Engine-->>Harness: GREEN Checkpoint OID (+ evt. StructuralGodFileDetected advarsler)
+
+        opt Strukturel oprydning med frosne assertions
+            Harness->>Evidence: Refaktorér inden for scope
+            Harness->>Engine: xgauntlet checkpoint --phase refactor
+            Engine->>Engine: Scoped tests + Self-Mutation guard + shift-left check-architecture
+            Engine->>Evidence: Atomisk pre-stage scope-tjek -> commit [REFACTOR]
+        end
+    end
+
+    Note over User,CI: FASE 5 — Multi-Layer Gauntlet Verification (xgauntlet verify)
+    rect rgb(255, 250, 230)
+        Harness->>Evidence: Afkryds opfyldte acceptkriterier (- [x]) i tasks/<id>.md
+        Harness->>Engine: xgauntlet verify --task <id>
+        alt Uafkrydsede '- [ ]' kriterier og uden --allow-incomplete
+            Engine-->>Harness: Fail-fast [INCOMPLETE] (kører ingen lag, overskriver ikke rapport)
+        else Alle AC afkrydset (eller --allow-incomplete)
+            Engine->>Evidence: Synkronisér architecture.mermaid, architecture.md & docs/architecture/*.md (FØR manifest_pre)
+            Engine->>Evidence: Beregn manifest_pre (Git-blob SHA-256, CRLF-immun)
+            loop Sekventielle lag i gauntlet.toml (architecture, format, lint, unit, npm, invariants, opt. mutants)
+                Engine->>Engine: Kør lag m. XGAUNTLET_VERIFY_ACTIVE=1, timeout (exit 124) & 4 MiB tail-log (.xgauntlet/logs/)
+            end
+            Engine->>Evidence: Beregn manifest_post & verify_self_mutation(manifest_pre, manifest_post)
+            alt manifest_pre != manifest_post
+                Engine-->>Harness: AFVIS: SelfMutationDetected
+            else manifest_pre == manifest_post
+                Engine->>Evidence: Gem verification-report.json (task-scopet provenance + fuld hash-kædet SessionLineageTrail)
+                Engine->>Evidence: Render kompakt evidence.md (seneste 20 lineage / 25 provenance + chain anchor)
+                Engine-->>Harness: Verdict [PASSED] / [PARTIAL] + manifest digests
+            end
+        end
+    end
+
+    Note over User,CI: FASE 6 — Review, Evidensforsegling (Tier 1) & Session Handoff (DONE)
+    rect rgb(240, 244, 248)
+        opt To-akset Audit i frisk session (review skill)
+            Harness->>Evidence: Gennemgå diff mod CODING_STANDARDS.md (Akse A) & spec/tasks (Akse B)
+        end
+        Harness->>Engine: xgauntlet checkpoint --phase done
+        alt Frisk verification-report.json matcher manifest/config/policy/task/check_definitions digests
+            Engine->>Engine: Genbrug verificeret rapport (spring redundant verify over, medmindre --force-verify)
+        else Stale / manglende evidens
+            Engine->>Engine: Kør fuld execute_gauntlet_pipeline
+        end
+        Engine->>Evidence: Sæt status: done -> atomisk pre-stage scope-tjek -> commit [DONE] + [EVIDENCE]
+        Engine->>Evidence: Auto-afbind matchende .xgauntlet/active_task & nulstil session health
+        Engine-->>Harness: Generér 🏁 SESSION HANDOFF kort (eller ⏸️ SESSION PAUSE ved mid-task handoff)
+        Harness-->>User: Gate 2 Audit, evidensrapport & kopiér-indsæt handoff-prompt
+    end
+
+    Note over User,CI: FASE 7 — Release Readiness & CI Sigstore Attestation (Tier 2)
+    rect rgb(238, 248, 246)
+        opt Eksplicit udgivelse (release skill)
+            User->>CLI: xgauntlet release bump patch|minor|major & xgauntlet check-release --strict
+            CLI->>Evidence: Synkronisér manifester, CHANGELOG, WASM-paritet & arkivér DONE tasks
+        end
+        Note over User,CI: Ingen remote push fra agent (ADR 0003) — kun manuel brugerhandling
+        User->>CI: git push origin <branch> (og evt. tag vX.Y.Z)
+        CI->>CI: Multi-OS testmatrix (Linux/macOS/Windows) + Node 24 actions + WASM parity
+        CI->>Evidence: Udsted Sigstore OIDC in-toto/DSSE attestation.bundle (Tier 2)
+        User->>CLI: npx xgauntlet / xgauntlet check-attestation
+        CLI->>CI: Verificér Sigstore bundle mod GitHub Repo ID (fail-closed før caching/eksekvering)
+    end
+```
+
 <details>
 <summary>🔬 <b>Fold ud: Se det komplette runtime-aktivitetsdiagram med preflight-gates og inverse proofs</b></summary>
 

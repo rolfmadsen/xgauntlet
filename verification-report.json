@@ -2920,7 +2920,65 @@
         "commit_oid": "a7e634f5efb46fb49010324f2b1c301424cdc1c6",
         "timestamp": "2026-12-22T11:42:57Z",
         "digest": "f452bc0b8aa924290003d678c74b5958b59f163c3ba50e73580521b15ceab0a8"
+      },
+      {
+        "session_nonce": "sess-44896c1a",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "44896c1af6922effb1d85c9351c210a4a2847159",
+        "timestamp": "2026-12-22T11:43:13Z",
+        "digest": "a95059b27768fea55893e76b8d5833c8bc22a122c75eedb45d351049699192cf"
       }
     ]
-  }
+  },
+  "test_provenance": [
+    {
+      "test_identifier": "test_extract_declared_versions_includes_plugin_and_policy",
+      "failure_output": "Verified in RED checkpoint commit 44896c1",
+      "failure_digest": "e69b01de8421f3d96410ba0d8ecac042154105f3b473bd9594ca1624c4d6ca02",
+      "verified_at": "2026-12-22T12:43:13+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "129-add-runtime-sequence-diagram-to-readme"
+    },
+    {
+      "test_identifier": "test_update_manifest_versions_bumps_plugin_and_policy",
+      "failure_output": "Verified in RED checkpoint commit 44896c1",
+      "failure_digest": "e69b01de8421f3d96410ba0d8ecac042154105f3b473bd9594ca1624c4d6ca02",
+      "verified_at": "2026-12-22T12:43:13+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "129-add-runtime-sequence-diagram-to-readme"
+    },
+    {
+      "test_identifier": "test_workspace_manifests_synchronized_to_version_0_18_3",
+      "failure_output": "Verified in RED checkpoint commit 44896c1",
+      "failure_digest": "e69b01de8421f3d96410ba0d8ecac042154105f3b473bd9594ca1624c4d6ca02",
+      "verified_at": "2026-12-22T12:43:13+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "129-add-runtime-sequence-diagram-to-readme"
+    },
+    {
+      "test_identifier": "test_npm_cli_readme_identical_to_root_readme",
+      "failure_output": "Verified in RED checkpoint commit 44896c1",
+      "failure_digest": "e69b01de8421f3d96410ba0d8ecac042154105f3b473bd9594ca1624c4d6ca02",
+      "verified_at": "2026-12-22T12:43:13+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "129-add-runtime-sequence-diagram-to-readme"
+    },
+    {
+      "test_identifier": "test_public_docs_and_changelog_cover_recent_cli_and_hygiene_changes",
+      "failure_output": "Verified in RED checkpoint commit 44896c1",
+      "failure_digest": "e69b01de8421f3d96410ba0d8ecac042154105f3b473bd9594ca1624c4d6ca02",
+      "verified_at": "2026-12-22T12:43:13+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "129-add-runtime-sequence-diagram-to-readme"
+    },
+    {
+      "test_identifier": "test_readme_contains_seven_phase_sequence_diagram",
+      "failure_output": "Verified in RED checkpoint commit 44896c1",
+      "failure_digest": "e69b01de8421f3d96410ba0d8ecac042154105f3b473bd9594ca1624c4d6ca02",
+      "verified_at": "2026-12-22T12:43:13+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "129-add-runtime-sequence-diagram-to-readme"
+    }
+  ]
 }
