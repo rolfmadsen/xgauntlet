@@ -77,6 +77,12 @@ pub struct TopologyNode {
     pub name: String,
     pub node_type: NodeType,
     pub path: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_line: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end_line: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signature: Option<String>,
     #[serde(default)]
     pub metadata: HashMap<String, String>,
 }
@@ -93,8 +99,22 @@ impl TopologyNode {
             name: name.into(),
             node_type,
             path: path.into(),
+            start_line: None,
+            end_line: None,
+            signature: None,
             metadata: HashMap::new(),
         }
+    }
+
+    pub fn with_span(mut self, start_line: usize, end_line: usize) -> Self {
+        self.start_line = Some(start_line);
+        self.end_line = Some(end_line.max(start_line));
+        self
+    }
+
+    pub fn with_signature(mut self, signature: impl Into<String>) -> Self {
+        self.signature = Some(signature.into());
+        self
     }
 
     pub fn with_metadata(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {

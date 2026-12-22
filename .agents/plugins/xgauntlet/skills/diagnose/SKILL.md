@@ -56,6 +56,8 @@ Done when **every remaining element is load-bearing**: removing any one of them 
 
 ## Phase 3: Hypothesise
 
+Når du lokaliserer berørte moduler eller kaldere i en større kodebase, brug først `xgauntlet topology outline <sti>`, `xgauntlet topology find <symbol>` og `xgauntlet topology blast-radius <sti-eller-mappe>` i stedet for at indlæse hele filer blindt.
+
 Generate **3–5 ranked hypotheses** before testing any of them. Single-hypothesis generation anchors on the first plausible idea.
 
 Each hypothesis must be **falsifiable**:

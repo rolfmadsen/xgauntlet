@@ -41,6 +41,7 @@ xgauntlet checkpoint --phase red
 
 ### 3. GREEN Fase (Minimal implementation)
 - Skriv den *minimale* mængde produktionskode, der får testen til at passere.
+- Ved store filer (`>300` linjer) eller tværgående ændringer: orientér dig først med `xgauntlet topology outline <sti>`, `xgauntlet topology find <symbol>` og `xgauntlet topology blast-radius <sti-eller-mappe>` så du kun læser de nødvendige linjeintervaller.
 - Hold dig strengt inden for opgavens deklarerede `scope: [...]`.
 - Verificer at alle scoped tests passerer.
 - Udfør lokalt checkpoint med `BypassSandbox: true` (validerer scope atomisk før `git add` og rapporterer shift-left `check-architecture`-advarsler):

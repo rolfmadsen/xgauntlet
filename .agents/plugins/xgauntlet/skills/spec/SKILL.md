@@ -55,6 +55,7 @@ Konkret målsætning og operationel afgrænsning.
 ---
 
 ## 🛡️ Arkitektoniske Invarianter i Spec
+0. **Token-Effektiv Scope-Afdækning:** Før store filer (`>300` linjer) eller brede `grep`-runder, indsnævr `scope` og berørte moduler via `xgauntlet topology outline <sti>`, `xgauntlet topology find <symbol>` og `xgauntlet topology blast-radius <sti-eller-mappe>`.
 1. **Deterministisk Scope:** Hver opgave SKAL deklarere `scope: [...]`. Agenter blokeres fysisk af WASM policy motoren, hvis de forsøger at skrive til filer uden for dette scope.
 2. **Anti-Monolit Test Refs:** Hver opgave SKAL have isolerede testfiler i `test_refs: [...]`. `check-spec` forbyder deklaration af testfiler over 1.000 linjer. For Rust-workspaces understøttes modul-baserede accepttests under én samlet harness (`tests/features.rs` / `tests/features/*.rs`).
 3. **Fast-Track Bugfix Bounding:** Opgaver med `intent: bug` kvalificerer til den accelererede Fast-Track Lane jf. ADR 0011, hvis `scope` indeholder højst 3 kildefiler (`scope.len() <= 3`) og ingen ADR- eller `gauntlet.toml`-filer berøres.

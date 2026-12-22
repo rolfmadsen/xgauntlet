@@ -1,17 +1,18 @@
-//! Polyglot AST and dependency parser for Rust, TypeScript/Node, Python, and Go.
+//! Polyglot codebase topology scanner orchestrator for Rust, TypeScript/JS, Python, Go, and Java.
 //!
-//! Sub-3ms cold start, zero tokens, zero background daemons.
+//! Zero-Daemon, zero-dependency, deterministic path-unique graph extraction.
 
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use super::import_resolver::{resolve_pending_imports, PendingImport};
 use super::models::{
     EdgeType, NodeType, TopologyEdge, TopologyError, TopologyGraph, TopologyNode, TopologyOptions,
 };
-use super::rust_ast::{
-    extract_brace_body, extract_type_identifiers, parse_enum_variants, parse_struct_fields,
-};
+use super::polyglot_parser::{parse_go_file, parse_java_file, parse_python_file, parse_ts_file};
+use super::rust_ast::extract_type_identifiers;
+use super::rust_parser::parse_rust_file;
 
 /// Scans the specified workspace root and builds a deterministic codebase topology graph.
 pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGraph, TopologyError> {
@@ -31,42 +32,13 @@ pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGrap
 
     // First pass: Discover packages (Cargo.toml, package.json, go.mod)
     let mut package_map: BTreeMap<PathBuf, String> = BTreeMap::new();
-    for path in &files {
-        if let Some(file_name) = path.file_name().and_then(|n| n.to_str()) {
-            if file_name == "Cargo.toml" {
-                if let Ok(content) = fs::read_to_string(path) {
-                    if let Some(name) = extract_cargo_pkg_name(&content) {
-                        let pkg_dir = path.parent().unwrap_or(root).to_path_buf();
-                        package_map.insert(pkg_dir.clone(), name.clone());
-                        let rel_path = path_to_rel_str(root, &pkg_dir);
-                        graph.add_node(TopologyNode::new(
-                            format!("crate::{name}"),
-                            name,
-                            NodeType::Package,
-                            rel_path,
-                        ));
-                    }
-                }
-            } else if file_name == "package.json" {
-                if let Ok(content) = fs::read_to_string(path) {
-                    if let Some(name) = extract_json_pkg_name(&content) {
-                        let pkg_dir = path.parent().unwrap_or(root).to_path_buf();
-                        package_map.insert(pkg_dir.clone(), name.clone());
-                        let rel_path = path_to_rel_str(root, &pkg_dir);
-                        graph.add_node(TopologyNode::new(
-                            format!("npm::{name}"),
-                            name,
-                            NodeType::Package,
-                            rel_path,
-                        ));
-                    }
-                }
-            }
-        }
-    }
+    let mut go_mod_map: BTreeMap<PathBuf, String> = BTreeMap::new();
+    discover_packages(root, &files, &mut package_map, &mut go_mod_map, &mut graph);
 
-    // Second pass: Parse source code files
+    // Second pass: Parse source code files with path-unique module IDs & deferred imports
     let mut trait_impls: Vec<(String, String)> = Vec::new();
+    let mut pending_imports: Vec<PendingImport> = Vec::new();
+
     for file_path in &files {
         let ext = file_path.extension().and_then(|e| e.to_str()).unwrap_or("");
         match ext {
@@ -77,18 +49,102 @@ pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGrap
                 options,
                 &mut graph,
                 &mut trait_impls,
+                &mut pending_imports,
             )?,
-            "ts" | "tsx" | "js" | "jsx" => {
-                parse_ts_file(root, file_path, &package_map, options, &mut graph)?
-            }
-            "py" => parse_python_file(root, file_path, options, &mut graph)?,
-            "go" => parse_go_file(root, file_path, options, &mut graph)?,
-            "java" => parse_java_file(root, file_path, options, &mut graph)?,
+            "ts" | "tsx" | "js" | "jsx" | "mjs" | "cjs" => parse_ts_file(
+                root,
+                file_path,
+                &package_map,
+                options,
+                &mut graph,
+                &mut pending_imports,
+            )?,
+            "py" => parse_python_file(root, file_path, options, &mut graph, &mut pending_imports)?,
+            "go" => parse_go_file(root, file_path, options, &mut graph, &mut pending_imports)?,
+            "java" => parse_java_file(root, file_path, options, &mut graph, &mut pending_imports)?,
             _ => {}
         }
     }
 
-    // Third pass: Extract inter-model relationship edges deterministically
+    // Third pass: Resolve internal imports onto existing module/file node IDs
+    resolve_pending_imports(
+        root,
+        &package_map,
+        &go_mod_map,
+        &pending_imports,
+        &mut graph,
+    );
+
+    // Fourth pass: Extract inter-model relationship edges deterministically
+    extract_inter_model_edges(&mut graph, &mut trait_impls);
+
+    Ok(graph)
+}
+
+/// Convenience helper to scan a workspace directory with default options.
+pub fn scan_workspace(root: &Path) -> Result<TopologyGraph, TopologyError> {
+    let options = TopologyOptions {
+        workspace_root: root.to_path_buf(),
+        ..Default::default()
+    };
+    scan_workspace_topology(&options)
+}
+
+fn discover_packages(
+    root: &Path,
+    files: &[PathBuf],
+    package_map: &mut BTreeMap<PathBuf, String>,
+    go_mod_map: &mut BTreeMap<PathBuf, String>,
+    graph: &mut TopologyGraph,
+) {
+    for path in files {
+        let Some(file_name) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        let pkg_dir = path.parent().unwrap_or(root).to_path_buf();
+        let rel_path = path_to_rel_str(root, &pkg_dir);
+
+        if file_name == "Cargo.toml" {
+            if let Ok(content) = fs::read_to_string(path) {
+                if let Some(name) = extract_cargo_pkg_name(&content) {
+                    package_map.insert(pkg_dir, name.clone());
+                    graph.add_node(TopologyNode::new(
+                        format!("crate::{name}"),
+                        name,
+                        NodeType::Package,
+                        rel_path,
+                    ));
+                }
+            }
+        } else if file_name == "package.json" {
+            if let Ok(content) = fs::read_to_string(path) {
+                if let Some(name) = extract_json_pkg_name(&content) {
+                    package_map.insert(pkg_dir, name.clone());
+                    graph.add_node(TopologyNode::new(
+                        format!("npm::{name}"),
+                        name,
+                        NodeType::Package,
+                        rel_path,
+                    ));
+                }
+            }
+        } else if file_name == "go.mod" {
+            if let Ok(content) = fs::read_to_string(path) {
+                if let Some(name) = extract_go_mod_name(&content) {
+                    go_mod_map.insert(pkg_dir, name.clone());
+                    graph.add_node(TopologyNode::new(
+                        format!("go::{name}"),
+                        name,
+                        NodeType::Package,
+                        rel_path,
+                    ));
+                }
+            }
+        }
+    }
+}
+
+fn extract_inter_model_edges(graph: &mut TopologyGraph, trait_impls: &mut [(String, String)]) {
     let mut sorted_node_ids: Vec<String> = graph.nodes.keys().cloned().collect();
     sorted_node_ids.sort();
 
@@ -102,9 +158,7 @@ pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGrap
             NodeType::Struct | NodeType::Class | NodeType::Interface
         ) || node.metadata.get("is_enum").map(|v| v.as_str()) == Some("true")
         {
-            let is_test = node.path.contains("/tests/")
-                || node.path.contains("\\tests\\")
-                || node.path.starts_with("tests/");
+            let is_test = is_test_path(&node.path);
             let is_domain = node
                 .metadata
                 .get("is_domain_model")
@@ -118,18 +172,12 @@ pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGrap
                     .map(|v| v == "true")
                     .unwrap_or(false);
                 let existing_is_test = existing_node
-                    .map(|n| {
-                        n.path.contains("/tests/")
-                            || n.path.contains("\\tests\\")
-                            || n.path.starts_with("tests/")
-                    })
+                    .map(|n| is_test_path(&n.path))
                     .unwrap_or(false);
 
-                // If existing is already a domain model and current is not, retain existing
                 if existing_is_domain && !is_domain {
                     continue;
                 }
-                // If existing is production and current is a test mock, retain existing
                 if !existing_is_test && is_test {
                     continue;
                 }
@@ -141,10 +189,14 @@ pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGrap
 
     let mut inter_model_edges = Vec::new();
     trait_impls.sort();
-    trait_impls.dedup();
 
-    // Trait implementation realization edges
-    for (target_name, trait_name) in &trait_impls {
+    let mut prev: Option<&(String, String)> = None;
+    for pair in trait_impls.iter() {
+        if prev == Some(pair) {
+            continue;
+        }
+        prev = Some(pair);
+        let (target_name, trait_name) = pair;
         if let (Some(from_id), Some(to_id)) =
             (domain_types.get(target_name), domain_types.get(trait_name))
         {
@@ -162,11 +214,10 @@ pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGrap
                         .insert("is_domain_model".to_string(), "true".to_string());
                 }
             }
-
-            let edge = TopologyEdge::new(from_id, to_id, EdgeType::Implements);
-            inter_model_edges.push(edge);
+            inter_model_edges.push(TopologyEdge::new(from_id, to_id, EdgeType::Implements));
         }
     }
+
     for from_id in &sorted_node_ids {
         let Some(node) = graph.nodes.get(from_id) else {
             continue;
@@ -176,15 +227,13 @@ pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGrap
                 if let Some((field_name, field_type)) = field.split_once(':') {
                     let field_name = field_name.trim();
                     let field_type = field_type.trim();
-
-                    let type_idents = extract_type_identifiers(field_type);
-                    for ident in type_idents {
+                    for ident in extract_type_identifiers(field_type) {
                         if ident != node.name {
                             if let Some(target_id) = domain_types.get(&ident) {
-                                let edge =
+                                inter_model_edges.push(
                                     TopologyEdge::new(from_id, target_id, EdgeType::DependsOn)
-                                        .with_metadata("field_name", field_name);
-                                inter_model_edges.push(edge);
+                                        .with_metadata("field_name", field_name),
+                                );
                             }
                         }
                     }
@@ -196,17 +245,10 @@ pub fn scan_workspace_topology(options: &TopologyOptions) -> Result<TopologyGrap
     for edge in inter_model_edges {
         graph.add_edge(edge);
     }
-
-    Ok(graph)
 }
 
-/// Convenience helper to scan a workspace directory with default options.
-pub fn scan_workspace(root: &Path) -> Result<TopologyGraph, TopologyError> {
-    let options = TopologyOptions {
-        workspace_root: root.to_path_buf(),
-        ..Default::default()
-    };
-    scan_workspace_topology(&options)
+fn is_test_path(path: &str) -> bool {
+    path.contains("/tests/") || path.contains("\\tests\\") || path.starts_with("tests/")
 }
 
 fn collect_files(
@@ -220,24 +262,22 @@ fn collect_files(
         Err(_) => return Ok(()),
     };
 
+    let depth = current
+        .strip_prefix(root)
+        .map(|p| p.components().count())
+        .unwrap_or(0);
+    if let Some(max_depth) = options.max_depth {
+        if depth > max_depth {
+            return Ok(());
+        }
+    }
+
     for entry in entries.flatten() {
         let path = entry.path();
-        let name = entry.file_name();
-        let name_str = name.to_str().unwrap_or("");
-
-        if options.exclude_dirs.iter().any(|d| d == name_str) {
-            continue;
-        }
-
+        let file_name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
         if path.is_dir() {
-            if let Some(max_depth) = options.max_depth {
-                let depth = path
-                    .strip_prefix(root)
-                    .map(|p| p.components().count())
-                    .unwrap_or(0);
-                if depth > max_depth {
-                    continue;
-                }
+            if options.exclude_dirs.iter().any(|ex| ex == file_name) {
+                continue;
             }
             collect_files(root, &path, options, out)?;
         } else if path.is_file() {
@@ -248,38 +288,33 @@ fn collect_files(
     Ok(())
 }
 
-fn path_to_rel_str(root: &Path, path: &Path) -> String {
-    path.strip_prefix(root)
-        .unwrap_or(path)
-        .to_string_lossy()
-        .replace('\\', "/")
-}
-
-fn find_enclosing_package<'a>(
-    file_path: &Path,
-    package_map: &'a BTreeMap<PathBuf, String>,
-) -> Option<&'a String> {
-    let mut curr = file_path.parent();
-    while let Some(dir) = curr {
-        if let Some(pkg) = package_map.get(dir) {
-            return Some(pkg);
-        }
-        curr = dir.parent();
-    }
-    None
-}
-
 fn extract_cargo_pkg_name(content: &str) -> Option<String> {
     let mut in_package = false;
     for line in content.lines() {
         let trimmed = line.trim();
+        if trimmed == "[package]" {
+            in_package = true;
+            continue;
+        }
         if trimmed.starts_with('[') {
-            in_package = trimmed == "[package]";
+            in_package = false;
             continue;
         }
         if in_package && trimmed.starts_with("name") {
             if let Some((_, val)) = trimmed.split_once('=') {
-                let clean = val.trim().trim_matches('"').trim_matches('\'').trim();
+                return Some(val.trim().trim_matches('"').trim_matches('\'').to_string());
+            }
+        }
+    }
+    None
+}
+
+fn extract_json_pkg_name(content: &str) -> Option<String> {
+    for line in content.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("\"name\"") {
+            if let Some((_, val)) = trimmed.split_once(':') {
+                let clean = val.trim().trim_end_matches(',').trim().trim_matches('"');
                 if !clean.is_empty() {
                     return Some(clean.to_string());
                 }
@@ -289,472 +324,21 @@ fn extract_cargo_pkg_name(content: &str) -> Option<String> {
     None
 }
 
-fn extract_json_pkg_name(content: &str) -> Option<String> {
-    if let Ok(val) = serde_json::from_str::<serde_json::Value>(content) {
-        if let Some(name) = val.get("name").and_then(|n| n.as_str()) {
-            return Some(name.to_string());
+fn extract_go_mod_name(content: &str) -> Option<String> {
+    for line in content.lines() {
+        if let Some(rest) = line.trim().strip_prefix("module ") {
+            let name = rest.trim();
+            if !name.is_empty() {
+                return Some(name.to_string());
+            }
         }
     }
     None
 }
 
-// ----------------------------------------------------------------------------
-// Rust Parser
-// ----------------------------------------------------------------------------
-
-fn parse_rust_file(
-    root: &Path,
-    file_path: &Path,
-    package_map: &BTreeMap<PathBuf, String>,
-    options: &TopologyOptions,
-    graph: &mut TopologyGraph,
-    trait_impls: &mut Vec<(String, String)>,
-) -> Result<(), TopologyError> {
-    let default_pkg = "crate".to_string();
-    let pkg_name = find_enclosing_package(file_path, package_map).unwrap_or(&default_pkg);
-
-    let stem = file_path
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or("mod");
-    let rel_path = path_to_rel_str(root, file_path);
-
-    let node_id = format!("{pkg_name}::{stem}");
-    let node = TopologyNode::new(&node_id, stem, NodeType::Module, &rel_path)
-        .with_metadata("language", "rust");
-    graph.add_node(node);
-
-    let content = match fs::read_to_string(file_path) {
-        Ok(c) => c,
-        Err(_) => return Ok(()),
-    };
-
-    let is_domain_file = rel_path.ends_with("models.rs")
-        || rel_path.contains("/models/")
-        || rel_path.contains("\\models\\");
-
-    let lines: Vec<&str> = content.lines().collect();
-    let mut i = 0;
-    while i < lines.len() {
-        let trimmed = lines[i].trim();
-
-        // mod foo;
-        if (trimmed.starts_with("mod ") || trimmed.starts_with("pub mod "))
-            && trimmed.ends_with(';')
-        {
-            let part = trimmed
-                .strip_prefix("pub mod ")
-                .or_else(|| trimmed.strip_prefix("mod "))
-                .unwrap_or("")
-                .trim_end_matches(';')
-                .trim();
-            if !part.is_empty() {
-                let target_id = format!("{pkg_name}::{part}");
-                graph.add_edge(TopologyEdge::new(&node_id, &target_id, EdgeType::Imports));
-            }
-        }
-
-        // use crate::foo::bar; or use foo::bar;
-        if trimmed.starts_with("use ") && trimmed.ends_with(';') {
-            let part = trimmed
-                .strip_prefix("use ")
-                .unwrap_or("")
-                .trim_end_matches(';')
-                .trim();
-            if let Some(stripped) = part.strip_prefix("crate::") {
-                let target_mod = stripped.split("::").next().unwrap_or("");
-                if !target_mod.is_empty() {
-                    let target_id = format!("{pkg_name}::{target_mod}");
-                    graph.add_edge(TopologyEdge::new(&node_id, &target_id, EdgeType::Imports));
-                }
-            }
-        }
-
-        // Symbol detection
-        if options.detect_symbols {
-            if trimmed.starts_with("fn ")
-                || trimmed.starts_with("pub fn ")
-                || trimmed.starts_with("pub(crate) fn ")
-            {
-                let name = extract_identifier_after_keyword(trimmed, "fn ");
-                if let Some(fn_name) = name {
-                    let sym_id = format!("{node_id}::{fn_name}");
-                    let sym_node =
-                        TopologyNode::new(&sym_id, &fn_name, NodeType::Function, &rel_path);
-                    graph.add_node(sym_node);
-                    graph.add_edge(TopologyEdge::new(&node_id, &sym_id, EdgeType::Defines));
-                }
-            } else if (trimmed.starts_with("struct ")
-                || trimmed.starts_with("pub struct ")
-                || trimmed.starts_with("pub(crate) struct ")
-                || trimmed.starts_with("pub(super) struct "))
-                && !trimmed.contains("fn ")
-            {
-                let name = extract_identifier_after_keyword(trimmed, "struct ");
-                if let Some(st_name) = name {
-                    let mut fields = Vec::new();
-                    if !trimmed.ends_with(';') || trimmed.contains('{') {
-                        let (body, next_idx) = extract_brace_body(&lines, i);
-                        fields = parse_struct_fields(&body);
-                        i = next_idx;
-                    }
-
-                    let sym_id = format!("{node_id}::{st_name}");
-                    let mut sym_node =
-                        TopologyNode::new(&sym_id, &st_name, NodeType::Struct, &rel_path);
-                    if is_domain_file {
-                        sym_node
-                            .metadata
-                            .insert("is_domain_model".to_string(), "true".to_string());
-                    }
-                    if !fields.is_empty() {
-                        sym_node
-                            .metadata
-                            .insert("fields".to_string(), fields.join(","));
-                    }
-                    graph.add_node(sym_node);
-                    graph.add_edge(TopologyEdge::new(&node_id, &sym_id, EdgeType::Defines));
-                }
-            } else if (trimmed.starts_with("enum ")
-                || trimmed.starts_with("pub enum ")
-                || trimmed.starts_with("pub(crate) enum ")
-                || trimmed.starts_with("pub(super) enum "))
-                && !trimmed.contains("fn ")
-            {
-                let name = extract_identifier_after_keyword(trimmed, "enum ");
-                if let Some(en_name) = name {
-                    let mut variants = Vec::new();
-                    if !trimmed.ends_with(';') || trimmed.contains('{') {
-                        let (body, next_idx) = extract_brace_body(&lines, i);
-                        variants = parse_enum_variants(&body);
-                        i = next_idx;
-                    }
-
-                    let sym_id = format!("{node_id}::{en_name}");
-                    let mut sym_node =
-                        TopologyNode::new(&sym_id, &en_name, NodeType::Struct, &rel_path)
-                            .with_metadata("is_enum", "true");
-                    if is_domain_file {
-                        sym_node
-                            .metadata
-                            .insert("is_domain_model".to_string(), "true".to_string());
-                    }
-                    if !variants.is_empty() {
-                        sym_node
-                            .metadata
-                            .insert("variants".to_string(), variants.join(","));
-                    }
-                    graph.add_node(sym_node);
-                    graph.add_edge(TopologyEdge::new(&node_id, &sym_id, EdgeType::Defines));
-                }
-            } else if (trimmed.starts_with("trait ")
-                || trimmed.starts_with("pub trait ")
-                || trimmed.starts_with("pub(crate) trait ")
-                || trimmed.starts_with("pub(super) trait "))
-                && !trimmed.contains("fn ")
-            {
-                let name = extract_identifier_after_keyword(trimmed, "trait ");
-                if let Some(tr_name) = name {
-                    let sym_id = format!("{node_id}::{tr_name}");
-                    let mut sym_node =
-                        TopologyNode::new(&sym_id, &tr_name, NodeType::Interface, &rel_path);
-                    if is_domain_file {
-                        sym_node
-                            .metadata
-                            .insert("is_domain_model".to_string(), "true".to_string());
-                    }
-                    graph.add_node(sym_node);
-                    graph.add_edge(TopologyEdge::new(&node_id, &sym_id, EdgeType::Defines));
-                }
-            } else if trimmed.starts_with("impl ") && trimmed.contains(" for ") {
-                let after_impl = trimmed.strip_prefix("impl").unwrap_or("").trim();
-                let without_generics = if after_impl.starts_with('<') {
-                    if let Some((_, rest)) = after_impl.split_once('>') {
-                        rest.trim()
-                    } else {
-                        after_impl
-                    }
-                } else {
-                    after_impl
-                };
-                if let Some((raw_trait, raw_target)) = without_generics.split_once(" for ") {
-                    let trait_name = raw_trait
-                        .split(['<', ' '])
-                        .next()
-                        .unwrap_or(raw_trait)
-                        .trim();
-                    let target_name = raw_target
-                        .split(['<', '{', ' '])
-                        .next()
-                        .unwrap_or(raw_target)
-                        .trim();
-                    if !trait_name.is_empty() && !target_name.is_empty() {
-                        trait_impls.push((target_name.to_string(), trait_name.to_string()));
-                    }
-                }
-            }
-        }
-
-        i += 1;
-    }
-
-    Ok(())
-}
-
-// ----------------------------------------------------------------------------
-// TypeScript / JavaScript Parser
-// ----------------------------------------------------------------------------
-
-fn parse_ts_file(
-    root: &Path,
-    file_path: &Path,
-    package_map: &BTreeMap<PathBuf, String>,
-    options: &TopologyOptions,
-    graph: &mut TopologyGraph,
-) -> Result<(), TopologyError> {
-    let default_pkg = "web".to_string();
-    let pkg_name = find_enclosing_package(file_path, package_map).unwrap_or(&default_pkg);
-
-    let stem = file_path
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or("index");
-    let rel_path = path_to_rel_str(root, file_path);
-
-    let node_id = format!("{pkg_name}::{stem}");
-    let node = TopologyNode::new(&node_id, stem, NodeType::Module, &rel_path)
-        .with_metadata("language", "typescript");
-    graph.add_node(node);
-
-    let content = match fs::read_to_string(file_path) {
-        Ok(c) => c,
-        Err(_) => return Ok(()),
-    };
-
-    for line in content.lines() {
-        let trimmed = line.trim();
-
-        // import ... from "./foo" or from './foo'
-        if trimmed.starts_with("import ") && trimmed.contains("from ") {
-            if let Some((_, from_part)) = trimmed.split_once("from ") {
-                let import_target = from_part
-                    .trim_matches(';')
-                    .trim()
-                    .trim_matches('"')
-                    .trim_matches('\'')
-                    .trim();
-                let clean_target = import_target
-                    .strip_prefix("./")
-                    .or_else(|| import_target.strip_prefix("../"))
-                    .unwrap_or(import_target);
-                let target_stem = clean_target.split('/').next_back().unwrap_or(clean_target);
-                let target_id = format!("{pkg_name}::{target_stem}");
-                graph.add_edge(TopologyEdge::new(&node_id, &target_id, EdgeType::Imports));
-            }
-        }
-
-        if options.detect_symbols
-            && (trimmed.starts_with("function ") || trimmed.starts_with("export function "))
-        {
-            let name = extract_identifier_after_keyword(trimmed, "function ");
-            if let Some(fn_name) = name {
-                let sym_id = format!("{node_id}::{fn_name}");
-                let sym_node = TopologyNode::new(&sym_id, &fn_name, NodeType::Function, &rel_path);
-                graph.add_node(sym_node);
-                graph.add_edge(TopologyEdge::new(&node_id, &sym_id, EdgeType::Defines));
-            }
-        }
-    }
-
-    Ok(())
-}
-
-// ----------------------------------------------------------------------------
-// Python Parser
-// ----------------------------------------------------------------------------
-
-fn parse_python_file(
-    root: &Path,
-    file_path: &Path,
-    options: &TopologyOptions,
-    graph: &mut TopologyGraph,
-) -> Result<(), TopologyError> {
-    let stem = file_path
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or("module");
-    let rel_path = path_to_rel_str(root, file_path);
-
-    // Python module ID based on relative path parts e.g. "backend.app.server"
-    let module_id = rel_path.trim_end_matches(".py").replace('/', ".");
-
-    let node = TopologyNode::new(&module_id, stem, NodeType::Module, &rel_path)
-        .with_metadata("language", "python");
-    graph.add_node(node);
-
-    let content = match fs::read_to_string(file_path) {
-        Ok(c) => c,
-        Err(_) => return Ok(()),
-    };
-
-    for line in content.lines() {
-        let trimmed = line.trim();
-
-        // from app.auth import verify_token
-        if trimmed.starts_with("from ") && trimmed.contains("import ") {
-            if let Some(from_part) = trimmed.strip_prefix("from ") {
-                if let Some((mod_name, _)) = from_part.split_once(" import ") {
-                    let target_id = mod_name.trim();
-                    graph.add_edge(TopologyEdge::new(&module_id, target_id, EdgeType::Imports));
-                }
-            }
-        } else if trimmed.starts_with("import ") {
-            let mod_part = trimmed.strip_prefix("import ").unwrap_or("").trim();
-            for single_mod in mod_part.split(',') {
-                let target_mod = single_mod.split_whitespace().next().unwrap_or("");
-                if !target_mod.is_empty() {
-                    graph.add_edge(TopologyEdge::new(&module_id, target_mod, EdgeType::Imports));
-                }
-            }
-        }
-
-        if options.detect_symbols && trimmed.starts_with("def ") {
-            let name = extract_identifier_after_keyword(trimmed, "def ");
-            if let Some(fn_name) = name {
-                let sym_id = format!("{module_id}::{fn_name}");
-                let sym_node = TopologyNode::new(&sym_id, &fn_name, NodeType::Function, &rel_path);
-                graph.add_node(sym_node);
-                graph.add_edge(TopologyEdge::new(&module_id, &sym_id, EdgeType::Defines));
-            }
-        }
-    }
-
-    Ok(())
-}
-
-// ----------------------------------------------------------------------------
-// Go Parser
-// ----------------------------------------------------------------------------
-
-fn parse_go_file(
-    root: &Path,
-    file_path: &Path,
-    options: &TopologyOptions,
-    graph: &mut TopologyGraph,
-) -> Result<(), TopologyError> {
-    let stem = file_path
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or("main");
-    let rel_path = path_to_rel_str(root, file_path);
-
-    let parent_dir_name = file_path
-        .parent()
-        .and_then(|p| p.file_name())
-        .and_then(|n| n.to_str())
-        .unwrap_or("pkg");
-
-    let node_id = format!("{parent_dir_name}::{stem}");
-    let node = TopologyNode::new(&node_id, stem, NodeType::Module, &rel_path)
-        .with_metadata("language", "go");
-    graph.add_node(node);
-
-    let content = match fs::read_to_string(file_path) {
-        Ok(c) => c,
-        Err(_) => return Ok(()),
-    };
-
-    for line in content.lines() {
-        let trimmed = line.trim();
-
-        if trimmed.starts_with("import ") && trimmed.contains('"') {
-            let target = trimmed.trim_matches('"').trim();
-            graph.add_edge(TopologyEdge::new(&node_id, target, EdgeType::Imports));
-        }
-
-        if options.detect_symbols && trimmed.starts_with("func ") {
-            let name = extract_identifier_after_keyword(trimmed, "func ");
-            if let Some(fn_name) = name {
-                let sym_id = format!("{node_id}::{fn_name}");
-                let sym_node = TopologyNode::new(&sym_id, &fn_name, NodeType::Function, &rel_path);
-                graph.add_node(sym_node);
-                graph.add_edge(TopologyEdge::new(&node_id, &sym_id, EdgeType::Defines));
-            }
-        }
-    }
-
-    Ok(())
-}
-
-fn parse_java_file(
-    root: &Path,
-    file_path: &Path,
-    options: &TopologyOptions,
-    graph: &mut TopologyGraph,
-) -> Result<(), TopologyError> {
-    let rel_path = path_to_rel_str(root, file_path);
-    let node_id = format!("java::{rel_path}");
-    let file_name = file_path
-        .file_name()
-        .and_then(|n| n.to_str())
-        .unwrap_or(&rel_path)
-        .to_string();
-
-    graph.add_node(
-        TopologyNode::new(&node_id, file_name, NodeType::File, &rel_path)
-            .with_metadata("lang", "java"),
-    );
-
-    let content = match fs::read_to_string(file_path) {
-        Ok(c) => c,
-        Err(_) => return Ok(()),
-    };
-
-    for line in content.lines() {
-        let trimmed = line.trim();
-        if let Some(rest) = trimmed.strip_prefix("import ") {
-            let target = rest
-                .strip_prefix("static ")
-                .unwrap_or(rest)
-                .trim_end_matches(';')
-                .trim();
-            if !target.is_empty() {
-                graph.add_edge(TopologyEdge::new(&node_id, target, EdgeType::Imports));
-            }
-        }
-        if options.detect_symbols && (trimmed.contains("class ") || trimmed.contains("interface "))
-        {
-            let kw = if trimmed.contains("interface ") {
-                "interface "
-            } else {
-                "class "
-            };
-            if let Some(cls_name) = extract_identifier_after_keyword(trimmed, kw) {
-                let sym_id = format!("{node_id}::{cls_name}");
-                let ntype = if kw == "interface " {
-                    NodeType::Interface
-                } else {
-                    NodeType::Class
-                };
-                graph.add_node(TopologyNode::new(&sym_id, &cls_name, ntype, &rel_path));
-                graph.add_edge(TopologyEdge::new(&node_id, &sym_id, EdgeType::Defines));
-            }
-        }
-    }
-
-    Ok(())
-}
-
-fn extract_identifier_after_keyword(line: &str, keyword: &str) -> Option<String> {
-    let remainder = line.split(keyword).nth(1)?;
-    let clean = remainder.trim_start();
-    let ident: String = clean
-        .chars()
-        .take_while(|c| c.is_alphanumeric() || *c == '_')
-        .collect();
-    if ident.is_empty() {
-        None
-    } else {
-        Some(ident)
-    }
+fn path_to_rel_str(root: &Path, path: &Path) -> String {
+    path.strip_prefix(root)
+        .unwrap_or(path)
+        .to_string_lossy()
+        .replace('\\', "/")
 }

@@ -1,9 +1,76 @@
-//! Graph traversal algorithms: BFS, DFS blast radius, and shortest path.
+//! Graph traversal algorithms: target resolution, BFS, DFS blast radius, and shortest path.
 //!
 //! Sub-3ms cold start, zero tokens, zero background daemons.
 
-use super::models::{BlastRadiusReport, Direction, TopologyError, TopologyGraph};
-use std::collections::{HashSet, VecDeque};
+use super::models::{BlastRadiusReport, Direction, NodeType, TopologyError, TopologyGraph};
+use std::collections::{BTreeSet, HashSet, VecDeque};
+
+/// Resolves a node ID, relative file path, directory prefix, or legacy/module alias to node IDs.
+pub fn resolve_target_nodes(graph: &TopologyGraph, target: &str) -> Vec<String> {
+    let trimmed = target.trim();
+    if trimmed.is_empty() {
+        return Vec::new();
+    }
+
+    // Fast path: exact node ID match (O(1))
+    if graph.nodes.contains_key(trimmed) {
+        return vec![trimmed.to_string()];
+    }
+
+    let norm = trimmed
+        .replace('\\', "/")
+        .trim_start_matches("./")
+        .trim_end_matches('/')
+        .to_string();
+
+    if graph.nodes.contains_key(&norm) {
+        return vec![norm];
+    }
+
+    // Exact relative file path match among module/file nodes
+    let mut exact_paths: Vec<String> = graph
+        .nodes
+        .iter()
+        .filter(|(_, n)| {
+            matches!(n.node_type, NodeType::Module | NodeType::File)
+                && n.path.replace('\\', "/") == norm
+        })
+        .map(|(id, _)| id.clone())
+        .collect();
+    if !exact_paths.is_empty() {
+        exact_paths.sort();
+        return exact_paths;
+    }
+
+    // Directory prefix match among module/file nodes
+    let dir_prefix = format!("{norm}/");
+    let mut dir_nodes: Vec<String> = graph
+        .nodes
+        .iter()
+        .filter(|(_, n)| {
+            matches!(n.node_type, NodeType::Module | NodeType::File)
+                && n.path.replace('\\', "/").starts_with(&dir_prefix)
+        })
+        .map(|(id, _)| id.clone())
+        .collect();
+    if !dir_nodes.is_empty() {
+        dir_nodes.sort();
+        return dir_nodes;
+    }
+
+    // Alias match via legacy_id or module_path metadata (e.g. `toy::lib`, `demo::features::alpha`)
+    let mut aliases: Vec<String> = graph
+        .nodes
+        .iter()
+        .filter(|(_, n)| {
+            n.metadata.get("legacy_id").map(String::as_str) == Some(trimmed)
+                || n.metadata.get("module_path").map(String::as_str) == Some(trimmed)
+        })
+        .map(|(id, _)| id.clone())
+        .collect();
+    aliases.sort();
+    aliases
+}
 
 /// Finds all neighbors for a specified node along incoming, outgoing, or both edge directions.
 pub fn find_neighbors(
@@ -42,31 +109,38 @@ pub fn find_neighbors(
     Ok(neighbors)
 }
 
-/// Finds the shortest directed path between two nodes in the topology graph via BFS.
+/// Finds the shortest directed path between two nodes (or path/alias targets) via BFS.
 pub fn find_shortest_path(
     graph: &TopologyGraph,
     from: &str,
     to: &str,
 ) -> Result<Option<Vec<String>>, TopologyError> {
-    if !graph.nodes.contains_key(from) || !graph.nodes.contains_key(to) {
+    let from_nodes = resolve_target_nodes(graph, from);
+    let to_nodes: BTreeSet<String> = resolve_target_nodes(graph, to).into_iter().collect();
+    if from_nodes.is_empty() || to_nodes.is_empty() {
         return Ok(None);
     }
 
-    if from == to {
-        return Ok(Some(vec![from.to_string()]));
+    for f in &from_nodes {
+        if to_nodes.contains(f) {
+            return Ok(Some(vec![f.clone()]));
+        }
     }
 
     let mut queue = VecDeque::new();
     let mut visited = HashSet::new();
 
-    queue.push_back((from.to_string(), vec![from.to_string()]));
-    visited.insert(from.to_string());
+    for f in from_nodes {
+        if visited.insert(f.clone()) {
+            queue.push_back((f.clone(), vec![f]));
+        }
+    }
 
     while let Some((curr, path)) = queue.pop_front() {
         for edge in &graph.edges {
             if edge.from == curr {
                 let next = &edge.to;
-                if next == to {
+                if to_nodes.contains(next) {
                     let mut final_path = path.clone();
                     final_path.push(next.clone());
                     return Ok(Some(final_path));
@@ -84,20 +158,25 @@ pub fn find_shortest_path(
     Ok(None)
 }
 
-/// Calculates the downstream blast radius and affected dependents for a target node.
+/// Calculates the downstream blast radius and affected dependents for a node, file, or directory.
 pub fn calculate_blast_radius(
     graph: &TopologyGraph,
     target: &str,
     max_depth: Option<usize>,
 ) -> Result<BlastRadiusReport, TopologyError> {
-    if !graph.nodes.contains_key(target) {
+    let seeds = resolve_target_nodes(graph, target);
+    if seeds.is_empty() {
         return Err(TopologyError::NodeNotFound(target.to_string()));
     }
 
     let mut visited = HashSet::new();
-    visited.insert(target.to_string());
+    let mut current_frontier = Vec::new();
+    for seed in seeds {
+        if visited.insert(seed.clone()) {
+            current_frontier.push(seed);
+        }
+    }
 
-    let mut current_frontier = vec![target.to_string()];
     let mut direct_dependents = Vec::new();
     let mut indirect_dependents = Vec::new();
     let mut affected_nodes = Vec::new();
@@ -115,7 +194,6 @@ pub fn calculate_blast_radius(
         let mut next_frontier = Vec::new();
 
         for curr in &current_frontier {
-            // Find all nodes that depend on curr (i.e. edge.to == curr)
             for edge in &graph.edges {
                 if edge.to == *curr {
                     let dependent = &edge.from;
@@ -138,6 +216,9 @@ pub fn calculate_blast_radius(
         current_frontier = next_frontier;
     }
 
+    affected_nodes.sort();
+    direct_dependents.sort();
+    indirect_dependents.sort();
     let total_affected_count = affected_nodes.len();
 
     Ok(BlastRadiusReport {
@@ -156,15 +237,16 @@ pub fn render_ascii_topology(
     root: Option<&str>,
 ) -> Result<String, TopologyError> {
     let mut output = String::new();
-    let roots: Vec<&str> = match root {
+    let roots: Vec<String> = match root {
         Some(r) => {
-            if !graph.nodes.contains_key(r) {
+            let resolved = resolve_target_nodes(graph, r);
+            if resolved.is_empty() {
                 return Err(TopologyError::NodeNotFound(r.to_string()));
             }
-            vec![r]
+            resolved
         }
         None => {
-            let mut candidates: Vec<&str> = graph.nodes.keys().map(|s| s.as_str()).collect();
+            let mut candidates: Vec<String> = graph.nodes.keys().cloned().collect();
             candidates.sort();
             candidates
         }

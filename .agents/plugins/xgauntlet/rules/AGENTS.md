@@ -141,6 +141,14 @@ SPEC / DISCOVER -> (Human Approval) -> [RED -> GREEN -> REFACTOR (Autonomous)] -
 
 ---
 
+## 🧭 Token-Effektiv Kodebase-Navigation (`xgauntlet topology`)
+Før du indlæser store filer (`>300` linjer) eller udfører tværgående søgning/refaktorering, brug de deterministiske Zero-Daemon navigationskommandoer til at indsnævre præcise linjeintervaller og afhængigheder:
+- `xgauntlet topology outline <sti-eller-mappe>`: Kompakt, linjesorteret indholdsfortegnelse over symboler med `L<start>-<end>`.
+- `xgauntlet topology find <symbol>`: Finder alle definitioner med linjeintervaller samt interne filer, der importerer/refererer til symbolet.
+- `xgauntlet topology blast-radius <sti-eller-mappe>`: Viser alle downstream-filer der påvirkes af ændringer i en fil eller feature-mappe.
+
+---
+
 ## 🔒 Lokal TDD Phase Checkpoint Protokol
 For at sikre sporbarhed, atomiske tilbagerulningspunkter og beskytte mod context rot, skal agenten udføre lokale checkpoints via `xgauntlet checkpoint --phase <fase>` (køres med `BypassSandbox: true`, da den skriver til `.git/index.lock` og automatisk resolver den aktive opgave og udfører standardiseret git commit):
 - `SPEC`: `xgauntlet checkpoint --phase spec` (genererer `task(<id>): initialize task specification and criteria`)

@@ -97,11 +97,7 @@ fn build_polyglot_fixture(ws: &Path) {
         "src/features/alpha/models.rs",
         "use std::fmt;\n\npub trait Scorable {\n    fn score(&self) -> u32;\n}\n\npub struct AlphaModel {\n    pub name: String,\n}\n\npub enum AlphaState {\n    Idle,\n    Active,\n}\n\nimpl Scorable for AlphaModel {\n    fn score(&self) -> u32 {\n        42\n    }\n}\n\nimpl fmt::Display for AlphaModel {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(f, \"{}\", self.name)\n    }\n}\n\nimpl fmt::Display for AlphaState {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(f, \"state\")\n    }\n}\n\npub fn compute_score(model: &AlphaModel) -> u32 {\n    model.name.len() as u32\n}\n",
     );
-    write_file(
-        ws,
-        "src/features/beta/mod.rs",
-        "pub mod models;\n",
-    );
+    write_file(ws, "src/features/beta/mod.rs", "pub mod models;\n");
     write_file(
         ws,
         "src/features/beta/models.rs",
@@ -160,11 +156,7 @@ fn build_polyglot_fixture(ws: &Path) {
     );
 
     // --- Go ---
-    write_file(
-        ws,
-        "goapp/go.mod",
-        "module example.com/goapp\n\ngo 1.22\n",
-    );
+    write_file(ws, "goapp/go.mod", "module example.com/goapp\n\ngo 1.22\n");
     write_file(
         ws,
         "goapp/pkg_a/handler.go",
@@ -282,7 +274,10 @@ fn test_ac2_polyglot_import_resolution_and_path_blast_radius() {
     assert!(has_import("py/pkg_a/__init__.py", "py/pkg_a/models.py"));
     assert!(has_import("py/pkg_b/models.py", "py/pkg_a/models.py"));
     // Go module import
-    assert!(has_import("goapp/pkg_b/handler.go", "goapp/pkg_a/handler.go"));
+    assert!(has_import(
+        "goapp/pkg_b/handler.go",
+        "goapp/pkg_a/handler.go"
+    ));
     // Java internal package import
     assert!(has_import(
         "java/src/com/acme/b/Service.java",
@@ -346,8 +341,8 @@ fn test_ac3_line_spans_signatures_and_duplicate_methods_all_five_languages() {
 
     let compute = find_in("src/features/alpha/models.rs", "compute_score");
     assert_eq!(compute.len(), 1);
-    assert_eq!(compute[0].start_line, Some(33));
-    assert_eq!(compute[0].end_line, Some(35));
+    assert_eq!(compute[0].start_line, Some(34));
+    assert_eq!(compute[0].end_line, Some(36));
 
     // TypeScript interface, class, arrow function
     let make_item = find_in("web/src/a/index.ts", "makeItem");
@@ -389,7 +384,9 @@ fn test_ac3_line_spans_signatures_and_duplicate_methods_all_five_languages() {
     // Java interface, class, method
     let java_greet = find_in("java/src/com/acme/a/Service.java", "greet");
     assert!(!java_greet.is_empty());
-    assert!(java_greet.iter().any(|n| n.start_line == Some(8) && n.end_line == Some(10)));
+    assert!(java_greet
+        .iter()
+        .any(|n| n.start_line == Some(8) && n.end_line == Some(10)));
 }
 
 #[test]
@@ -465,7 +462,12 @@ fn test_ac4_find_outline_api_and_cli_commands() {
     assert!(find_json.contains("src/features/beta/models.rs"));
 
     let outline_cli = Command::new(&bin)
-        .args(["topology", "outline", "src/features/alpha/models.rs", "--workspace"])
+        .args([
+            "topology",
+            "outline",
+            "src/features/alpha/models.rs",
+            "--workspace",
+        ])
         .arg(ws)
         .output()
         .expect("run topology outline");
@@ -476,10 +478,15 @@ fn test_ac4_find_outline_api_and_cli_commands() {
     );
     let outline_txt = String::from_utf8_lossy(&outline_cli.stdout);
     assert!(outline_txt.contains("AlphaModel"));
-    assert!(outline_txt.contains("L33-35"));
+    assert!(outline_txt.contains("L34-36"));
 
     let blast_cli = Command::new(&bin)
-        .args(["topology", "blast-radius", "src/features/alpha", "--workspace"])
+        .args([
+            "topology",
+            "blast-radius",
+            "src/features/alpha",
+            "--workspace",
+        ])
         .arg(ws)
         .arg("--json")
         .output()

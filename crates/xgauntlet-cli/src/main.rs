@@ -566,6 +566,32 @@ enum TopologyCommands {
         #[arg(long)]
         out: Option<std::path::PathBuf>,
     },
+    /// Find symbol definitions with line spans and referencing files
+    Find {
+        /// Symbol name or substring to search for
+        query: String,
+
+        /// Path to repository workspace root
+        #[arg(short, long, default_value = ".")]
+        workspace: std::path::PathBuf,
+
+        /// Output search results in structured JSON format
+        #[arg(long)]
+        json: bool,
+    },
+    /// Print a compact, line-sorted symbol outline for a file or directory
+    Outline {
+        /// Relative file or directory path to outline
+        target: String,
+
+        /// Path to repository workspace root
+        #[arg(short, long, default_value = ".")]
+        workspace: std::path::PathBuf,
+
+        /// Output outline in structured JSON format
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -1792,6 +1818,55 @@ fn dispatch_command(cli: &Cli) -> anyhow::Result<()> {
                 ) {
                     eprintln!("🛑 Topology open error: {err}");
                     std::process::exit(1);
+                }
+            }
+            TopologyCommands::Find {
+                query,
+                workspace,
+                json,
+            } => {
+                let opts = xgauntlet_core::TopologyOptions {
+                    workspace_root: workspace.clone(),
+                    ..Default::default()
+                };
+                match xgauntlet_core::scan_workspace_topology(&opts) {
+                    Ok(graph) => {
+                        let report = xgauntlet_core::find_symbols(&graph, workspace, query);
+                        if *json {
+                            println!("{}", serde_json::to_string_pretty(&report)?);
+                        } else {
+                            print!("{}", xgauntlet_core::render_find_report(&report));
+                        }
+                    }
+                    Err(err) => {
+                        eprintln!("🛑 Topology find error: {err}");
+                        std::process::exit(1);
+                    }
+                }
+            }
+            TopologyCommands::Outline {
+                target,
+                workspace,
+                json,
+            } => {
+                let opts = xgauntlet_core::TopologyOptions {
+                    workspace_root: workspace.clone(),
+                    ..Default::default()
+                };
+                match xgauntlet_core::scan_workspace_topology(&opts)
+                    .and_then(|graph| xgauntlet_core::build_outline(&graph, target))
+                {
+                    Ok(report) => {
+                        if *json {
+                            println!("{}", serde_json::to_string_pretty(&report)?);
+                        } else {
+                            print!("{}", xgauntlet_core::render_outline_report(&report));
+                        }
+                    }
+                    Err(err) => {
+                        eprintln!("🛑 Topology outline error: {err}");
+                        std::process::exit(1);
+                    }
                 }
             }
         },

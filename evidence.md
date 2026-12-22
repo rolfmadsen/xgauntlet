@@ -32,11 +32,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 354 lineage entries (334 older anchored at `7a815a39110b50a5...`; full chain in `verification-report.json`).
+> Showing latest 20 of 355 lineage entries (335 older anchored at `c075185a41011544...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-f9094581` | `TDD Craftsman` | `RED` | `f909458` | `2026-12-22T10:48:23Z` | `VALID` |
 | `sess-004cf91e` | `TDD Craftsman` | `GREEN` | `004cf91` | `2026-12-22T10:49:14Z` | `VALID` |
 | `sess-0bad5090` | `Software Engineer` | `DONE` | `0bad509` | `2026-12-22T10:51:02Z` | `VALID` |
 | `sess-4d766245` | `System Architect` | `SPEC` | `4d76624` | `2026-12-22T10:55:27Z` | `VALID` |
@@ -56,5 +55,19 @@
 | `sess-4e9a8536` | `TDD Craftsman` | `GREEN` | `4e9a853` | `2026-12-22T11:43:32Z` | `VALID` |
 | `sess-1725d3fe` | `Software Engineer` | `DONE` | `1725d3f` | `2026-12-22T11:45:18Z` | `VALID` |
 | `sess-9a274954` | `System Architect` | `SPEC` | `9a27495` | `2026-12-22T14:06:39Z` | `VALID` |
+| `sess-69fd7ec4` | `TDD Craftsman` | `RED` | `69fd7ec` | `2026-12-22T14:07:11Z` | `VALID` |
+
+---
+
+### 🧪 Test Provenance & Born-Green Verification
+
+| Test Identifier | Status | Baseline Failure Digest | Verified At |
+|---|---|---|---|
+| `test_ac1_path_unique_module_ids_across_all_five_languages` | `RedCheckpointVerified` | `04b5ab3130de6c91...` | `2026-12-22T15:07:11+01:00` |
+| `test_ac2_polyglot_import_resolution_and_path_blast_radius` | `RedCheckpointVerified` | `04b5ab3130de6c91...` | `2026-12-22T15:07:11+01:00` |
+| `test_ac3_line_spans_signatures_and_duplicate_methods_all_five_languages` | `RedCheckpointVerified` | `04b5ab3130de6c91...` | `2026-12-22T15:07:11+01:00` |
+| `test_ac4_find_outline_api_and_cli_commands` | `RedCheckpointVerified` | `04b5ab3130de6c91...` | `2026-12-22T15:07:11+01:00` |
+| `test_ac5_agent_rules_and_skills_reference_topology_navigation` | `RedCheckpointVerified` | `04b5ab3130de6c91...` | `2026-12-22T15:07:11+01:00` |
+| `test_ac6_mermaid_export_remains_deterministic_with_relations` | `RedCheckpointVerified` | `04b5ab3130de6c91...` | `2026-12-22T15:07:11+01:00` |
 
 ---
