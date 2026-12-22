@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "127-upgrade-github-actions-to-node24-runtime",
     "task_title": "Task 127: Upgrade GitHub Actions to Node 24 Runtime",
-    "task_digest": "63a71094e554f96a60eecbb1655b17d98c8f78e8deef772c059e24f8f3ca4bf9",
+    "task_digest": "5eee6dec7e773320acd022a73b02da81f25179202747dd264ba43b5145aa7c3b",
     "acceptance_criteria": [
       "**AC1 — RED regressions-tjek:** `cross_platform_ci_parity_test.rs` (`test_github_workflows_avoid_deprecated_node20_actions`) og `packages/cli/test/workflow_billing.test.js` (`AC5`) afviser `actions/checkout@v4`, `actions/setup-node@v4` og `Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0`.",
       "**AC2 — Node 24-native workflow-opgradering:** `ci.yml` og `release.yml` opgraderes til `actions/checkout@v6`, `actions/setup-node@v6` (`node-version: 22`) og SHA-pinned `Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3`, mens `upload-artifact`, `download-artifact`, `attest` og `softprops/action-gh-release` forbliver urørte.",
@@ -16,19 +16,19 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "74880f53c94717eccd90862092d277ff0c2b0b0799217a93a51cdf2ce43c6a70",
+    "source_content_digest": "b0cdde1e16b92e1cfd3621d4e5b2733ac547ba8fff227a5993385d88a05f9101",
     "source_manifest_digest_pre": "bceabf187e4d6835ca40adebd74bb254cd332f051fd17b2e64f319fb06aa5685",
-    "source_manifest_digest_post": "bceabf187e4d6835ca40adebd74bb254cd332f051fd17b2e64f319fb06aa5685",
+    "source_manifest_digest_post": "e59bc1583302c6d60f6947bda44a7cea2a2970b762d3b01ee0eaba90ea16a23a",
     "config_digest": "20e5440f5cdcb20ecc58c72b0b45d7f4fde408e4284f7e7f75e4340d88ba57fb",
-    "task_digest": "63a71094e554f96a60eecbb1655b17d98c8f78e8deef772c059e24f8f3ca4bf9",
+    "task_digest": "5eee6dec7e773320acd022a73b02da81f25179202747dd264ba43b5145aa7c3b",
     "policy_digest": "9f1365b07ac7e4d34c02ca611476e083ae23a8123191f425a1e48dc85b29e7c1",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 395,
     "vcs": {
       "type": "git",
-      "head": "a0e5ac4",
-      "commit": "a0e5ac4",
-      "is_dirty": true
+      "head": "6189932",
+      "commit": "6189932",
+      "is_dirty": false
     }
   },
   "execution_metadata": {
@@ -2872,6 +2872,14 @@
         "commit_oid": "a0e5ac45c8678d27a28eb88aef466d0270326f8e",
         "timestamp": "2026-12-22T11:22:59Z",
         "digest": "cb94d6b5ff0ad887d224f298480078777b7154a4690b244cd757d87eb66334e5"
+      },
+      {
+        "session_nonce": "sess-6189932b",
+        "role": "Software Engineer",
+        "phase": "DONE",
+        "commit_oid": "6189932b2477816ae85f8af920fba22a6c2ffd72",
+        "timestamp": "2026-12-22T11:24:50Z",
+        "digest": "2a4da29369a4953aea18313002ca22cf2543b9a502715b012dd002a7c45b8270"
       }
     ]
   },
@@ -2882,7 +2890,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127-upgrade-github-actions-to-node24-runtime"
+      "task_id": "127"
     },
     {
       "test_identifier": "test_macos_style_symlinked_temp_and_workspace_parity",
@@ -2890,7 +2898,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127-upgrade-github-actions-to-node24-runtime"
+      "task_id": "127"
     },
     {
       "test_identifier": "test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env",
@@ -2898,7 +2906,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127-upgrade-github-actions-to-node24-runtime"
+      "task_id": "127"
     },
     {
       "test_identifier": "test_no_unguarded_top_level_imports_in_platform_gated_tests",
@@ -2906,7 +2914,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127-upgrade-github-actions-to-node24-runtime"
+      "task_id": "127"
     },
     {
       "test_identifier": "test_no_windows_cmd_c_shell_commands_in_integration_tests",
@@ -2914,7 +2922,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127-upgrade-github-actions-to-node24-runtime"
+      "task_id": "127"
     },
     {
       "test_identifier": "test_windows_autocrlf_parity_and_shared_git_init_helper",
@@ -2922,7 +2930,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127-upgrade-github-actions-to-node24-runtime"
+      "task_id": "127"
     },
     {
       "test_identifier": "test_github_workflows_avoid_deprecated_node20_actions",
@@ -2930,7 +2938,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127-upgrade-github-actions-to-node24-runtime"
+      "task_id": "127"
     },
     {
       "test_identifier": "AC1: release.yml enforces retention-days: 1 on SHA-pinned upload-artifact and includes cleanup-artifacts job",
@@ -2938,7 +2946,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127-upgrade-github-actions-to-node24-runtime"
+      "task_id": "127"
     },
     {
       "test_identifier": "AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache",
@@ -2946,7 +2954,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127-upgrade-github-actions-to-node24-runtime"
+      "task_id": "127"
     },
     {
       "test_identifier": "AC4: ci.yml restricts PR runs to Linux runners via valid strategy.matrix.os without matrix in job-level if",
@@ -2954,7 +2962,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127-upgrade-github-actions-to-node24-runtime"
+      "task_id": "127"
     },
     {
       "test_identifier": "AC5: ci.yml and release.yml do not pin deprecated Node 20 actions (checkout@v4, setup-node@v4, rust-cache v2.8.0)",
@@ -2962,7 +2970,7 @@
       "failure_digest": "fdb70fa3d077da3bf930b01131cc08fb46c38121cb854befc1679a8bb6b55272",
       "verified_at": "2026-12-22T12:22:43+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "127-upgrade-github-actions-to-node24-runtime"
+      "task_id": "127"
     }
   ]
 }

@@ -4,10 +4,10 @@
 **Task Title**: Task 127: Upgrade GitHub Actions to Node 24 Runtime  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `bceabf187e4d6835ca40adebd74bb254cd332f051fd17b2e64f319fb06aa5685`  
+**Source Manifest Digest**: `e59bc1583302c6d60f6947bda44a7cea2a2970b762d3b01ee0eaba90ea16a23a`  
 **Timestamp**: `2026-12-22T11:24:37Z`  
-**Head**: `a0e5ac4`  
-**Commit**: `a0e5ac4`  
+**Head**: `6189932`  
+**Commit**: `6189932`  
 
 ## Acceptance Criteria
 
@@ -33,11 +33,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 344 lineage entries (324 older anchored at `09f591edbffac87c...`; full chain in `verification-report.json`).
+> Showing latest 20 of 345 lineage entries (325 older anchored at `e17301eaefcd24b5...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-04c99e86` | `Software Engineer` | `DONE` | `04c99e8` | `2026-12-22T09:49:39Z` | `VALID` |
 | `sess-4cffac1b` | `System Architect` | `SPEC` | `4cffac1` | `2026-12-22T10:20:18Z` | `VALID` |
 | `sess-3fb1fb72` | `TDD Craftsman` | `RED` | `3fb1fb7` | `2026-12-22T10:21:02Z` | `VALID` |
 | `sess-13313c35` | `TDD Craftsman` | `GREEN` | `13313c3` | `2026-12-22T10:22:33Z` | `VALID` |
@@ -57,6 +56,7 @@
 | `sess-95d5406e` | `System Architect` | `SPEC` | `95d5406` | `2026-12-22T11:22:23Z` | `VALID` |
 | `sess-ab1ea9a7` | `TDD Craftsman` | `RED` | `ab1ea9a` | `2026-12-22T11:22:43Z` | `VALID` |
 | `sess-a0e5ac45` | `TDD Craftsman` | `GREEN` | `a0e5ac4` | `2026-12-22T11:22:59Z` | `VALID` |
+| `sess-6189932b` | `Software Engineer` | `DONE` | `6189932` | `2026-12-22T11:24:50Z` | `VALID` |
 
 ---
 
