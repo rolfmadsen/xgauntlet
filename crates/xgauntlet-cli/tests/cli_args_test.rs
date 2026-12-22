@@ -617,3 +617,40 @@ fn test_check_architecture_renders_build_rs_notices_and_verify_warns_early() {
 
     let _ = std::fs::remove_dir_all(&ws);
 }
+
+#[test]
+fn test_status_command_prints_compact_cockpit_snapshot() {
+    let bin = env!("CARGO_BIN_EXE_xgauntlet");
+    let toml = "stack = \"rust\"\n[[layers]]\nname = \"ok\"\ncommand = [\"echo\", \"ok\"]\n";
+    let ws = create_verify_test_workspace("cli_status", toml, "- [ ] AC1\n");
+
+    let out = Command::new(bin)
+        .args(["status", "--workspace", ws.to_str().unwrap()])
+        .output()
+        .expect("failed to execute xgauntlet status");
+    assert!(
+        out.status.success(),
+        "xgauntlet status --workspace must exit 0, stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("xGauntlet engine:")
+            && stdout.contains("Task:")
+            && stdout.contains("Gauntlet:")
+            && stdout.contains("Git:"),
+        "status output must include engine and cockpit summary, got:\n{stdout}"
+    );
+
+    let json_out = Command::new(bin)
+        .args(["status", "--workspace", ws.to_str().unwrap(), "--json"])
+        .output()
+        .expect("failed to execute xgauntlet status --json");
+    assert!(json_out.status.success());
+    let parsed: serde_json::Value = serde_json::from_slice(&json_out.stdout)
+        .unwrap_or_else(|e| panic!("status --json must be valid JSON ({e})"));
+    assert!(parsed.get("engine").is_some());
+    assert!(parsed.get("cockpit").is_some());
+
+    let _ = std::fs::remove_dir_all(&ws);
+}
