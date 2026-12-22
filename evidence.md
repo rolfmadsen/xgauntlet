@@ -4,10 +4,10 @@
 **Task Title**: Task 125: Fix Windows CI cmd /C Quoted Redirection & CRLF Parity  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `aeb279e9ae575a20cac36221d3ec542ae650985223dd1e7a9fe2678d1c56bc68`  
+**Source Manifest Digest**: `a714c4ecfad4616c6cd3a7e3d58af008131e53d44ad848193eef5ea56e6204bf`  
 **Timestamp**: `2026-12-22T10:50:55Z`  
-**Head**: `004cf91`  
-**Commit**: `004cf91`  
+**Head**: `0bad509`  
+**Commit**: `0bad509`  
 
 ## Acceptance Criteria
 
@@ -33,11 +33,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 336 lineage entries (316 older anchored at `d2ada9e560ada731...`; full chain in `verification-report.json`).
+> Showing latest 20 of 337 lineage entries (317 older anchored at `fc267c6eeb550cda...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-cdcaa104` | `TDD Craftsman` | `RED` | `cdcaa10` | `2026-12-13T15:47:28Z` | `VALID` |
 | `sess-62bb926e` | `TDD Craftsman` | `GREEN` | `62bb926` | `2026-12-13T15:50:10Z` | `VALID` |
 | `sess-d90bfba7` | `Software Engineer` | `DONE` | `d90bfba` | `2026-12-13T15:51:58Z` | `VALID` |
 | `sess-384a1f78` | `System Architect` | `SPEC` | `384a1f7` | `2026-12-22T09:41:05Z` | `VALID` |
@@ -57,6 +56,7 @@
 | `sess-2a4ce8df` | `System Architect` | `SPEC` | `2a4ce8d` | `2026-12-22T10:47:58Z` | `VALID` |
 | `sess-f9094581` | `TDD Craftsman` | `RED` | `f909458` | `2026-12-22T10:48:23Z` | `VALID` |
 | `sess-004cf91e` | `TDD Craftsman` | `GREEN` | `004cf91` | `2026-12-22T10:49:14Z` | `VALID` |
+| `sess-0bad5090` | `Software Engineer` | `DONE` | `0bad509` | `2026-12-22T10:51:02Z` | `VALID` |
 
 ---
 
