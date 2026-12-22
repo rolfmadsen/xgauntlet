@@ -3,6 +3,20 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 static TEST_COUNTER: AtomicU64 = AtomicU64::new(1);
 
+fn probe_cmd_toml(args: &[&str]) -> String {
+    let probe = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("crates/ directory")
+        .join("xgauntlet-core/tests/fixtures/test_probe.mjs")
+        .to_string_lossy()
+        .replace('\\', "/");
+    let mut cmd = Vec::with_capacity(args.len() + 2);
+    cmd.push("node".to_string());
+    cmd.push(probe);
+    cmd.extend(args.iter().map(|s| (*s).to_string()));
+    serde_json::to_string(&cmd).expect("valid JSON/TOML array")
+}
+
 #[test]
 fn test_cli_task_id_alias_supported_on_verify() {
     let bin = env!("CARGO_BIN_EXE_xgauntlet");
@@ -201,14 +215,13 @@ fn create_verify_test_workspace(
 #[test]
 fn test_verify_incomplete_prints_unresolved_criteria_and_early_warning() {
     let bin = env!("CARGO_BIN_EXE_xgauntlet");
-    let toml = if cfg!(windows) {
-        "stack = \"rust\"\n[[layers]]\nname = \"ok\"\ncommand = [\"cmd\", \"/C\", \"echo ok\"]\ntimeout_seconds = 10.0\n"
-    } else {
-        "stack = \"rust\"\n[[layers]]\nname = \"ok\"\ncommand = [\"echo\", \"ok\"]\ntimeout_seconds = 10.0\n"
-    };
+    let ok_cmd = probe_cmd_toml(&["ok"]);
+    let toml = format!(
+        "stack = \"rust\"\n[[layers]]\nname = \"ok\"\ncommand = {ok_cmd}\ntimeout_seconds = 10.0\n"
+    );
     let ws = create_verify_test_workspace(
         "verify_incomplete",
-        toml,
+        &toml,
         "- [ ] Must print exact unresolved reason\n- [x] Already done\n",
     );
 
@@ -257,12 +270,11 @@ fn test_verify_incomplete_prints_unresolved_criteria_and_early_warning() {
 #[test]
 fn test_verify_failed_layer_prints_tail_lines_and_log_file_path() {
     let bin = env!("CARGO_BIN_EXE_xgauntlet");
-    let toml = if cfg!(windows) {
-        "stack = \"rust\"\n[[layers]]\nname = \"noisy-fail\"\ncommand = [\"cmd\", \"/C\", \"(for /L %i in (1,1,40) do @echo TAIL_LINE_%i) & exit /b 1\"]\ntimeout_seconds = 10.0\n"
-    } else {
-        "stack = \"rust\"\n[[layers]]\nname = \"noisy-fail\"\ncommand = [\"sh\", \"-c\", \"i=1; while [ $i -le 40 ]; do printf 'TAIL_LINE_%02d\\n' $i; i=$((i+1)); done; exit 1\"]\ntimeout_seconds = 10.0\n"
-    };
-    let ws = create_verify_test_workspace("verify_tail", toml, "- [x] Done\n");
+    let fail_cmd = probe_cmd_toml(&["lines", "40", "--prefix", "TAIL_LINE_", "--exit", "1"]);
+    let toml = format!(
+        "stack = \"rust\"\n[[layers]]\nname = \"noisy-fail\"\ncommand = {fail_cmd}\ntimeout_seconds = 10.0\n"
+    );
+    let ws = create_verify_test_workspace("verify_tail", &toml, "- [x] Done\n");
 
     let out = Command::new(bin)
         .args([
@@ -295,12 +307,11 @@ fn test_verify_failed_layer_prints_tail_lines_and_log_file_path() {
 #[test]
 fn test_verify_timeout_margin_warning_at_85_percent() {
     let bin = env!("CARGO_BIN_EXE_xgauntlet");
-    let toml = if cfg!(windows) {
-        "stack = \"rust\"\n[[layers]]\nname = \"near-timeout\"\ncommand = [\"cmd\", \"/C\", \"ping -n 4 127.0.0.1 >NUL\"]\ntimeout_seconds = 3.45\n"
-    } else {
-        "stack = \"rust\"\n[[layers]]\nname = \"near-timeout\"\ncommand = [\"sleep\", \"2.70\"]\ntimeout_seconds = 3.00\n"
-    };
-    let ws = create_verify_test_workspace("verify_margin", toml, "- [x] Done\n");
+    let sleep_cmd = probe_cmd_toml(&["sleep", "2650"]);
+    let toml = format!(
+        "stack = \"rust\"\n[[layers]]\nname = \"near-timeout\"\ncommand = {sleep_cmd}\ntimeout_seconds = 3.00\n"
+    );
+    let ws = create_verify_test_workspace("verify_margin", &toml, "- [x] Done\n");
 
     let out = Command::new(bin)
         .args([
@@ -329,14 +340,13 @@ fn test_verify_timeout_margin_warning_at_85_percent() {
 #[test]
 fn test_verify_respects_save_evidence_default_and_no_save_override() {
     let bin = env!("CARGO_BIN_EXE_xgauntlet");
-    let toml = if cfg!(windows) {
-        "stack = \"rust\"\nsave_evidence = true\n[[layers]]\nname = \"ok\"\ncommand = [\"cmd\", \"/C\", \"echo ok\"]\ntimeout_seconds = 10.0\n"
-    } else {
-        "stack = \"rust\"\nsave_evidence = true\n[[layers]]\nname = \"ok\"\ncommand = [\"echo\", \"ok\"]\ntimeout_seconds = 10.0\n"
-    };
+    let ok_cmd = probe_cmd_toml(&["ok"]);
+    let toml = format!(
+        "stack = \"rust\"\nsave_evidence = true\n[[layers]]\nname = \"ok\"\ncommand = {ok_cmd}\ntimeout_seconds = 10.0\n"
+    );
 
     // 1. Full verify without --save must save when save_evidence = true in gauntlet.toml
-    let ws_default = create_verify_test_workspace("verify_default_save", toml, "- [x] Done\n");
+    let ws_default = create_verify_test_workspace("verify_default_save", &toml, "- [x] Done\n");
     let out_default = Command::new(bin)
         .args([
             "verify",
@@ -363,7 +373,7 @@ fn test_verify_respects_save_evidence_default_and_no_save_override() {
     let _ = std::fs::remove_dir_all(&ws_default);
 
     // 2. --no-save overrides save_evidence = true
-    let ws_nosave = create_verify_test_workspace("verify_no_save", toml, "- [x] Done\n");
+    let ws_nosave = create_verify_test_workspace("verify_no_save", &toml, "- [x] Done\n");
     let out_nosave = Command::new(bin)
         .args([
             "verify",
@@ -387,7 +397,7 @@ fn test_verify_respects_save_evidence_default_and_no_save_override() {
     let _ = std::fs::remove_dir_all(&ws_nosave);
 
     // 3. Partial --layer run must NOT auto-save unless --save is explicitly passed
-    let ws_layer = create_verify_test_workspace("verify_layer_nosave", toml, "- [x] Done\n");
+    let ws_layer = create_verify_test_workspace("verify_layer_nosave", &toml, "- [x] Done\n");
     let out_layer = Command::new(bin)
         .args([
             "verify",
@@ -428,15 +438,8 @@ fn test_checkpoint_done_force_verify_flag_forces_rerun() {
     std::fs::create_dir_all(ws.join("crates")).unwrap();
     std::fs::create_dir_all(&sidecar).unwrap();
     let counter_file = sidecar.join("runs.txt");
-    let cmd_toml = if cfg!(windows) {
-        let script = sidecar.join("bump.cmd");
-        std::fs::write(&script, "@echo x>>\"%~dp0runs.txt\"\r\n").unwrap();
-        let script_str = script.to_string_lossy();
-        format!("['cmd', '/C', 'call', '{script_str}']")
-    } else {
-        let p = counter_file.to_string_lossy().replace('\\', "/");
-        format!("[\"sh\", \"-c\", \"printf x >> '{p}'\"]")
-    };
+    let counter_s = counter_file.to_string_lossy().replace('\\', "/");
+    let cmd_toml = probe_cmd_toml(&["append", &counter_s, "x"]);
 
     assert!(Command::new("git")
         .args(["init", "-b", "main"])
@@ -451,6 +454,11 @@ fn test_checkpoint_done_force_verify_flag_forces_rerun() {
         .unwrap();
     Command::new("git")
         .args(["config", "user.email", "test@example.com"])
+        .current_dir(&ws)
+        .status()
+        .unwrap();
+    Command::new("git")
+        .args(["config", "core.autocrlf", "false"])
         .current_dir(&ws)
         .status()
         .unwrap();
@@ -536,12 +544,11 @@ fn test_checkpoint_done_force_verify_flag_forces_rerun() {
 #[test]
 fn test_check_architecture_renders_build_rs_notices_and_verify_warns_early() {
     let bin = env!("CARGO_BIN_EXE_xgauntlet");
-    let toml = if cfg!(windows) {
-        "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"ok\"\ncommand = [\"cmd\", \"/C\", \"echo ok\"]\ntimeout_seconds = 10.0\n"
-    } else {
-        "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"ok\"\ncommand = [\"echo\", \"ok\"]\ntimeout_seconds = 10.0\n"
-    };
-    let ws = create_verify_test_workspace("build_rs_cli", toml, "- [x] Done\n");
+    let ok_cmd = probe_cmd_toml(&["ok"]);
+    let toml = format!(
+        "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"ok\"\ncommand = {ok_cmd}\ntimeout_seconds = 10.0\n"
+    );
+    let ws = create_verify_test_workspace("build_rs_cli", &toml, "- [x] Done\n");
     std::fs::write(
         ws.join("Cargo.toml"),
         "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n",
@@ -670,24 +677,12 @@ fn test_verify_fail_fast_incomplete_allow_incomplete_opt_in_and_verify_active_en
     std::fs::create_dir_all(&sidecar).unwrap();
     let marker = sidecar.join("ran.txt");
     let env_file = sidecar.join("env.txt");
-    let toml = if cfg!(windows) {
-        let script = sidecar.join("probe.cmd");
-        std::fs::write(
-            &script,
-            "@echo off\r\n>\"%~dp0ran.txt\" echo ran\r\n>\"%~dp0env.txt\" echo.%XGAUNTLET_VERIFY_ACTIVE%\r\n",
-        )
-        .unwrap();
-        let script_str = script.to_string_lossy();
-        format!(
-            "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"probe\"\ncommand = ['cmd', '/C', 'call', '{script_str}']\ntimeout_seconds = 10.0\n"
-        )
-    } else {
-        let marker_s = marker.to_string_lossy().replace('\\', "/");
-        let env_s = env_file.to_string_lossy().replace('\\', "/");
-        format!(
-            "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"probe\"\ncommand = [\"sh\", \"-c\", \"printf ran > '{marker_s}' && printf '%s' \\\"$XGAUNTLET_VERIFY_ACTIVE\\\" > '{env_s}'\"]\ntimeout_seconds = 10.0\n"
-        )
-    };
+    let marker_s = marker.to_string_lossy().replace('\\', "/");
+    let env_s = env_file.to_string_lossy().replace('\\', "/");
+    let probe_cmd = probe_cmd_toml(&["probe-env", &marker_s, "XGAUNTLET_VERIFY_ACTIVE", &env_s]);
+    let toml = format!(
+        "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"probe\"\ncommand = {probe_cmd}\ntimeout_seconds = 10.0\n"
+    );
     let ws =
         create_verify_test_workspace("t123_allow_incomplete", &toml, "- [ ] Pending criterion\n");
 

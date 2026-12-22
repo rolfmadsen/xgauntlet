@@ -1,10 +1,14 @@
 //! Acceptance tests for Task 123:
 //! Atomic Checkpoint Scope Check & Verify Pipeline Hygiene (AC1–AC4).
 
+mod common;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
+
+use common::{git_commit_all, init_git_repo, probe_cmd_toml};
 
 use xgauntlet_core::features::checkpoint::reuse::can_reuse_verified_report;
 use xgauntlet_core::features::checkpoint::{
@@ -46,40 +50,6 @@ impl Drop for TempWorkspace {
     fn drop(&mut self) {
         let _ = fs::remove_dir_all(&self.root);
     }
-}
-
-fn init_git_repo(ws: &Path) {
-    assert!(Command::new("git")
-        .args(["init", "-b", "main"])
-        .current_dir(ws)
-        .status()
-        .unwrap()
-        .success());
-    Command::new("git")
-        .args(["config", "user.name", "Tester"])
-        .current_dir(ws)
-        .status()
-        .unwrap();
-    Command::new("git")
-        .args(["config", "user.email", "test@example.com"])
-        .current_dir(ws)
-        .status()
-        .unwrap();
-}
-
-fn git_commit_all(ws: &Path, msg: &str) {
-    assert!(Command::new("git")
-        .args(["add", "-A"])
-        .current_dir(ws)
-        .status()
-        .unwrap()
-        .success());
-    assert!(Command::new("git")
-        .args(["commit", "-m", msg])
-        .current_dir(ws)
-        .status()
-        .unwrap()
-        .success());
 }
 
 fn git_staged_files(ws: &Path) -> Vec<String> {
@@ -204,11 +174,13 @@ async fn test_ac2_verify_syncs_diagrams_before_manifest_pre_without_stale_eviden
     .unwrap();
     fs::write(ws.path().join("architecture.mermaid"), "// stale\n").unwrap();
 
-    let check_cmd = if cfg!(windows) {
-        "[\"cmd\", \"/C\", \"findstr /C:CustomerInvoice architecture.mermaid >NUL && if exist architecture.md (exit /b 0) else (exit /b 1)\"]"
-    } else {
-        "[\"sh\", \"-c\", \"grep -q CustomerInvoice architecture.mermaid && test -f architecture.md\"]"
-    };
+    let check_cmd = probe_cmd_toml(&[
+        "check-file-contains",
+        "architecture.mermaid",
+        "CustomerInvoice",
+        "--exists",
+        "architecture.md",
+    ]);
     fs::write(
         ws.path().join("gauntlet.toml"),
         format!(
@@ -273,15 +245,8 @@ async fn test_ac3_verify_fail_fast_on_unresolved_criteria_and_sets_verify_active
         "---\ntype: Task Package\ntitle: \"Task 001: Open\"\ndescription: \"AC3\"\nstatus: active\nintent: enhancement\n---\n\n# Task 001: Open\n\n## Acceptance Criteria\n- [ ] Still unfinished\n",
     )
     .unwrap();
-    let touch_cmd = if cfg!(windows) {
-        let script = sidecar.path().join("touch.cmd");
-        fs::write(&script, "@echo off\r\n>\"%~dp0ran.txt\" echo ran\r\n").unwrap();
-        let script_str = script.to_string_lossy();
-        format!("['cmd', '/C', 'call', '{script_str}']")
-    } else {
-        let p = marker.to_string_lossy().replace('\\', "/");
-        format!("[\"sh\", \"-c\", \"printf ran > '{p}'\"]")
-    };
+    let marker_s = marker.to_string_lossy().replace('\\', "/");
+    let touch_cmd = probe_cmd_toml(&["touch", &marker_s, "ran"]);
     fs::write(
         ws_a.path().join("gauntlet.toml"),
         format!(
@@ -321,11 +286,7 @@ async fn test_ac3_verify_fail_fast_on_unresolved_criteria_and_sets_verify_active
         "---\ntype: Task Package\ntitle: \"Task 001: Done\"\ndescription: \"AC3 env\"\nstatus: active\nintent: enhancement\n---\n\n# Task 001: Done\n\n## Acceptance Criteria\n- [x] Done\n",
     )
     .unwrap();
-    let echo_env_cmd = if cfg!(windows) {
-        "[\"cmd\", \"/C\", \"echo VERIFY_ACTIVE=%XGAUNTLET_VERIFY_ACTIVE%\"]"
-    } else {
-        "[\"sh\", \"-c\", \"printf VERIFY_ACTIVE=%s \\\"$XGAUNTLET_VERIFY_ACTIVE\\\"\"]"
-    };
+    let echo_env_cmd = probe_cmd_toml(&["print-env", "XGAUNTLET_VERIFY_ACTIVE", "VERIFY_ACTIVE="]);
     fs::write(
         ws_b.path().join("gauntlet.toml"),
         format!(

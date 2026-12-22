@@ -1,5 +1,7 @@
 //! Integration tests for Gauntlet Execution Engine (Task 005).
 
+mod common;
+
 use std::fs;
 use std::path::Path;
 use std::path::PathBuf;
@@ -190,19 +192,7 @@ async fn test_self_mutation_invariant_enforcement() {
     ).unwrap();
 
     // A layer that illegally mutates the workspace
-    let command = if cfg!(windows) {
-        vec![
-            "cmd".to_string(),
-            "/C".to_string(),
-            "echo // mutated >> src\\lib.rs".to_string(),
-        ]
-    } else {
-        vec![
-            "sh".to_string(),
-            "-c".to_string(),
-            "echo '// mutated' >> src/lib.rs".to_string(),
-        ]
-    };
+    let command = common::probe_cmd(&["append", "src/lib.rs", "// mutated\n"]);
     let layers = vec![LayerDefinition::new("mutating-layer", command)];
 
     let opts = GauntletOptions {

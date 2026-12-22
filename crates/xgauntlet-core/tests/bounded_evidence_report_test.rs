@@ -1,8 +1,9 @@
 //! Acceptance tests for Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene.
 
+mod common;
+
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use sha2::{Digest, Sha256};
@@ -56,45 +57,7 @@ impl Drop for TempDir {
     }
 }
 
-fn init_git_repo(path: &Path) {
-    let _ = Command::new("git")
-        .args(["init", "-b", "main"])
-        .current_dir(path)
-        .output()
-        .or_else(|_| {
-            Command::new("git")
-                .args(["init"])
-                .current_dir(path)
-                .output()
-        });
-    let _ = Command::new("git")
-        .args(["config", "user.name", "Test Craftsman"])
-        .current_dir(path)
-        .output();
-    let _ = Command::new("git")
-        .args(["config", "user.email", "craftsman@xgauntlet.dev"])
-        .current_dir(path)
-        .output();
-    let _ = Command::new("git")
-        .args(["config", "core.autocrlf", "false"])
-        .current_dir(path)
-        .output();
-}
-
-fn git_commit_all(path: &Path, msg: &str) {
-    assert!(Command::new("git")
-        .args(["add", "-A"])
-        .current_dir(path)
-        .status()
-        .unwrap()
-        .success());
-    assert!(Command::new("git")
-        .args(["commit", "-m", msg])
-        .current_dir(path)
-        .status()
-        .unwrap()
-        .success());
-}
+use common::{git_commit_all, init_git_repo, probe_cmd_toml};
 
 #[test]
 fn test_ac1_summarize_failure_output_compacts_raw_cargo_logs() {
@@ -156,23 +119,9 @@ fn test_ac1_inverse_preflight_stores_compact_summary_and_full_failure_digest() {
     let script_path = ws.join("fail_script.txt");
     fs::write(&script_path, &noise).unwrap();
 
-    let toml_content = if cfg!(windows) {
-        r#"
-stack = "custom"
-
-[[layers]]
-name = "test"
-command = ["cmd", "/C", "type fail_script.txt && exit /B 1"]
-"#
-    } else {
-        r#"
-stack = "custom"
-
-[[layers]]
-name = "test"
-command = ["sh", "-c", "cat fail_script.txt >&2; exit 1"]
-"#
-    };
+    let cat_cmd = probe_cmd_toml(&["cat", "fail_script.txt", "--stderr", "--exit", "1"]);
+    let toml_content =
+        format!("\nstack = \"custom\"\n\n[[layers]]\nname = \"test\"\ncommand = {cat_cmd}\n");
     fs::write(ws.join("gauntlet.toml"), toml_content).unwrap();
     fs::write(ws.join("src/lib.rs"), "pub fn v() -> i32 { 1 }\n").unwrap();
     git_commit_all(ws, "chore: baseline");

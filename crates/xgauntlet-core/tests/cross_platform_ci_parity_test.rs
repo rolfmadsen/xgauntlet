@@ -9,6 +9,8 @@
 //! 3. Mechanical source-tree invariant audit preventing any future `temp_dir()` path
 //!    without an `AtomicU64` monotonic counter or `env::var("HOME")` without `USERPROFILE`.
 
+mod common;
+
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -518,9 +520,8 @@ fn test_no_windows_cmd_c_shell_commands_in_integration_tests() {
 
         let lines: Vec<&str> = content.lines().collect();
         for (idx, line) in lines.iter().enumerate() {
-            let has_cmd_token = line.contains(r#""cmd""#)
-                || line.contains("'cmd'")
-                || line.contains(r#"\"cmd\""#);
+            let has_cmd_token =
+                line.contains(r#""cmd""#) || line.contains("'cmd'") || line.contains(r#"\"cmd\""#);
             if !has_cmd_token {
                 continue;
             }
@@ -570,7 +571,17 @@ fn test_windows_autocrlf_parity_and_shared_git_init_helper() {
 
     let temp = TempDir::new("windows_autocrlf_parity");
     let ws = temp.path();
-    init_git_repo(ws);
+    common::init_git_repo(ws);
+    let autocrlf_out = Command::new("git")
+        .args(["config", "--get", "core.autocrlf"])
+        .current_dir(ws)
+        .output()
+        .unwrap();
+    assert_eq!(
+        String::from_utf8_lossy(&autocrlf_out.stdout).trim(),
+        "false",
+        "common::init_git_repo must set core.autocrlf = false"
+    );
     // Simulate GitHub Windows runner default core.autocrlf = true
     let cfg = Command::new("git")
         .args(["config", "core.autocrlf", "true"])

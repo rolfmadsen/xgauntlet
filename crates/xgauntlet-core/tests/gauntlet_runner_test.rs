@@ -1,5 +1,7 @@
 //! Integration tests for Gauntlet Runner streaming capture, bounded tail-logs, and timeouts (Task 113).
 
+mod common;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -42,19 +44,7 @@ impl Drop for TempDir {
 #[tokio::test]
 async fn test_streaming_capture_preserves_partial_output_and_writes_log_on_timeout() {
     let tmp = TempDir::new("timeout_stream");
-    let command = if cfg!(windows) {
-        vec![
-            "cmd".to_string(),
-            "/C".to_string(),
-            "echo STREAM_LINE_ALPHA& echo STREAM_LINE_BETA& ping -n 6 127.0.0.1 >NUL".to_string(),
-        ]
-    } else {
-        vec![
-            "sh".to_string(),
-            "-c".to_string(),
-            "printf 'STREAM_LINE_ALPHA\\nSTREAM_LINE_BETA\\n'; sleep 5".to_string(),
-        ]
-    };
+    let command = common::probe_cmd(&["stream-timeout", "5000"]);
 
     let layer = LayerDefinition::new("slow-layer", command).with_timeout(0.5);
     let res = execute_layer(&layer, tmp.path()).await;
@@ -94,18 +84,7 @@ async fn test_streaming_capture_preserves_partial_output_and_writes_log_on_timeo
 #[tokio::test]
 async fn test_streaming_capture_does_not_deadlock_on_large_stdout_and_stderr() {
     let tmp = TempDir::new("large_pipes");
-    let command = if cfg!(windows) {
-        vec![
-            "cmd".to_string(),
-            "/C".to_string(),
-            "(for /L %i in (1,1,2500) do @(echo STDOUT_PADDING_LINE_0123456789012345678901234567890123456789 & echo STDERR_PADDING_LINE_0123456789012345678901234567890123456789 1>&2)) & echo FINAL_STDOUT_MARKER & echo FINAL_STDERR_MARKER 1>&2 & exit /b 1".to_string(),
-        ]
-    } else {
-        vec![
-            "awk".to_string(),
-            "BEGIN { for (i=0; i<3000; i++) { print \"STDOUT_PADDING_LINE_012345678901234567890123456789\"; print \"STDERR_PADDING_LINE_012345678901234567890123456789\" > \"/dev/stderr\" } print \"FINAL_STDOUT_MARKER\"; print \"FINAL_STDERR_MARKER\" > \"/dev/stderr\"; exit 1 }".to_string(),
-        ]
-    };
+    let command = common::probe_cmd(&["large-pipes", "2500"]);
 
     let layer = LayerDefinition::new("noisy-fail", command).with_timeout(10.0);
     let res = execute_layer(&layer, tmp.path()).await;
@@ -130,11 +109,7 @@ async fn test_streaming_capture_does_not_deadlock_on_large_stdout_and_stderr() {
 #[tokio::test]
 async fn test_layer_result_records_configured_timeout_seconds() {
     let tmp = TempDir::new("pass_timeout_record");
-    let command = if cfg!(windows) {
-        vec!["cmd".to_string(), "/C".to_string(), "echo ok".to_string()]
-    } else {
-        vec!["echo".to_string(), "ok".to_string()]
-    };
+    let command = common::probe_cmd(&["ok"]);
     let layer = LayerDefinition::new("quick-pass", command).with_timeout(42.5);
     let res = execute_layer(&layer, tmp.path()).await;
 

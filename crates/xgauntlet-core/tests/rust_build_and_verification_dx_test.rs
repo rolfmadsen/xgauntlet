@@ -1,7 +1,10 @@
+mod common;
+
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
+
+use common::{git_commit_all, init_git_repo, probe_cmd, probe_cmd_toml};
 
 use xgauntlet_core::features::architecture::{run_architecture_check, ArchitectureConfig};
 use xgauntlet_core::features::checkpoint::preflight::{
@@ -50,59 +53,14 @@ impl Drop for TempWorkspace {
     }
 }
 
-fn init_git_repo(ws: &Path) {
-    assert!(Command::new("git")
-        .args(["init", "-b", "main"])
-        .current_dir(ws)
-        .status()
-        .unwrap()
-        .success());
-    Command::new("git")
-        .args(["config", "user.name", "Tester"])
-        .current_dir(ws)
-        .status()
-        .unwrap();
-    Command::new("git")
-        .args(["config", "user.email", "test@example.com"])
-        .current_dir(ws)
-        .status()
-        .unwrap();
-}
-
-fn git_commit_all(ws: &Path, msg: &str) {
-    assert!(Command::new("git")
-        .args(["add", "-A"])
-        .current_dir(ws)
-        .status()
-        .unwrap()
-        .success());
-    assert!(Command::new("git")
-        .args(["commit", "-m", msg])
-        .current_dir(ws)
-        .status()
-        .unwrap()
-        .success());
-}
-
 fn counter_layer_toml(counter_file: &Path, include_optional_failing: bool) -> String {
-    let cmd_toml = if cfg!(windows) {
-        let script = counter_file.with_file_name("bump.cmd");
-        fs::write(&script, "@echo x>>\"%~dp0runs.txt\"\r\n").unwrap();
-        let script_str = script.to_string_lossy();
-        format!("['cmd', '/C', 'call', '{script_str}']")
-    } else {
-        let p = counter_file.to_string_lossy().replace('\\', "/");
-        format!("[\"sh\", \"-c\", \"printf x >> '{p}'\"]")
-    };
+    let counter_s = counter_file.to_string_lossy().replace('\\', "/");
+    let cmd_toml = probe_cmd_toml(&["append", &counter_s, "x"]);
     let mut toml = format!(
         "stack = \"rust\"\nsave_evidence = true\n\n[[layers]]\nname = \"unit\"\ncommand = {cmd_toml}\noptional = false\n"
     );
     if include_optional_failing {
-        let fail_cmd = if cfg!(windows) {
-            "[\"cmd\", \"/C\", \"exit /b 1\"]"
-        } else {
-            "[\"false\"]"
-        };
+        let fail_cmd = probe_cmd_toml(&["fail", "1"]);
         toml.push_str(&format!(
             "\n[[layers]]\nname = \"mutation-testing-gauntlet\"\ncommand = {fail_cmd}\noptional = true\n"
         ));
@@ -294,28 +252,8 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
 
     // Case 5: Partial --layer run must NOT be reused by checkpoint --phase done
     let (ws_layer, _sc3, ctr_layer) = setup_ac1_repo("ac1_layer_partial", true, true);
-    let only_first = LayerDefinition::new(
-        "unit",
-        if cfg!(windows) {
-            let script = ctr_layer.with_file_name("bump.cmd");
-            fs::write(&script, "@echo x>>\"%~dp0runs.txt\"\r\n").unwrap();
-            vec![
-                "cmd".to_string(),
-                "/C".to_string(),
-                "call".to_string(),
-                script.to_string_lossy().into_owned(),
-            ]
-        } else {
-            vec![
-                "sh".to_string(),
-                "-c".to_string(),
-                format!(
-                    "printf x >> '{}'",
-                    ctr_layer.to_string_lossy().replace('\\', "/")
-                ),
-            ]
-        },
-    );
+    let ctr_layer_s = ctr_layer.to_string_lossy().replace('\\', "/");
+    let only_first = LayerDefinition::new("unit", probe_cmd(&["append", &ctr_layer_s, "x"]));
     execute_gauntlet_pipeline(
         ws_layer.path(),
         &GauntletOptions {
