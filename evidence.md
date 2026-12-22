@@ -4,10 +4,10 @@
 **Task Title**: Task 131: Polyglot Topology Navigation (Path-Unique Graph, Line Spans, Find & Outline)  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `a582d41e2c0d7e16ff0113de07f3e110ce13061737b2a5f31366e065a3824425`  
-**Timestamp**: `2026-12-22T14:12:10Z`  
-**Head**: `dc2ced7`  
-**Commit**: `dc2ced7`  
+**Source Manifest Digest**: `0cf93ee0866c7eb1f775a733e4708c27138a4edd609c378d77e072891f09cf5a`  
+**Timestamp**: `2026-12-22T14:29:09Z`  
+**Head**: `c5c9a75`  
+**Commit**: `c5c9a75`  
 
 ## Acceptance Criteria
 
@@ -24,13 +24,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.381s` |
-| `format` | `PASSED` | `0` | `0.355s` |
-| `lint` | `PASSED` | `0` | `2.872s` |
-| `unit` | `PASSED` | `0` | `93.339s` |
-| `npm` | `PASSED` | `0` | `1.131s` |
-| `invariants` | `PASSED` | `0` | `0.128s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.027s` |
+| `architecture` | `PASSED` | `0` | `1.596s` |
+| `format` | `PASSED` | `0` | `0.366s` |
+| `lint` | `PASSED` | `0` | `1.584s` |
+| `unit` | `PASSED` | `0` | `91.188s` |
+| `npm` | `PASSED` | `0` | `1.132s` |
+| `invariants` | `PASSED` | `0` | `0.192s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.011s` |
 
 ---
 

@@ -24,5 +24,5 @@ The `gauntlet` feature executes sequential, fail-closed multi-layer verification
 ## 📋 Relaterede Tasks
 - [Task 113: Verify `[INCOMPLETE]`-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel](../tasks/archive/113-verify-incomplete-reasons-and-timeout-tail-logs.md)
 - [Task 118: Rust Build- og Verifikations-DX: Digest-reuse ved DONE, Single-Binary Scoped Tests & build.rs-guard](../tasks/archive/118-rust-build-and-verification-dx.md)
-- [Task 123: Atomic Checkpoint Scope Check & Verify Pipeline Hygiene](../tasks/123-atomic-checkpoint-scope-and-verify-pipeline-hygiene.md)
-- [Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene](../tasks/124-bounded-evidence-reports-and-pretooluse-matcher-hygiene.md)
+- [Task 123: Atomic Checkpoint Scope Check & Verify Pipeline Hygiene](../tasks/archive/123-atomic-checkpoint-scope-and-verify-pipeline-hygiene.md)
+- [Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene](../tasks/archive/124-bounded-evidence-reports-and-pretooluse-matcher-hygiene.md)

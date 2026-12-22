@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-22
+
 ### 🚀 Added & Enhanced
 - **Polyglot Topology Navigation — Path-Unique Graph, Line Spans, `find` & `outline` (`Task 131`, `crates/xgauntlet-core`, `crates/xgauntlet-cli`, `.agents/`)**:
   - Replaced stem-based module IDs with normalized path-unique module IDs across Rust, TypeScript/JS, Python, Go, and Java (eliminating file overwrites on duplicate stems like `mod.rs`, `models.rs`, `index.ts`, `__init__.py`).

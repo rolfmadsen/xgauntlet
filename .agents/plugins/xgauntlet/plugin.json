@@ -1,6 +1,6 @@
 {
   "name": "xgauntlet",
-  "version": "0.18.3",
+  "version": "0.19.0",
   "description": "High-assurance multi-stack verification engine, actionable diagnostics harness, and gauntlet runner for Antigravity",
   "author": "Antigravity Team",
   "skills": [

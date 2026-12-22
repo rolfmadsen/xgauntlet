@@ -33,5 +33,5 @@ The `telemetry` feature delivers zero-daemon, deterministic Just-In-Time (JIT) p
 - [Task 093: Multi-Agent Worktree Workflow, Coexistence Policy & Runtime/Evidence Hygiene](../tasks/archive/093-multi-agent-worktree-and-runtime-hygiene.md)
 - [Task 094: Cockpit HUD Truthfulness, Session Resolution & Antigravity Start-HUD Cadence](../tasks/archive/094-cockpit-hud-truthfulness-and-cadence.md)
 - [Task 113: Verify `[INCOMPLETE]`-årsager, Timeout/Failure Tail-Logs & Margin-Advarsel](../tasks/archive/113-verify-incomplete-reasons-and-timeout-tail-logs.md)
-- [Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries](../tasks/116-session-saturation-visibility-and-handoff-boundaries.md)
+- [Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries](../tasks/archive/116-session-saturation-visibility-and-handoff-boundaries.md)
 

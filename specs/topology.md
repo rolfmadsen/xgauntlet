@@ -29,4 +29,4 @@ The `topology` feature provides sub-5ms deterministic code topology analysis, AS
 - [Task 075: Domain Orphan Resolution and AST Symbol Unification](../tasks/archive/075-domain-orphan-resolution-and-ast-symbol-unification.md)
 - [Task 095: 1-Klik Mermaid DX, Feature-Scoped Diagrammer, Pele Viewer & HUD Links](../tasks/archive/095-mermaid-dx-markdown-scope-and-pele-viewer.md)
 - [Task 112: Deterministisk Sortering & Write-If-Changed i Topology/Mermaid](../tasks/archive/112-deterministic-topology-mermaid-and-write-if-changed.md)
-- [Task 131: Polyglot Topology Navigation (Path-Unique Graph, Line Spans, Find & Outline)](../tasks/131-polyglot-topology-navigation-find-outline-and-blast-radius.md)
+- [Task 131: Polyglot Topology Navigation (Path-Unique Graph, Line Spans, Find & Outline)](../tasks/archive/131-polyglot-topology-navigation-find-outline-and-blast-radius.md)

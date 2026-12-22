@@ -33,5 +33,5 @@ The `adapters` feature translates vendor-specific AI harness tool payloads, life
 - [Task 109: Sikker Multi-Root Workspace-Opløsning for Antigravity workspacePaths](../tasks/archive/109-multi-root-workspace-resolution-for-antigravity.md)
 - [Task 110: Bundle Global Plugin rules/AGENTS.md & Slim Repo-Local AGENTS.md](../tasks/archive/110-bundle-global-plugin-rules-agents-md.md)
 - [Task 111: Antigravity UI/Control Tool Allowlist & Checkpoint Stdout Hygiene](../tasks/archive/111-antigravity-ui-control-allowlist-and-checkpoint-stdout-hygiene.md)
-- [Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries](../tasks/116-session-saturation-visibility-and-handoff-boundaries.md)
-- [Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene](../tasks/124-bounded-evidence-reports-and-pretooluse-matcher-hygiene.md)
+- [Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries](../tasks/archive/116-session-saturation-visibility-and-handoff-boundaries.md)
+- [Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene](../tasks/archive/124-bounded-evidence-reports-and-pretooluse-matcher-hygiene.md)

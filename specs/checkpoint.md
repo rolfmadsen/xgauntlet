@@ -33,6 +33,6 @@ The `checkpoint` feature enforces phase-bound TDD invariant verification (`SPEC`
 - [Task 100: Auto-unbind done active_task and prevent hook deadlock on Task NONE](../tasks/archive/100-auto-unbind-done-task-and-avoid-hook-deadlock.md)
 - [Task 111: Antigravity UI/Control Tool Allowlist & Checkpoint Stdout Hygiene](../tasks/archive/111-antigravity-ui-control-allowlist-and-checkpoint-stdout-hygiene.md)
 - [Task 118: Rust Build- og Verifikations-DX: Digest-reuse ved DONE, Single-Binary Scoped Tests & build.rs-guard](../tasks/archive/118-rust-build-and-verification-dx.md)
-- [Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries](../tasks/116-session-saturation-visibility-and-handoff-boundaries.md)
-- [Task 123: Atomic Checkpoint Scope Check & Verify Pipeline Hygiene](../tasks/123-atomic-checkpoint-scope-and-verify-pipeline-hygiene.md)
+- [Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries](../tasks/archive/116-session-saturation-visibility-and-handoff-boundaries.md)
+- [Task 123: Atomic Checkpoint Scope Check & Verify Pipeline Hygiene](../tasks/archive/123-atomic-checkpoint-scope-and-verify-pipeline-hygiene.md)
 
