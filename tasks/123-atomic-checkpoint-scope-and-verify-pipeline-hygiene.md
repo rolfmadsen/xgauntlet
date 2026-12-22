@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 123: Atomic Checkpoint Scope Check & Verify Pipeline Hygiene"
 description: "Valider scope før git add i checkpoint, synkroniser diagrammer før manifest_pre i verify, gør verify fail-fast på uafkrydsede AC'er med XGAUNTLET_VERIFY_ACTIVE=1, og shift-left check-architecture til GREEN preflight."
-status: draft
+status: active
 intent: enhancement
 feature: checkpoint
 spec_ref: "specs/checkpoint.md"
@@ -15,14 +15,24 @@ scope:
   - "crates/xgauntlet-cli/src/**"
   - "specs/checkpoint.md"
   - "specs/gauntlet.md"
+  - "gauntlet.toml"
   - "crates/xgauntlet-core/tests/checkpoint_verify_pipeline_hygiene_test.rs"
+  - "crates/xgauntlet-core/tests/fast_track_and_scoped_checkpoint_test.rs"
+  - "crates/xgauntlet-core/tests/gauntlet_execution_test.rs"
+  - "crates/xgauntlet-core/tests/mermaid_auto_sync_test.rs"
+  - "crates/xgauntlet-core/tests/mermaid_dx_and_feature_scope_test.rs"
+  - "crates/xgauntlet-core/tests/rust_build_and_verification_dx_test.rs"
+  - "crates/xgauntlet-core/tests/security_hardening_test.rs"
+  - "crates/xgauntlet-core/tests/session_lineage_test.rs"
+  - "crates/xgauntlet-cli/tests/cli_args_test.rs"
 test_refs:
   - "crates/xgauntlet-core/tests/checkpoint_verify_pipeline_hygiene_test.rs"
+  - "crates/xgauntlet-cli/tests/cli_args_test.rs"
 ---
 
 # Task 123: Atomic Checkpoint Scope Check & Verify Pipeline Hygiene
 
-**Status**: `DRAFT`
+**Status**: `ACTIVE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-12-22`
 
@@ -47,6 +57,7 @@ Eliminere observerede spild-loops i `xgauntlet checkpoint` og `xgauntlet verify`
 
 ## 📝 Revisions
 - 2026-12-22: Oprettet som `DRAFT`-opgavepakke på baggrund af telemetry- og loop-analyse af Kant-sessionerne (Tasks 209–214).
+- 2026-12-22: Aktiveret som `ACTIVE` og udvidet `scope`/`test_refs` til at dække `gauntlet.toml`, eksisterende `GauntletOptions`-testkald og `crates/xgauntlet-cli/tests/cli_args_test.rs`.
 
 ## 🧪 Verifikation
 - `cargo run -p xgauntlet-cli -- check-spec -t 123`
