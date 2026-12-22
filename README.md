@@ -301,6 +301,9 @@ rm -rf ~/.cache/xgauntlet ~/.gemini/config/plugins/xgauntlet ~/.claude/skills/xg
 | `xgauntlet check-spec [-t <id>]` | Validerer opgavepakker i `tasks/` (OKF-format, eksekverbare kriterier, Must NOT og Aristoteles-glossar). |
 | `xgauntlet check-architecture` | Håndhæver kodestruktur, filstørrelser (max 800 linjer kode / 1.000 linjer test) og Feature Architecture-gates. |
 | `xgauntlet check-spec [--context]` | Shift-left opgavespecifikation og to-vejs domæne-drift validering mod CONTEXT.md jf. Aristoteles' formel. |
+| `xgauntlet topology outline <sti-eller-mappe> [--json]` | Kompakt, linjesorteret indholdsfortegnelse over symboler (`L<start>-<end>`) på tværs af Rust, TS/JS, Python, Go og Java uden rå fildumps. |
+| `xgauntlet topology find <symbol> [--json]` | Finder symboldefinitioner med præcise linjeintervaller samt interne filer, der importerer eller refererer til symbolet. |
+| `xgauntlet topology blast-radius <sti-eller-mappe> [--max-depth N] [--json]` | Beregner deterministisk downstream blast radius for en fil, feature-mappe eller modul-node. |
 | `xgauntlet topology export [--format mermaid\|json] [--feature <navn>] [--level conceptual\|detailed]` | Deterministisk AST-baseret eksport af fulde eller feature-scoped klasse- og informationsdiagrammer uden baggrundsdæmoner. |
 | `xgauntlet topology open [--feature <navn>] [--level conceptual\|detailed]` | Åbner en Zero-Daemon interaktiv HTML-viewer med pan/zoom drevet af `obsidianmd/pele` direkte i browseren. |
 | `xgauntlet check-release [--strict]` | Kontrollerer versionsparitet, WASM-synkronisering, changelog og ADR-referencer forud for release. |
@@ -376,7 +379,12 @@ xgauntlet topology open --feature topology
 # 3. Inspicér detaljeret teknisk model inkl. interne infrastrukturelle hjælpe-structs:
 xgauntlet topology export --format mermaid --level detailed
 
-# 4. Kør to-vejs shift-left validering mod CONTEXT.md (fanger orphan modeller og forbudte synonymer):
+# 4. Token-effektiv navigation på tværs af Rust, TS/JS, Python, Go og Java (Zero-Daemon):
+xgauntlet topology outline src/features/topology
+xgauntlet topology find TopologyGraph
+xgauntlet topology blast-radius src/features/topology
+
+# 5. Kør to-vejs shift-left validering mod CONTEXT.md (fanger orphan modeller og forbudte synonymer):
 xgauntlet check-spec --context
 ```
 

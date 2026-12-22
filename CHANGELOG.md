@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### 🚀 Added & Enhanced
+- **Polyglot Topology Navigation — Path-Unique Graph, Line Spans, `find` & `outline` (`Task 131`, `crates/xgauntlet-core`, `crates/xgauntlet-cli`, `.agents/`)**:
+  - Replaced stem-based module IDs with normalized path-unique module IDs across Rust, TypeScript/JS, Python, Go, and Java (eliminating file overwrites on duplicate stems like `mod.rs`, `models.rs`, `index.ts`, `__init__.py`).
+  - Added deterministic polyglot internal import resolution (`import_resolver.rs`) and modularized `features/topology/` (`rust_parser.rs`, `polyglot_parser.rs`, `query.rs`) within ADR 0015 structural limits.
+  - Recorded 1-indexed `start_line..=end_line` spans and concise signatures on symbols (preserving duplicate method names such as multiple `fn fmt`), added path/directory/alias resolution to `blast-radius` and `path`, added token-compact `xgauntlet topology find <symbol>` and `xgauntlet topology outline <path-or-dir>` CLI commands, and integrated navigation guidance into bundled `AGENTS.md` and `spec`/`tdd`/`diagnose` skills.
 - **Atomic Checkpoint Scope Check & Verify Pipeline Hygiene (`Task 123`, `crates/xgauntlet-core`, `crates/xgauntlet-cli`)**:
   - Validated working-tree scope *before* `git add` in `checkpoint` so `.git/index` is never left dirty on `ScopeViolation`.
   - Synchronized `architecture.mermaid`, `architecture.md`, and `docs/architecture/*.md` *before* `manifest_pre` in `verify` so verification never makes its own evidence stale.
@@ -28,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🛠️ Tooling & CI
 - **GitHub Actions Node 24 Runtime Upgrade (`Task 127`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`)**:
   - Upgraded `actions/checkout` and `actions/setup-node` (`node-version: 22`) to `v6` and SHA-pinned `Swatinem/rust-cache` to `v2.9.3` (`d1527c8f67ef9af357290475d4af4b0fab8f12e0`), locked with regression checks in `cross_platform_ci_parity_test.rs` and `packages/cli/test/workflow_billing.test.js`.
+
+### 📚 Documentation
+- **Public Documentation Sync & Runtime Sequence Diagram (`Task 128`, `Task 129`, `README.md`, `packages/cli/README.md`, `CHANGELOG.md`)**:
+  - Synchronized public documentation with v0.18.x capabilities and added an end-to-end runtime sequence diagram to `README.md`.
 
 ## [0.18.3] - 2026-12-13
 
