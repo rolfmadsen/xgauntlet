@@ -4,10 +4,10 @@
 **Task Title**: Task 129: Add End-to-End Mermaid Sequence Diagram to README & NPM CLI README  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `e9799004710a6bc01d171be4ac63a0002a34652a3b04c370d692e619df15d421`  
+**Source Manifest Digest**: `b904cdbfe11006a0077dbfe2af873d63ce880b72dec62a6556970fa453500e39`  
 **Timestamp**: `2026-12-22T11:45:11Z`  
-**Head**: `4e9a853`  
-**Commit**: `4e9a853`  
+**Head**: `1725d3f`  
+**Commit**: `1725d3f`  
 
 ## Acceptance Criteria
 
@@ -32,11 +32,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 352 lineage entries (332 older anchored at `22b99f955d506276...`; full chain in `verification-report.json`).
+> Showing latest 20 of 353 lineage entries (333 older anchored at `8da27dddb5259531...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-ff568bd8` | `Software Engineer` | `DONE` | `ff568bd` | `2026-12-22T10:43:13Z` | `VALID` |
 | `sess-2a4ce8df` | `System Architect` | `SPEC` | `2a4ce8d` | `2026-12-22T10:47:58Z` | `VALID` |
 | `sess-f9094581` | `TDD Craftsman` | `RED` | `f909458` | `2026-12-22T10:48:23Z` | `VALID` |
 | `sess-004cf91e` | `TDD Craftsman` | `GREEN` | `004cf91` | `2026-12-22T10:49:14Z` | `VALID` |
@@ -56,6 +55,7 @@
 | `sess-a7e634f5` | `System Architect` | `SPEC` | `a7e634f` | `2026-12-22T11:42:57Z` | `VALID` |
 | `sess-44896c1a` | `TDD Craftsman` | `RED` | `44896c1` | `2026-12-22T11:43:13Z` | `VALID` |
 | `sess-4e9a8536` | `TDD Craftsman` | `GREEN` | `4e9a853` | `2026-12-22T11:43:32Z` | `VALID` |
+| `sess-1725d3fe` | `Software Engineer` | `DONE` | `1725d3f` | `2026-12-22T11:45:18Z` | `VALID` |
 
 ---
 
