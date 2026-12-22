@@ -32,11 +32,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 353 lineage entries (333 older anchored at `8da27dddb5259531...`; full chain in `verification-report.json`).
+> Showing latest 20 of 354 lineage entries (334 older anchored at `7a815a39110b50a5...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-2a4ce8df` | `System Architect` | `SPEC` | `2a4ce8d` | `2026-12-22T10:47:58Z` | `VALID` |
 | `sess-f9094581` | `TDD Craftsman` | `RED` | `f909458` | `2026-12-22T10:48:23Z` | `VALID` |
 | `sess-004cf91e` | `TDD Craftsman` | `GREEN` | `004cf91` | `2026-12-22T10:49:14Z` | `VALID` |
 | `sess-0bad5090` | `Software Engineer` | `DONE` | `0bad509` | `2026-12-22T10:51:02Z` | `VALID` |
@@ -56,18 +55,6 @@
 | `sess-44896c1a` | `TDD Craftsman` | `RED` | `44896c1` | `2026-12-22T11:43:13Z` | `VALID` |
 | `sess-4e9a8536` | `TDD Craftsman` | `GREEN` | `4e9a853` | `2026-12-22T11:43:32Z` | `VALID` |
 | `sess-1725d3fe` | `Software Engineer` | `DONE` | `1725d3f` | `2026-12-22T11:45:18Z` | `VALID` |
-
----
-
-### 🧪 Test Provenance & Born-Green Verification
-
-| Test Identifier | Status | Baseline Failure Digest | Verified At |
-|---|---|---|---|
-| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `e69b01de8421f3d9...` | `2026-12-22T12:43:13+01:00` |
-| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `e69b01de8421f3d9...` | `2026-12-22T12:43:13+01:00` |
-| `test_workspace_manifests_synchronized_to_version_0_18_3` | `RedCheckpointVerified` | `e69b01de8421f3d9...` | `2026-12-22T12:43:13+01:00` |
-| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `e69b01de8421f3d9...` | `2026-12-22T12:43:13+01:00` |
-| `test_public_docs_and_changelog_cover_recent_cli_and_hygiene_changes` | `RedCheckpointVerified` | `e69b01de8421f3d9...` | `2026-12-22T12:43:13+01:00` |
-| `test_readme_contains_seven_phase_sequence_diagram` | `RedCheckpointVerified` | `e69b01de8421f3d9...` | `2026-12-22T12:43:13+01:00` |
+| `sess-9a274954` | `System Architect` | `SPEC` | `9a27495` | `2026-12-22T14:06:39Z` | `VALID` |
 
 ---
