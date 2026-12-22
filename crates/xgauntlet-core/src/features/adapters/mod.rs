@@ -213,7 +213,7 @@ pub fn format_recovery_hint(task_id: &str, verdict: &AdapterHookVerdict) -> Stri
     } else if verdict.reason.contains("read-only mode") {
         "Mutations are prohibited during read-only phase".to_string()
     } else if verdict.reason_code == Some(4033) {
-        "Use allowed read-only tools/commands (read_file, ls, find (read-only), grep, rg, wc, head, tail, stat, sort, uniq, cut, tr, tree, jq, git status/diff/log/show/ls-files/rev-parse/branch --list, xgauntlet --version/status/check-*), or create/activate a task in tasks/ for mutating commands".to_string()
+        "Use allowed read-only tools/commands (read_file, ls, find (read-only), grep, rg, wc, head, tail, stat, sort, uniq, cut, tr, tree, jq, git status/diff/log/show/ls-files/rev-parse/branch --list, xgauntlet --version/status/check-*/topology outline|find|blast-radius|path|inspect), or create/activate a task in tasks/ for mutating commands".to_string()
     } else if matches!(verdict.reason_code, Some(4031..=4032)) {
         "Create or activate a task in tasks/ (or ask the user to run 'xgauntlet task bind --task <id>' in their terminal) before modifying files".to_string()
     } else {

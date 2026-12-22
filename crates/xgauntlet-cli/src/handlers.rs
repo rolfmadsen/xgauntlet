@@ -97,6 +97,10 @@ fn resolve_verify_save_evidence(
         .unwrap_or(false)
 }
 
+fn resolve_verify_allow_incomplete(allow_incomplete: bool, layer: Option<&str>) -> bool {
+    allow_incomplete || layer.is_some()
+}
+
 #[allow(clippy::too_many_arguments)]
 #[inline(never)]
 pub(crate) fn handle_verify(
@@ -110,6 +114,7 @@ pub(crate) fn handle_verify(
     allow_incomplete: bool,
 ) -> anyhow::Result<()> {
     let effective_save = resolve_verify_save_evidence(workspace, save, no_save, layer);
+    let effective_allow_incomplete = resolve_verify_allow_incomplete(allow_incomplete, layer);
     if !json {
         for notice in
             xgauntlet_core::features::architecture::check_rust_build_script_notices(workspace)
@@ -120,9 +125,14 @@ pub(crate) fn handle_verify(
         if let Ok(contract) = xgauntlet_core::resolve_task_contract(workspace, pre_task.as_deref())
         {
             if !contract.unresolved_criteria.is_empty() {
-                if allow_incomplete {
+                if effective_allow_incomplete {
+                    let mode_label = if layer.is_some() && !allow_incomplete {
+                        "--layer diagnostic mode"
+                    } else {
+                        "--allow-incomplete enabled"
+                    };
                     eprintln!(
-                        "\x1b[33m⚠️  Warning: Task '{}' has {} unresolved acceptance criteria (- [ ]); verification will finish as [INCOMPLETE] (--allow-incomplete enabled):\x1b[0m",
+                        "\x1b[33m⚠️  Warning: Task '{}' has {} unresolved acceptance criteria (- [ ]); verification will finish as [INCOMPLETE] ({mode_label}):\x1b[0m",
                         contract.task_id,
                         contract.unresolved_criteria.len()
                     );
@@ -149,7 +159,7 @@ pub(crate) fn handle_verify(
             task_owned.as_deref(),
             effective_save,
             layer_owned.as_deref(),
-            allow_incomplete,
+            effective_allow_incomplete,
         )
         .await
     })?;

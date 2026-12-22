@@ -24,6 +24,40 @@ fn is_safe_xgauntlet_subcommand(sub: &str) -> bool {
     )
 }
 
+fn is_safe_xgauntlet_topology_args(args: &[String]) -> bool {
+    let Some(action) = args.first().map(|s| s.as_str()) else {
+        return false;
+    };
+    if matches!(action, "--help" | "-h") {
+        return true;
+    }
+    if !matches!(
+        action,
+        "outline" | "find" | "blast-radius" | "path" | "inspect" | "ascii" | "neighbors"
+    ) {
+        return false;
+    }
+    for a in &args[1..] {
+        if a == "--" {
+            break;
+        }
+        if a == "-o"
+            || has_short_flag_char(a, 'o')
+            || a == "--out"
+            || a.starts_with("--out=")
+            || a == "--output"
+            || a.starts_with("--output=")
+            || a == "--save"
+            || a.starts_with("--save=")
+            || a == "--write"
+            || a.starts_with("--write=")
+        {
+            return false;
+        }
+    }
+    true
+}
+
 fn is_safe_xgauntlet_invocation(args: &[String]) -> bool {
     let Some(sub) = args.first().map(|s| s.as_str()) else {
         return false;
@@ -33,23 +67,24 @@ fn is_safe_xgauntlet_invocation(args: &[String]) -> bool {
             .get(1)
             .is_some_and(|s| matches!(s.as_str(), "list" | "status"));
     }
+    if sub == "topology" {
+        return is_safe_xgauntlet_topology_args(&args[1..]);
+    }
     is_safe_xgauntlet_subcommand(sub)
 }
 
-fn is_safe_cargo_run_xgauntlet(args: &[String]) -> bool {
+fn extract_cargo_run_xgauntlet_args(args: &[String]) -> Option<&[String]> {
     let mut i = 0;
     let mut targets_xgauntlet_cli = false;
     while i < args.len() {
         let arg = args[i].as_str();
         if arg == "--" {
-            return targets_xgauntlet_cli && is_safe_xgauntlet_invocation(&args[i + 1..]);
+            return targets_xgauntlet_cli.then_some(&args[i + 1..]);
         }
         if arg == "-p" || arg == "--package" {
-            let Some(pkg) = args.get(i + 1) else {
-                return false;
-            };
+            let pkg = args.get(i + 1)?;
             if pkg != "xgauntlet-cli" {
-                return false;
+                return None;
             }
             targets_xgauntlet_cli = true;
             i += 2;
@@ -58,7 +93,7 @@ fn is_safe_cargo_run_xgauntlet(args: &[String]) -> bool {
             .or_else(|| arg.strip_prefix("-p"))
         {
             if pkg != "xgauntlet-cli" {
-                return false;
+                return None;
             }
             targets_xgauntlet_cli = true;
             i += 1;
@@ -74,10 +109,26 @@ fn is_safe_cargo_run_xgauntlet(args: &[String]) -> bool {
         ) {
             i += 1;
         } else {
-            return false;
+            return None;
         }
     }
-    false
+    None
+}
+
+fn extract_xgauntlet_args(seg: &[String]) -> Option<&[String]> {
+    let exe = normalize_executable(seg.first()?);
+    match exe.as_str() {
+        "xgauntlet" => Some(&seg[1..]),
+        "npx" if seg.len() > 2 && seg[1] == "xgauntlet" => Some(&seg[2..]),
+        "cargo" if seg.get(1).map(|s| s.as_str()) == Some("run") => {
+            extract_cargo_run_xgauntlet_args(&seg[2..])
+        }
+        _ => None,
+    }
+}
+
+fn is_safe_cargo_run_xgauntlet(args: &[String]) -> bool {
+    extract_cargo_run_xgauntlet_args(args).is_some_and(is_safe_xgauntlet_invocation)
 }
 
 fn is_safe_find_args(args: &[String]) -> bool {
@@ -351,6 +402,11 @@ pub fn explain_read_only_command_denial(cmd: &str, segments: &[Vec<String>]) -> 
     for seg in segments {
         if seg.is_empty() || is_safe_command_segment(seg) {
             continue;
+        }
+        if let Some(x_args) = extract_xgauntlet_args(seg) {
+            if x_args.first().map(|s| s.as_str()) == Some("topology") {
+                return "Command 'xgauntlet topology' with mutating subcommand or write flags is not allowed during Task: NONE (Read-Only); only read-only topology queries (outline, find, blast-radius, path, inspect, ascii, neighbors) are permitted.".into();
+            }
         }
         let exe = normalize_executable(&seg[0]);
         return match exe.as_str() {

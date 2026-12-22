@@ -760,8 +760,16 @@ fn test_verify_layer_runs_selected_layer_despite_unresolved_criteria() {
     std::fs::create_dir_all(&sidecar).unwrap();
     let marker_fast = sidecar.join("fast.txt");
     let marker_slow = sidecar.join("slow.txt");
-    let fast_cmd = probe_cmd_toml(&["touch", &marker_fast.to_string_lossy().replace('\\', "/"), "fast"]);
-    let slow_cmd = probe_cmd_toml(&["touch", &marker_slow.to_string_lossy().replace('\\', "/"), "slow"]);
+    let fast_cmd = probe_cmd_toml(&[
+        "touch",
+        &marker_fast.to_string_lossy().replace('\\', "/"),
+        "fast",
+    ]);
+    let slow_cmd = probe_cmd_toml(&[
+        "touch",
+        &marker_slow.to_string_lossy().replace('\\', "/"),
+        "slow",
+    ]);
     let toml = format!(
         "stack = \"rust\"\nsave_evidence = true\n\n[[layers]]\nname = \"fast\"\ncommand = {fast_cmd}\ntimeout_seconds = 10.0\n\n[[layers]]\nname = \"slow\"\ncommand = {slow_cmd}\ntimeout_seconds = 10.0\n"
     );
@@ -803,7 +811,10 @@ fn test_verify_layer_runs_selected_layer_despite_unresolved_criteria() {
         marker_fast.exists(),
         "--layer fast must execute selected layer despite unchecked criteria; stdout:\n{stdout_layer}\nstderr:\n{stderr_layer}"
     );
-    assert!(!marker_slow.exists(), "--layer fast must not run slow layer");
+    assert!(
+        !marker_slow.exists(),
+        "--layer fast must not run slow layer"
+    );
     assert!(
         !ws.join("verification-report.json").exists(),
         "--layer fast must not auto-save verification-report.json"
@@ -833,8 +844,12 @@ fn test_verify_layer_runs_selected_layer_despite_unresolved_criteria() {
         ])
         .output()
         .expect("failed to run verify --layer fast --json");
-    let parsed: serde_json::Value = serde_json::from_slice(&out_json.stdout)
-        .unwrap_or_else(|e| panic!("invalid JSON ({e}):\n{}", String::from_utf8_lossy(&out_json.stdout)));
+    let parsed: serde_json::Value = serde_json::from_slice(&out_json.stdout).unwrap_or_else(|e| {
+        panic!(
+            "invalid JSON ({e}):\n{}",
+            String::from_utf8_lossy(&out_json.stdout)
+        )
+    });
     assert_eq!(parsed["verdict"], "INCOMPLETE");
     let checks = parsed["checks"].as_array().expect("checks array");
     assert_eq!(checks.len(), 1);

@@ -158,8 +158,7 @@ fn test_ac1_readonly_topology_policy_allowlist_denials_and_recovery_text() {
     );
 
     // End-to-end Antigravity PreToolUse hook checks
-    let (code_ok, out_ok) =
-        run_antigravity_cmd(ws.path(), "xgauntlet topology outline src/lib.rs");
+    let (code_ok, out_ok) = run_antigravity_cmd(ws.path(), "xgauntlet topology outline src/lib.rs");
     assert_eq!(
         code_ok, 0,
         "AC1 (hook): Read-only topology outline must be allowed: {out_ok}"
@@ -222,7 +221,13 @@ fn test_ac2_merge_task_test_provenance_preserves_chronological_order_and_latest_
         MAX_REPORT_PROVENANCE_ENTRIES,
         "merged provenance must be capped at {MAX_REPORT_PROVENANCE_ENTRIES}"
     );
-    for dropped in ["test_old_01", "test_old_02", "test_old_03", "test_old_04", "test_old_05"] {
+    for dropped in [
+        "test_old_01",
+        "test_old_02",
+        "test_old_03",
+        "test_old_04",
+        "test_old_05",
+    ] {
         assert!(
             merged.iter().all(|e| e.test_identifier != dropped),
             "oldest non-updated entry '{dropped}' must be dropped first"

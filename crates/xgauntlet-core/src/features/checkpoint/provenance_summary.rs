@@ -132,8 +132,11 @@ pub fn compact_provenance_entry(entry: &mut TestProvenanceEvidence) {
 
 /// Merges freshly collected provenance entries with existing report entries scoped strictly to `task_id`.
 ///
-/// Historical entries from other tasks are discarded, oversized `failure_output` logs are compacted
-/// with SHA-256 digests preserved, and the total retained list is capped at [`MAX_REPORT_PROVENANCE_ENTRIES`].
+/// Entries are ordered chronologically (oldest first, newest last): existing task-owned entries
+/// come first, freshly collected entries follow, and duplicates are moved/replaced at the newest
+/// position. Historical entries from other tasks are discarded, oversized `failure_output` logs
+/// are compacted with SHA-256 digests preserved, and the total retained list is capped at
+/// [`MAX_REPORT_PROVENANCE_ENTRIES`] by dropping the oldest entries from the front.
 pub fn merge_task_test_provenance(
     task_id: &str,
     report_task_id: &str,
@@ -143,19 +146,6 @@ pub fn merge_task_test_provenance(
 ) -> Option<Vec<TestProvenanceEvidence>> {
     let mut merged: Vec<TestProvenanceEvidence> = Vec::new();
     let stamp = (!task_id.trim().is_empty()).then(|| task_id.to_string());
-
-    for mut entry in collected {
-        compact_provenance_entry(&mut entry);
-        if entry.task_id.is_none() {
-            entry.task_id = stamp.clone();
-        }
-        if !merged
-            .iter()
-            .any(|m| m.test_identifier == entry.test_identifier)
-        {
-            merged.push(entry);
-        }
-    }
 
     if let Some(existing_list) = existing {
         for mut entry in existing_list {
@@ -176,13 +166,18 @@ pub fn merge_task_test_provenance(
             if entry.task_id.is_none() {
                 entry.task_id = stamp.clone();
             }
-            if !merged
-                .iter()
-                .any(|m| m.test_identifier == entry.test_identifier)
-            {
-                merged.push(entry);
-            }
+            merged.retain(|m| m.test_identifier != entry.test_identifier);
+            merged.push(entry);
         }
+    }
+
+    for mut entry in collected {
+        compact_provenance_entry(&mut entry);
+        if entry.task_id.is_none() {
+            entry.task_id = stamp.clone();
+        }
+        merged.retain(|m| m.test_identifier != entry.test_identifier);
+        merged.push(entry);
     }
 
     if merged.len() > MAX_REPORT_PROVENANCE_ENTRIES {
