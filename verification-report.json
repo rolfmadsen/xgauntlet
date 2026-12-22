@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "116-session-saturation-visibility-and-handoff-boundaries",
     "task_title": "Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries",
-    "task_digest": "e887db26e382defe7e7a6e2a25d9ae2d6eddc4abb7cf541e99dcb6f43e72401c",
+    "task_digest": "6c2bc02f2c9441b408abdb27abdff8f1e86ebbd73cf1eb5a1f15dea71a76e800",
     "acceptance_criteria": [
       "**AC1 (Kalibreret transcript-parsing & `SessionHealth` uden alarmtræthed):** Udskil transcript-parsing til `telemetry/transcript.rs`; tæl reelle `USER_INPUT` bruger-turns (fallback til model-steps kun hvis 0 user-linjer) og læs eksakte `input_tokens + cache_read_tokens` fra seneste `PLANNER_RESPONSE` i JSONL (fallback til char-estimat inkl. tool-outputs); tilføj `SessionHealthStatus::Critical` (`🚨 Critical`) ved `estimated_tokens >= 300_000` mens eksisterende `from_turns`/`from_usage`-kontrakter (`<=10` Optimal, `11..=18` Aging, `>=19` / `>=120k` Saturated) bevares bagudkompatible.",
       "**AC2 (Synlig engangs-eskalering under tool-loops i Antigravity `PreInvocation`):** Når `SessionHealthStatus` krydser op i `Saturated` eller `Critical` under et internt tool-loop (`invocationNum > 1`), udsender `PreInvocation` et kompakt 1-linjes inline `metadata.user_markdown`-varsel én gang pr. eskaleringstrin (uden at forstyrre Smart Kadence for almindelige tool-loops uden eskalering).",
@@ -18,19 +18,19 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "7bd2bcbda0e9e051dccee154a252b1d6ef383d85512bf26b3a6a58a2c45ecf41",
+    "source_content_digest": "6bd84f10be81bac021f5d23d6fa30e1c9f161dca35e2601cc9bf856345b0c022",
     "source_manifest_digest_pre": "e050f1f14b9fb2afc522f0f64332802a12cba842bd38c5ff52adb38fc5c2b9e3",
-    "source_manifest_digest_post": "e050f1f14b9fb2afc522f0f64332802a12cba842bd38c5ff52adb38fc5c2b9e3",
+    "source_manifest_digest_post": "18f8418b90b526a7ff8e4a5e636dcc7d864794f8f1c8f987d8659a019114f3e7",
     "config_digest": "7fc2840102b4f9c1e6ff969a9723aff912c956e1ec7f62ad609c64b666982a3c",
-    "task_digest": "e887db26e382defe7e7a6e2a25d9ae2d6eddc4abb7cf541e99dcb6f43e72401c",
+    "task_digest": "6c2bc02f2c9441b408abdb27abdff8f1e86ebbd73cf1eb5a1f15dea71a76e800",
     "policy_digest": "4ad734edc1b33a41a21009288c7fcc44997c075e0a6b100f8f27d4e4aeda8583",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 387,
     "vcs": {
       "type": "git",
-      "head": "99fd2bc",
-      "commit": "99fd2bc",
-      "is_dirty": true
+      "head": "04c99e8",
+      "commit": "04c99e8",
+      "is_dirty": false
     }
   },
   "execution_metadata": {
@@ -85,7 +85,7 @@
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.2693305480000001,
+      "duration_seconds": 1.269330548,
       "optional": false,
       "passed": true,
       "log_digest": "f20c2811277e230b085172641ee165a6ca1d8b2a7022aef72f2d58cb65bfa157"
@@ -2714,6 +2714,14 @@
         "commit_oid": "99fd2bcf789c03add511eb65d208d4e7b8c5ff74",
         "timestamp": "2026-12-22T09:47:51Z",
         "digest": "09f591edbffac87ce9ef49708414ad31d01b5c904b56fa0f617adf59810c7679"
+      },
+      {
+        "session_nonce": "sess-04c99e86",
+        "role": "Software Engineer",
+        "phase": "DONE",
+        "commit_oid": "04c99e8696f73020245e93f715212e8eebd58ff1",
+        "timestamp": "2026-12-22T09:49:39Z",
+        "digest": "e17301eaefcd24b5862b3d7170af37baef7705fc69cd3e582841a3154dd682bd"
       }
     ]
   },
