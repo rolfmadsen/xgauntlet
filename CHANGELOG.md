@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-22
+
+### 🐛 Fixed
+- **Read-Only `topology` Policy, Chronological Provenance Order & `verify --layer` (`Task 132`, `crates/gauntlet-policy-engine`, `crates/xgauntlet-core`, `crates/xgauntlet-cli`)**:
+  - Allowed read-only `xgauntlet topology` subcommands (`outline`, `find`, `blast-radius`, `path`, `inspect`, `ascii`, `neighbors`, `--help`) for `xgauntlet`, `npx xgauntlet`, and `cargo run -p xgauntlet-cli --` in `Task: NONE` (Read-Only) mode while keeping mutating subcommands/flags (`export`, `open`, `scan`, `-o`, `--out`, `--output`, `--save`, `--write`) denied fail-closed (`4033`) with updated denial/recovery text and rebuilt `gauntlet_policy.wasm`.
+  - Fixed chronological ordering in `merge_task_test_provenance` (existing entries first, freshly collected entries last, updated duplicates moved to the newest position) so the 50-entry cap drops the oldest entries and `evidence.md` displays the latest 25.
+  - Enabled `xgauntlet verify --layer <name>` to execute the selected layer diagnostically (`save_evidence = false`) even when acceptance criteria (`- [ ]`) remain unchecked, while preserving fail-fast `[INCOMPLETE]` for full `xgauntlet verify`.
+
+### 🛠️ Tooling & CI
+- **CI Tag-Trigger Deduplication & Dependency Maintenance (`.github/workflows/ci.yml`, `Cargo.lock`)**:
+  - Removed the redundant `tags: ['v*.*.*']` push trigger from `.github/workflows/ci.yml` (already invoked by `.github/workflows/release.yml` via `workflow_call`) to prevent duplicate 4-OS CI matrices competing for GitHub Actions runners during tag releases.
+  - Updated yanked `serde` and `pin-project-lite` versions in `Cargo.lock`.
+
 ## [0.19.0] - 2026-12-22
 
 ### 🚀 Added & Enhanced

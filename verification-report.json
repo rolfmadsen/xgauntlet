@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "132-readonly-topology-provenance-order-and-verify-layer",
     "task_title": "Task 132: Read-Only Topology Policy, Provenance Order & Verify --layer Fix",
-    "task_digest": "bfe5c166dba9b4059010f3ad46295777f1b644f69dfca0338029c05633caf573",
+    "task_digest": "8b94303c4bf4d8001d0898f6e56c70ac6bde9c1919c2f76cc676dedb10375ad5",
     "acceptance_criteria": [
       "**AC1 (Read-Only `xgauntlet topology` i WASM policy-motoren)**: `is_safe_xgauntlet_invocation` i `crates/gauntlet-policy-engine/src/command_read_only.rs` tillader read-only `topology`-underkommandoer (`outline`, `find`, `blast-radius`, `path`, `ascii`, `neighbors`) for `xgauntlet`, `npx xgauntlet` og `cargo run -p xgauntlet-cli --` i `Task: NONE` (Read-Only), mens skrivende underkommandoer og flag (`export`, `open`, `scan`, `--out`, `-o`, `--save`, `--write`) fortsat afvises fail-closed (`4033`). `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` genkompileres med `wasm32-unknown-unknown`, og denial/recovery-teksten opdateres med read-only `topology`.",
       "**AC2 (Kronologisk rækkefølge i `merge_task_test_provenance` & `evidence.md`)**: `merge_task_test_provenance` i `crates/xgauntlet-core/src/features/checkpoint/provenance_summary.rs` placerer eksisterende task-poster før nye `collected`-poster (og ved duplikeret `test_identifier` erstatter/flytter den opdaterede post til nyeste position), så loftet `MAX_REPORT_PROVENANCE_ENTRIES` (`50`) via `drain(0..drop_count)` altid dropper de *ældste* poster og bevarer de *nyeste*, og `evidence.md` (`&provenance[omitted..]`) altid viser de nyeste 25 poster.",
@@ -16,25 +16,25 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "f75ab8db444351cc7e8a383a1c4670c4dd921419a875065210e10cc64ebe82dd",
-    "source_manifest_digest_pre": "8dc00b919d9f5b2088036420da4cdfc53127cf15f8aef1cfaa8db6431f9c7fe6",
-    "source_manifest_digest_post": "acfd4893e31b2f0304c8e262d58fa6c5d35a1b18ae9e7e11725837f9f2913b33",
-    "config_digest": "056c02954aa8cc301bee15a7a77c1943a06e23ad00b4f05abc2301fc7693caf0",
-    "task_digest": "bfe5c166dba9b4059010f3ad46295777f1b644f69dfca0338029c05633caf573",
-    "policy_digest": "9727cbcdf9e10f4c06433139709830cb970b8a317be628f90f42da13b6d3206c",
+    "source_content_digest": "79983d0f45d2427a27c32546074d1e944fa71cf33757e595cb6354449987d52b",
+    "source_manifest_digest_pre": "c198e39fe0d96473987c6b03d124552e7a7798964e57df5bfa07c52b15b80daa",
+    "source_manifest_digest_post": "c198e39fe0d96473987c6b03d124552e7a7798964e57df5bfa07c52b15b80daa",
+    "config_digest": "d7e38af64ebdca450cb28d4360f67b3b32feb1d6e6ab19bc4287739962e90716",
+    "task_digest": "8b94303c4bf4d8001d0898f6e56c70ac6bde9c1919c2f76cc676dedb10375ad5",
+    "policy_digest": "15a7dea32ee4e408a1e6beb6a743d957c533a0277e8f37f650ea764c8aba7dc0",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 406,
     "vcs": {
       "type": "git",
-      "head": "e523305",
-      "commit": "e523305",
-      "is_dirty": false
+      "head": "82d5846",
+      "commit": "82d5846",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-22T15:05:43Z",
-    "finished_at": "2026-12-22T15:07:25Z",
-    "total_duration_seconds": 102.659308977,
+    "started_at": "2026-12-22T15:35:41Z",
+    "finished_at": "2026-12-22T15:37:32Z",
+    "total_duration_seconds": 110.885358535,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -47,16 +47,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.380158795,
+      "duration_seconds": 5.919077938,
       "optional": false,
       "passed": true,
-      "log_digest": "4989fe535bd2e50c9286931b9129638fff235ab505ed1734cd6e9b0448e4ecdb"
+      "log_digest": "f4d49ac66f51fdec0c629ef27617b93e5e795b7275fdc874f714fb017d4a39e1"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.363014725,
+      "duration_seconds": 0.351517795,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -65,43 +65,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 3.263448769,
+      "duration_seconds": 3.291191052,
       "optional": false,
       "passed": true,
-      "log_digest": "8565da4fb5ca7f4a0288e290403589efa2349a8a069b89599b29857c6539df13"
+      "log_digest": "a7fb0aff2a16915ad2bdeb18caf93753605348c35674da05500d43d1e8d6cea6"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 97.234856649,
+      "duration_seconds": 99.449225046,
       "optional": false,
       "passed": true,
-      "log_digest": "af61f1db63bf798def9ee726a42399dae93cd0d75938a46f1123f1c91af1fbaa"
+      "log_digest": "a6f539c263e428739962ae40840d7786b5eea25aaa5f44df6dea63c27a52bb44"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.932709128,
+      "duration_seconds": 1.197783744,
       "optional": false,
       "passed": true,
-      "log_digest": "70742c477fc81b64cc04f21fca8e1325420a0ed612fcf8d9ed911bc68c66c91e"
+      "log_digest": "3929b0efa7216ee34c8b311f834267add127477c12ae144f58662f4a2172f01f"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.098026574,
+      "duration_seconds": 0.30942592,
       "optional": false,
       "passed": true,
-      "log_digest": "bc60a9d0d4b3cb1b97c924f97c1ea81ef237cfb0d283b17ea3f735e730eeb381"
+      "log_digest": "0e817a9a6265a9ad46b6ec4f912e7bfa4a9d9a494e0a6068d71bba9146476341"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.008957701,
+      "duration_seconds": 0.012548346,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -3018,7 +3018,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_cli_task_id_alias_supported_on_check_spec",
@@ -3026,7 +3026,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_cli_task_id_alias_supported_on_handoff",
@@ -3034,7 +3034,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_cli_task_new_bugfix_one_liner_with_scope_and_test",
@@ -3042,7 +3042,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_verify_incomplete_prints_unresolved_criteria_and_early_warning",
@@ -3050,7 +3050,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_verify_failed_layer_prints_tail_lines_and_log_file_path",
@@ -3058,7 +3058,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_verify_timeout_margin_warning_at_85_percent",
@@ -3066,7 +3066,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_verify_respects_save_evidence_default_and_no_save_override",
@@ -3074,7 +3074,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_checkpoint_done_force_verify_flag_forces_rerun",
@@ -3082,7 +3082,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_check_architecture_renders_build_rs_notices_and_verify_warns_early",
@@ -3090,7 +3090,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_status_command_prints_compact_cockpit_snapshot",
@@ -3098,7 +3098,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_verify_fail_fast_incomplete_allow_incomplete_opt_in_and_verify_active_env",
@@ -3106,7 +3106,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_verify_layer_runs_selected_layer_despite_unresolved_criteria",
@@ -3114,7 +3114,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_ac1_readonly_topology_policy_allowlist_denials_and_recovery_text",
@@ -3122,7 +3122,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     },
     {
       "test_identifier": "test_ac2_merge_task_test_provenance_preserves_chronological_order_and_latest_evidence_md",
@@ -3130,7 +3130,7 @@
       "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
       "verified_at": "2026-12-22T16:04:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "132"
+      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
     }
   ]
 }

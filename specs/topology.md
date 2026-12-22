@@ -30,4 +30,4 @@ The `topology` feature provides sub-5ms deterministic code topology analysis, AS
 - [Task 095: 1-Klik Mermaid DX, Feature-Scoped Diagrammer, Pele Viewer & HUD Links](../tasks/archive/095-mermaid-dx-markdown-scope-and-pele-viewer.md)
 - [Task 112: Deterministisk Sortering & Write-If-Changed i Topology/Mermaid](../tasks/archive/112-deterministic-topology-mermaid-and-write-if-changed.md)
 - [Task 131: Polyglot Topology Navigation (Path-Unique Graph, Line Spans, Find & Outline)](../tasks/archive/131-polyglot-topology-navigation-find-outline-and-blast-radius.md)
-- [Task 132: Read-Only Topology Policy, Provenance Order & Verify --layer Fix](../tasks/132-readonly-topology-provenance-order-and-verify-layer.md)
+- [Task 132: Read-Only Topology Policy, Provenance Order & Verify --layer Fix](../tasks/archive/132-readonly-topology-provenance-order-and-verify-layer.md)

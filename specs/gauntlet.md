@@ -26,4 +26,4 @@ The `gauntlet` feature executes sequential, fail-closed multi-layer verification
 - [Task 118: Rust Build- og Verifikations-DX: Digest-reuse ved DONE, Single-Binary Scoped Tests & build.rs-guard](../tasks/archive/118-rust-build-and-verification-dx.md)
 - [Task 123: Atomic Checkpoint Scope Check & Verify Pipeline Hygiene](../tasks/archive/123-atomic-checkpoint-scope-and-verify-pipeline-hygiene.md)
 - [Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene](../tasks/archive/124-bounded-evidence-reports-and-pretooluse-matcher-hygiene.md)
-- [Task 132: Read-Only Topology Policy, Provenance Order & Verify --layer Fix](../tasks/132-readonly-topology-provenance-order-and-verify-layer.md)
+- [Task 132: Read-Only Topology Policy, Provenance Order & Verify --layer Fix](../tasks/archive/132-readonly-topology-provenance-order-and-verify-layer.md)

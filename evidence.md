@@ -4,10 +4,10 @@
 **Task Title**: Task 132: Read-Only Topology Policy, Provenance Order & Verify --layer Fix  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `acfd4893e31b2f0304c8e262d58fa6c5d35a1b18ae9e7e11725837f9f2913b33`  
-**Timestamp**: `2026-12-22T15:07:25Z`  
-**Head**: `e523305`  
-**Commit**: `e523305`  
+**Source Manifest Digest**: `c198e39fe0d96473987c6b03d124552e7a7798964e57df5bfa07c52b15b80daa`  
+**Timestamp**: `2026-12-22T15:37:32Z`  
+**Head**: `82d5846`  
+**Commit**: `82d5846`  
 
 ## Acceptance Criteria
 
@@ -21,13 +21,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.380s` |
-| `format` | `PASSED` | `0` | `0.363s` |
-| `lint` | `PASSED` | `0` | `3.263s` |
-| `unit` | `PASSED` | `0` | `97.235s` |
-| `npm` | `PASSED` | `0` | `0.933s` |
-| `invariants` | `PASSED` | `0` | `0.098s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.009s` |
+| `architecture` | `PASSED` | `0` | `5.919s` |
+| `format` | `PASSED` | `0` | `0.352s` |
+| `lint` | `PASSED` | `0` | `3.291s` |
+| `unit` | `PASSED` | `0` | `99.449s` |
+| `npm` | `PASSED` | `0` | `1.198s` |
+| `invariants` | `PASSED` | `0` | `0.309s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.013s` |
 
 ---
 
