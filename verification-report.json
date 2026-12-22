@@ -4,36 +4,40 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "129-add-runtime-sequence-diagram-to-readme",
-    "task_title": "Task 129: Add End-to-End Mermaid Sequence Diagram to README & NPM CLI README",
-    "task_digest": "4a8bc51085eade26e6d08415bd10302857ba174f37db02ebf6b794a97b03659d",
+    "task_id": "131-polyglot-topology-navigation-find-outline-and-blast-radius",
+    "task_title": "Task 131: Polyglot Topology Navigation (Path-Unique Graph, Line Spans, Find & Outline)",
+    "task_digest": "f11d9bcb0c47c51b25a87130eb377dcd621557f2be415571a04b93da8e696386",
     "acceptance_criteria": [
-      "**AC1 (RED paritetstest):** `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` kræver, at både `README.md` og `packages/cli/README.md` indeholder et `sequenceDiagram` med eksplicitte fase-overskrifter `FASE 1` til `FASE 7` (`Note over User,CI:`).",
-      "**AC2 (Sekvensdiagram i `README.md` & byte-paritet i `packages/cli/README.md`):** Det fulde 7-fasede Mermaid-sekvensdiagram indsættes i `README.md` under `### 4. Dybdegående Kodediagnostik & Runtime Udfaldsrum` med `Note over User,CI: FASE N — ...` placeret over hver `rect`-blok (så `FASE 1` renderer identisk med `FASE 2`–`FASE 7`), og `packages/cli/README.md` synkroniseres byte-for-byte."
+      "**AC1 (Sti-unikke modul-ID'er på alle 5 sprog)**: Rust, TypeScript/JS, Python, Go og Java bruger entydige, deterministiske modul-ID'er baseret på normaliseret relativ filsti (`/`), så filer med samme filnavn i forskellige mapper (`mod.rs`, `models.rs`, `state.rs`, `index.ts`, `__init__.py` m.fl.) aldrig overskriver hinanden.",
+      "**AC2 (Pålidelig polyglot import- og modul-opløsning)**: Interne `EdgeType::Imports`-kanter opløses til eksisterende mål-noder på tværs af alle 5 sprog (Rust `mod`, `use crate::...`, `use super::...`, `use self::...`, `{...}`-træer og `mod.rs`-mapper; TS/JS relative `./`/`../` og `index.*`; Python relative/pakke-imports og `__init__.py`; Go modul-imports mod `go.mod`; Java interne pakke-imports), med genbrug af principper/hjælpere fra `features/architecture/imports.rs` hvor relevant, så interne imports ikke ender som døde mål.",
+      "**AC3 (Linjeintervaller & signaturer på symboler)**: `TopologyNode` registrerer 1-indekseret `start_line` og `end_line` (samt kort signatur) for funktioner, metoder, structs, enums, traits, klasser og interfaces på tværs af alle 5 sprog (brace-matching for Rust/TS/Go/Java, indrykning for Python).",
+      "**AC4 (Token-kompakte CLI-kommandoer: `find`, `outline`, forbedret `blast-radius`)**:",
+      "**AC5 (Kobling til xGauntlets agent-regler & skills)**: Opdatér `.agents/plugins/xgauntlet/rules/AGENTS.md` og `.agents/plugins/xgauntlet/skills/{tdd,diagnose,spec}/SKILL.md` med kort, konkret instruks om at bruge `xgauntlet topology outline`, `find` og `blast-radius` ved store filer (>300 linjer) og tværgående ændringer.",
+      "**AC6 (Modularitet, ADR 0015-grænser, Zero-Daemon & Verifikation)**: Split polyglot parsing og query-logik rent i nye moduler under `crates/xgauntlet-core/src/features/topology/` (hold hver produktionsfil inden for `max_file_lines <= 800`, `production_sloc <= 400`, `fan-out <= 10`, `cohesion_clusters <= 3`, inkl. refaktorering af `parser.rs` som pt. er 760 linjer); bevar eksisterende Mermaid-determinisme; bestå isolerede accepttests i `crates/xgauntlet-core/tests/topology_navigation_test.rs` samt fuld `cargo run -p xgauntlet-cli -- verify`."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "7c70d8f5ad4c6af1bf851d471b924845d978d25371c5b9e0296174d8b9c49101",
-    "source_manifest_digest_pre": "e9799004710a6bc01d171be4ac63a0002a34652a3b04c370d692e619df15d421",
-    "source_manifest_digest_post": "b904cdbfe11006a0077dbfe2af873d63ce880b72dec62a6556970fa453500e39",
+    "source_content_digest": "b8c78b9ed50f0e6008e79ca9dd5b6c8f8ab49d09f9e835659e6821ad59ac94bd",
+    "source_manifest_digest_pre": "f35e8080cf11a14845be294dab18509e365b8516454eae14458981bc7ce61caa",
+    "source_manifest_digest_post": "f35e8080cf11a14845be294dab18509e365b8516454eae14458981bc7ce61caa",
     "config_digest": "20e5440f5cdcb20ecc58c72b0b45d7f4fde408e4284f7e7f75e4340d88ba57fb",
-    "task_digest": "4a8bc51085eade26e6d08415bd10302857ba174f37db02ebf6b794a97b03659d",
+    "task_digest": "f11d9bcb0c47c51b25a87130eb377dcd621557f2be415571a04b93da8e696386",
     "policy_digest": "9727cbcdf9e10f4c06433139709830cb970b8a317be628f90f42da13b6d3206c",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 397,
+    "included_files_count": 404,
     "vcs": {
       "type": "git",
-      "head": "1725d3f",
-      "commit": "1725d3f",
-      "is_dirty": false
+      "head": "c92bf7d",
+      "commit": "c92bf7d",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-22T11:43:42Z",
-    "finished_at": "2026-12-22T11:45:11Z",
-    "total_duration_seconds": 89.766826144,
+    "started_at": "2026-12-22T14:10:31Z",
+    "finished_at": "2026-12-22T14:12:10Z",
+    "total_duration_seconds": 98.619416115,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -46,16 +50,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.605360096,
+      "duration_seconds": 0.380897587,
       "optional": false,
       "passed": true,
-      "log_digest": "c9670de913b0377a6cd9009f162d461856262f81c1bf2a98dfb6cf558d29c832"
+      "log_digest": "1a91e86b84c80a960fb38fc29b73adc03a2aec48e9522714f2e22ed4a5a79ab5"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.338771298,
+      "duration_seconds": 0.355498898,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -64,43 +68,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.273023467,
+      "duration_seconds": 2.871524264,
       "optional": false,
       "passed": true,
-      "log_digest": "558aef9481ef10dcbb0039ba0dd90e5a6ba627947d2137e5c701fe62b2758ed6"
+      "log_digest": "ed57f82abe921000029455965ff993c07c1cd13514065f7c77b0e79555312c0f"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 87.132277394,
+      "duration_seconds": 93.338999049,
       "optional": false,
       "passed": true,
-      "log_digest": "e9ce01a62c40c2633515a316b82c690f91b9eebce379cd961a1dcfc8e30e2b18"
+      "log_digest": "22b565c40ca1c0043ba859401d0d667dfb172b01bf13cc0cc2634bb88552beaf"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.029564547,
+      "duration_seconds": 1.13083289,
       "optional": false,
       "passed": true,
-      "log_digest": "e231df419f3f3ccebf01e0af5ab0d1bc591ba7d495c97d15418d3a3e25083e86"
+      "log_digest": "b05b831281f62bd29895a988d8389089fea0eb3b6c5303ea7c24aef49f796f45"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.116079058,
+      "duration_seconds": 0.127657987,
       "optional": false,
       "passed": true,
-      "log_digest": "748e16aa7cafa62beb1df96fee0958276580bdff5607832237f4895816ca2e18"
+      "log_digest": "bf036547ac23935f6d678e805a66547795ba6a7a824d9c2ca717c3383f01b44f"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.011436736,
+      "duration_seconds": 0.027363521,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2959,6 +2963,14 @@
         "commit_oid": "69fd7ec47e296f31625a91a714256308995005ab",
         "timestamp": "2026-12-22T14:07:11Z",
         "digest": "f836b9dc57e9e7eb7d7c2a6e26ca1b1aaa4d1c3b1b635cd6efc03d0560aa89dd"
+      },
+      {
+        "session_nonce": "sess-c92bf7de",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "c92bf7de629587d2b2325363328201fa9d4938ee",
+        "timestamp": "2026-12-22T14:10:12Z",
+        "digest": "fed85d7b32c807b1354786db90cc6d90d496342d8969516c13375067a3ec6086"
       }
     ]
   },

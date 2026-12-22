@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 131: Polyglot Topology Navigation (Path-Unique Graph, Line Spans, Find & Outline)"
 description: "Opgradere xgauntlet topology på tværs af Rust, TypeScript/JS, Python, Go og Java med sti-unikke modul-ID'er, pålidelig import-opløsning, linjeintervaller på symboler, token-kompakte CLI-opslag (find, outline, blast-radius) samt kobling til xGauntlets agent-regler og skills."
-status: active
+status: done
 intent: enhancement
 feature: topology
 spec_ref: "specs/topology.md"
@@ -28,7 +28,7 @@ test_refs:
 
 # Task 131: Polyglot Topology Navigation (Path-Unique Graph, Line Spans, Find & Outline)
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-12-22`
 
@@ -47,15 +47,15 @@ Målet er en lynhurtig, deterministisk "indholdsfortegnelse med sidetal og afhæ
 
 ## 📋 Acceptance Criteria
 
-- [ ] **AC1 (Sti-unikke modul-ID'er på alle 5 sprog)**: Rust, TypeScript/JS, Python, Go og Java bruger entydige, deterministiske modul-ID'er baseret på normaliseret relativ filsti (`/`), så filer med samme filnavn i forskellige mapper (`mod.rs`, `models.rs`, `state.rs`, `index.ts`, `__init__.py` m.fl.) aldrig overskriver hinanden.
-- [ ] **AC2 (Pålidelig polyglot import- og modul-opløsning)**: Interne `EdgeType::Imports`-kanter opløses til eksisterende mål-noder på tværs af alle 5 sprog (Rust `mod`, `use crate::...`, `use super::...`, `use self::...`, `{...}`-træer og `mod.rs`-mapper; TS/JS relative `./`/`../` og `index.*`; Python relative/pakke-imports og `__init__.py`; Go modul-imports mod `go.mod`; Java interne pakke-imports), med genbrug af principper/hjælpere fra `features/architecture/imports.rs` hvor relevant, så interne imports ikke ender som døde mål.
-- [ ] **AC3 (Linjeintervaller & signaturer på symboler)**: `TopologyNode` registrerer 1-indekseret `start_line` og `end_line` (samt kort signatur) for funktioner, metoder, structs, enums, traits, klasser og interfaces på tværs af alle 5 sprog (brace-matching for Rust/TS/Go/Java, indrykning for Python).
-- [ ] **AC4 (Token-kompakte CLI-kommandoer: `find`, `outline`, forbedret `blast-radius`)**:
+- [x] **AC1 (Sti-unikke modul-ID'er på alle 5 sprog)**: Rust, TypeScript/JS, Python, Go og Java bruger entydige, deterministiske modul-ID'er baseret på normaliseret relativ filsti (`/`), så filer med samme filnavn i forskellige mapper (`mod.rs`, `models.rs`, `state.rs`, `index.ts`, `__init__.py` m.fl.) aldrig overskriver hinanden.
+- [x] **AC2 (Pålidelig polyglot import- og modul-opløsning)**: Interne `EdgeType::Imports`-kanter opløses til eksisterende mål-noder på tværs af alle 5 sprog (Rust `mod`, `use crate::...`, `use super::...`, `use self::...`, `{...}`-træer og `mod.rs`-mapper; TS/JS relative `./`/`../` og `index.*`; Python relative/pakke-imports og `__init__.py`; Go modul-imports mod `go.mod`; Java interne pakke-imports), med genbrug af principper/hjælpere fra `features/architecture/imports.rs` hvor relevant, så interne imports ikke ender som døde mål.
+- [x] **AC3 (Linjeintervaller & signaturer på symboler)**: `TopologyNode` registrerer 1-indekseret `start_line` og `end_line` (samt kort signatur) for funktioner, metoder, structs, enums, traits, klasser og interfaces på tværs af alle 5 sprog (brace-matching for Rust/TS/Go/Java, indrykning for Python).
+- [x] **AC4 (Token-kompakte CLI-kommandoer: `find`, `outline`, forbedret `blast-radius`)**:
   - `xgauntlet topology find <navn> [--workspace <dir>] [--json]`: Viser deterministisk alle matchende symboldefinitioner (`kind`, `navn`, `sti:start-end (N linjer)`) **samt** listen over interne filer, der importerer/refererer til symbolet eller dets ejer-modul.
   - `xgauntlet topology outline <sti-eller-mappe> [--workspace <dir>] [--json]`: Viser kompakt, linjesorteret indholdsfortegnelse over symboler med `start-end` linjeintervaller for en fil eller mappe/feature uden at dumpe fuld kildekode.
   - `xgauntlet topology blast-radius <mål> [--workspace <dir>] [--max-depth N] [--json]`: Accepterer både relativ filsti, mappesti (f.eks. `src/features/information_model`) og node-ID og returnerer alle berørte downstream-filer.
-- [ ] **AC5 (Kobling til xGauntlets agent-regler & skills)**: Opdatér `.agents/plugins/xgauntlet/rules/AGENTS.md` og `.agents/plugins/xgauntlet/skills/{tdd,diagnose,spec}/SKILL.md` med kort, konkret instruks om at bruge `xgauntlet topology outline`, `find` og `blast-radius` ved store filer (>300 linjer) og tværgående ændringer.
-- [ ] **AC6 (Modularitet, ADR 0015-grænser, Zero-Daemon & Verifikation)**: Split polyglot parsing og query-logik rent i nye moduler under `crates/xgauntlet-core/src/features/topology/` (hold hver produktionsfil inden for `max_file_lines <= 800`, `production_sloc <= 400`, `fan-out <= 10`, `cohesion_clusters <= 3`, inkl. refaktorering af `parser.rs` som pt. er 760 linjer); bevar eksisterende Mermaid-determinisme; bestå isolerede accepttests i `crates/xgauntlet-core/tests/topology_navigation_test.rs` samt fuld `cargo run -p xgauntlet-cli -- verify`.
+- [x] **AC5 (Kobling til xGauntlets agent-regler & skills)**: Opdatér `.agents/plugins/xgauntlet/rules/AGENTS.md` og `.agents/plugins/xgauntlet/skills/{tdd,diagnose,spec}/SKILL.md` med kort, konkret instruks om at bruge `xgauntlet topology outline`, `find` og `blast-radius` ved store filer (>300 linjer) og tværgående ændringer.
+- [x] **AC6 (Modularitet, ADR 0015-grænser, Zero-Daemon & Verifikation)**: Split polyglot parsing og query-logik rent i nye moduler under `crates/xgauntlet-core/src/features/topology/` (hold hver produktionsfil inden for `max_file_lines <= 800`, `production_sloc <= 400`, `fan-out <= 10`, `cohesion_clusters <= 3`, inkl. refaktorering af `parser.rs` som pt. er 760 linjer); bevar eksisterende Mermaid-determinisme; bestå isolerede accepttests i `crates/xgauntlet-core/tests/topology_navigation_test.rs` samt fuld `cargo run -p xgauntlet-cli -- verify`.
 
 ## 🚫 Must NOT
 
@@ -84,6 +84,7 @@ Eksisterende [ADR 0001](../docs/adr/0001-package-by-feature-architecture.md), [A
 
 ## 📝 Revisions
 
+- 2026-12-22: Alle 6 AC implementeret og bevist grønne (`GREEN` checkpoint `c92bf7d`); `find`/`outline` CLI koblet direkte i `main.rs` for at undgå ændring af `checkers.rs` uden for deklareret scope.
 - 2026-12-22: Dokumenteret bevidste fravalg og genovervejelses-triggere for `find`-format, analysedybde/sprog og agent-kobling.
 - 2026-12-22: Oprettet opgavepakke efter empirisk analyse på Kant og afklaring af polyglot scope og CLI-kommandoer.
 

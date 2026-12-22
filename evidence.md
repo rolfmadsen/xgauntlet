@@ -1,18 +1,22 @@
 # Verification Report
 
-**Task ID**: `129-add-runtime-sequence-diagram-to-readme`  
-**Task Title**: Task 129: Add End-to-End Mermaid Sequence Diagram to README & NPM CLI README  
+**Task ID**: `131-polyglot-topology-navigation-find-outline-and-blast-radius`  
+**Task Title**: Task 131: Polyglot Topology Navigation (Path-Unique Graph, Line Spans, Find & Outline)  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `b904cdbfe11006a0077dbfe2af873d63ce880b72dec62a6556970fa453500e39`  
-**Timestamp**: `2026-12-22T11:45:11Z`  
-**Head**: `1725d3f`  
-**Commit**: `1725d3f`  
+**Source Manifest Digest**: `f35e8080cf11a14845be294dab18509e365b8516454eae14458981bc7ce61caa`  
+**Timestamp**: `2026-12-22T14:12:10Z`  
+**Head**: `c92bf7d`  
+**Commit**: `c92bf7d`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 (RED paritetstest):** `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` kræver, at både `README.md` og `packages/cli/README.md` indeholder et `sequenceDiagram` med eksplicitte fase-overskrifter `FASE 1` til `FASE 7` (`Note over User,CI:`).
-- [x] **AC2 (Sekvensdiagram i `README.md` & byte-paritet i `packages/cli/README.md`):** Det fulde 7-fasede Mermaid-sekvensdiagram indsættes i `README.md` under `### 4. Dybdegående Kodediagnostik & Runtime Udfaldsrum` med `Note over User,CI: FASE N — ...` placeret over hver `rect`-blok (så `FASE 1` renderer identisk med `FASE 2`–`FASE 7`), og `packages/cli/README.md` synkroniseres byte-for-byte.
+- [x] **AC1 (Sti-unikke modul-ID'er på alle 5 sprog)**: Rust, TypeScript/JS, Python, Go og Java bruger entydige, deterministiske modul-ID'er baseret på normaliseret relativ filsti (`/`), så filer med samme filnavn i forskellige mapper (`mod.rs`, `models.rs`, `state.rs`, `index.ts`, `__init__.py` m.fl.) aldrig overskriver hinanden.
+- [x] **AC2 (Pålidelig polyglot import- og modul-opløsning)**: Interne `EdgeType::Imports`-kanter opløses til eksisterende mål-noder på tværs af alle 5 sprog (Rust `mod`, `use crate::...`, `use super::...`, `use self::...`, `{...}`-træer og `mod.rs`-mapper; TS/JS relative `./`/`../` og `index.*`; Python relative/pakke-imports og `__init__.py`; Go modul-imports mod `go.mod`; Java interne pakke-imports), med genbrug af principper/hjælpere fra `features/architecture/imports.rs` hvor relevant, så interne imports ikke ender som døde mål.
+- [x] **AC3 (Linjeintervaller & signaturer på symboler)**: `TopologyNode` registrerer 1-indekseret `start_line` og `end_line` (samt kort signatur) for funktioner, metoder, structs, enums, traits, klasser og interfaces på tværs af alle 5 sprog (brace-matching for Rust/TS/Go/Java, indrykning for Python).
+- [x] **AC4 (Token-kompakte CLI-kommandoer: `find`, `outline`, forbedret `blast-radius`)**:
+- [x] **AC5 (Kobling til xGauntlets agent-regler & skills)**: Opdatér `.agents/plugins/xgauntlet/rules/AGENTS.md` og `.agents/plugins/xgauntlet/skills/{tdd,diagnose,spec}/SKILL.md` med kort, konkret instruks om at bruge `xgauntlet topology outline`, `find` og `blast-radius` ved store filer (>300 linjer) og tværgående ændringer.
+- [x] **AC6 (Modularitet, ADR 0015-grænser, Zero-Daemon & Verifikation)**: Split polyglot parsing og query-logik rent i nye moduler under `crates/xgauntlet-core/src/features/topology/` (hold hver produktionsfil inden for `max_file_lines <= 800`, `production_sloc <= 400`, `fan-out <= 10`, `cohesion_clusters <= 3`, inkl. refaktorering af `parser.rs` som pt. er 760 linjer); bevar eksisterende Mermaid-determinisme; bestå isolerede accepttests i `crates/xgauntlet-core/tests/topology_navigation_test.rs` samt fuld `cargo run -p xgauntlet-cli -- verify`.
 
 ---
 
@@ -20,23 +24,22 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.605s` |
-| `format` | `PASSED` | `0` | `0.339s` |
-| `lint` | `PASSED` | `0` | `0.273s` |
-| `unit` | `PASSED` | `0` | `87.132s` |
-| `npm` | `PASSED` | `0` | `1.030s` |
-| `invariants` | `PASSED` | `0` | `0.116s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.011s` |
+| `architecture` | `PASSED` | `0` | `0.381s` |
+| `format` | `PASSED` | `0` | `0.355s` |
+| `lint` | `PASSED` | `0` | `2.872s` |
+| `unit` | `PASSED` | `0` | `93.339s` |
+| `npm` | `PASSED` | `0` | `1.131s` |
+| `invariants` | `PASSED` | `0` | `0.128s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.027s` |
 
 ---
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 355 lineage entries (335 older anchored at `c075185a41011544...`; full chain in `verification-report.json`).
+> Showing latest 20 of 356 lineage entries (336 older anchored at `b83fc7c000a4279d...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-004cf91e` | `TDD Craftsman` | `GREEN` | `004cf91` | `2026-12-22T10:49:14Z` | `VALID` |
 | `sess-0bad5090` | `Software Engineer` | `DONE` | `0bad509` | `2026-12-22T10:51:02Z` | `VALID` |
 | `sess-4d766245` | `System Architect` | `SPEC` | `4d76624` | `2026-12-22T10:55:27Z` | `VALID` |
 | `sess-bcddb74a` | `TDD Craftsman` | `RED` | `bcddb74` | `2026-12-22T10:56:06Z` | `VALID` |
@@ -56,6 +59,7 @@
 | `sess-1725d3fe` | `Software Engineer` | `DONE` | `1725d3f` | `2026-12-22T11:45:18Z` | `VALID` |
 | `sess-9a274954` | `System Architect` | `SPEC` | `9a27495` | `2026-12-22T14:06:39Z` | `VALID` |
 | `sess-69fd7ec4` | `TDD Craftsman` | `RED` | `69fd7ec` | `2026-12-22T14:07:11Z` | `VALID` |
+| `sess-c92bf7de` | `TDD Craftsman` | `GREEN` | `c92bf7d` | `2026-12-22T14:10:12Z` | `VALID` |
 
 ---
 

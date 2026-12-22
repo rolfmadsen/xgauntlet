@@ -629,11 +629,14 @@ classDiagram
 
     class TopologyNode {
         +String~
+        +end_line: Option~usize~
         +id: String
         +metadata: HashMap~String
         +name: String
         +node_type: NodeType
         +path: String
+        +signature: Option~String~
+        +start_line: Option~usize~
     }
 
     class TrustDecision {
