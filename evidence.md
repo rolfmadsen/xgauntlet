@@ -4,10 +4,10 @@
 **Task Title**: Task 132: Read-Only Topology Policy, Provenance Order & Verify --layer Fix  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `8dc00b919d9f5b2088036420da4cdfc53127cf15f8aef1cfaa8db6431f9c7fe6`  
+**Source Manifest Digest**: `acfd4893e31b2f0304c8e262d58fa6c5d35a1b18ae9e7e11725837f9f2913b33`  
 **Timestamp**: `2026-12-22T15:07:25Z`  
-**Head**: `523f6d8`  
-**Commit**: `523f6d8`  
+**Head**: `e523305`  
+**Commit**: `e523305`  
 
 ## Acceptance Criteria
 
@@ -33,11 +33,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 360 lineage entries (340 older anchored at `246e94ed444dc85b...`; full chain in `verification-report.json`).
+> Showing latest 20 of 361 lineage entries (341 older anchored at `f4eea75b864afb3f...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-eebceda4` | `Software Engineer` | `DONE` | `eebceda` | `2026-12-22T10:59:35Z` | `VALID` |
 | `sess-95d5406e` | `System Architect` | `SPEC` | `95d5406` | `2026-12-22T11:22:23Z` | `VALID` |
 | `sess-ab1ea9a7` | `TDD Craftsman` | `RED` | `ab1ea9a` | `2026-12-22T11:22:43Z` | `VALID` |
 | `sess-a0e5ac45` | `TDD Craftsman` | `GREEN` | `a0e5ac4` | `2026-12-22T11:22:59Z` | `VALID` |
@@ -57,6 +56,7 @@
 | `sess-5664e514` | `System Architect` | `SPEC` | `5664e51` | `2026-12-22T15:03:45Z` | `VALID` |
 | `sess-775ee67b` | `TDD Craftsman` | `RED` | `775ee67` | `2026-12-22T15:04:23Z` | `VALID` |
 | `sess-523f6d8f` | `TDD Craftsman` | `GREEN` | `523f6d8` | `2026-12-22T15:05:36Z` | `VALID` |
+| `sess-e5233055` | `Software Engineer` | `DONE` | `e523305` | `2026-12-22T15:07:32Z` | `VALID` |
 
 ---
 
