@@ -1,19 +1,19 @@
 # Verification Report
 
-**Task ID**: `124-bounded-evidence-reports-and-pretooluse-matcher-hygiene`  
-**Task Title**: Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene  
+**Task ID**: `125-windows-ci-cmd-redirection-and-crlf-parity`  
+**Task Title**: Task 125: Fix Windows CI cmd /C Quoted Redirection & CRLF Parity  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `2af6628ebed1ef55bb247bc47a58ec9886cc0f7eb0692c20a7bf21afd3cfb3e2`  
-**Timestamp**: `2026-12-22T10:42:44Z`  
-**Head**: `ff568bd`  
-**Commit**: `ff568bd`  
+**Source Manifest Digest**: `aeb279e9ae575a20cac36221d3ec542ae650985223dd1e7a9fe2678d1c56bc68`  
+**Timestamp**: `2026-12-22T10:50:55Z`  
+**Head**: `004cf91`  
+**Commit**: `004cf91`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 (Afgrænset `test_provenance` uden rå compiler-logs):** `verification-report.json` og `evidence.md` viser kun `test_provenance` for den aktuelle task (eller seneste N) og erstatter store rå `cargo`-logs i `failure_output` med kort 1-linjes summary + `failure_digest`.
-- [x] **AC2 (Kompakt `evidence.md` & begrænset lineage-visning):** `evidence.md` renderer kun de seneste N lineage-entries (mens kryptografisk kædeintegritet bevares i JSON eller via anchor), så `evidence.md` forbliver kompakt (<150 linjer) i langlivede repos.
-- [x] **AC3 (PreToolUse hook-effektivitet & workspace-hygiejne):** Indsnævr `PreToolUse`-matcher i `.agents/plugins/xgauntlet/hooks.json` (hvis harness understøtter det) eller indfør dokumenteret fast-path for read-only/UI-tools.
+- [x] **AC1 — RED regressions-audit:** `cross_platform_ci_parity_test.rs` udvides til at fange enhver embedded-quote `cmd /C`-invokation i testfiler (ikke kun `echo x>>"`), og fejler lokalt på både `cli_args_test.rs:677` og `checkpoint_verify_pipeline_hygiene_test.rs:278`.
+- [x] **AC2 — Sidecar `.cmd` scripts i Windows testgrene:** `cli_args_test.rs` (`probe.cmd` med ledende omdirigering og `echo.%XGAUNTLET_VERIFY_ACTIVE%`) og `checkpoint_verify_pipeline_hygiene_test.rs` (`touch.cmd`) kalder sidecar-scripts via `['cmd', '/C', 'call', '<script>']`.
+- [x] **AC3 — CRLF-paritet for Task 124 inverse preflight:** `bounded_evidence_report_test.rs` sætter `git config core.autocrlf false` i `init_git_repo`, så SHA-256 digest af `fail_script.txt` forbliver identisk på Windows CI.
 
 ---
 
@@ -21,23 +21,22 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.346s` |
-| `format` | `PASSED` | `0` | `0.352s` |
-| `lint` | `PASSED` | `0` | `1.692s` |
-| `unit` | `PASSED` | `0` | `90.976s` |
-| `npm` | `PASSED` | `0` | `1.136s` |
-| `invariants` | `PASSED` | `0` | `0.154s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.011s` |
+| `architecture` | `PASSED` | `0` | `0.476s` |
+| `format` | `PASSED` | `0` | `0.359s` |
+| `lint` | `PASSED` | `0` | `0.399s` |
+| `unit` | `PASSED` | `0` | `86.812s` |
+| `npm` | `PASSED` | `0` | `1.203s` |
+| `invariants` | `PASSED` | `0` | `0.163s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.026s` |
 
 ---
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 335 lineage entries (315 older anchored at `9adf064732de8861...`; full chain in `verification-report.json`).
+> Showing latest 20 of 336 lineage entries (316 older anchored at `d2ada9e560ada731...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-480c54ca` | `System Architect` | `SPEC` | `480c54c` | `2026-12-13T15:46:53Z` | `VALID` |
 | `sess-cdcaa104` | `TDD Craftsman` | `RED` | `cdcaa10` | `2026-12-13T15:47:28Z` | `VALID` |
 | `sess-62bb926e` | `TDD Craftsman` | `GREEN` | `62bb926` | `2026-12-13T15:50:10Z` | `VALID` |
 | `sess-d90bfba7` | `Software Engineer` | `DONE` | `d90bfba` | `2026-12-13T15:51:58Z` | `VALID` |
@@ -57,6 +56,7 @@
 | `sess-ff568bd8` | `Software Engineer` | `DONE` | `ff568bd` | `2026-12-22T10:43:13Z` | `VALID` |
 | `sess-2a4ce8df` | `System Architect` | `SPEC` | `2a4ce8d` | `2026-12-22T10:47:58Z` | `VALID` |
 | `sess-f9094581` | `TDD Craftsman` | `RED` | `f909458` | `2026-12-22T10:48:23Z` | `VALID` |
+| `sess-004cf91e` | `TDD Craftsman` | `GREEN` | `004cf91` | `2026-12-22T10:49:14Z` | `VALID` |
 
 ---
 

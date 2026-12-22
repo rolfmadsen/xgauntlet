@@ -4,37 +4,37 @@
   "execution_origin": "LOCAL",
   "verdict": "PARTIAL",
   "task_contract": {
-    "task_id": "124-bounded-evidence-reports-and-pretooluse-matcher-hygiene",
-    "task_title": "Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene",
-    "task_digest": "c2dd164376fec893ae641747f0dbdff5766e8a95958416f5b45bd7ff2f5b3af1",
+    "task_id": "125-windows-ci-cmd-redirection-and-crlf-parity",
+    "task_title": "Task 125: Fix Windows CI cmd /C Quoted Redirection & CRLF Parity",
+    "task_digest": "112ab3c60edde2e219aaa1e0b307d408d83873c9d2af760a3997d7b57daf381c",
     "acceptance_criteria": [
-      "**AC1 (Afgrænset `test_provenance` uden rå compiler-logs):** `verification-report.json` og `evidence.md` viser kun `test_provenance` for den aktuelle task (eller seneste N) og erstatter store rå `cargo`-logs i `failure_output` med kort 1-linjes summary + `failure_digest`.",
-      "**AC2 (Kompakt `evidence.md` & begrænset lineage-visning):** `evidence.md` renderer kun de seneste N lineage-entries (mens kryptografisk kædeintegritet bevares i JSON eller via anchor), så `evidence.md` forbliver kompakt (<150 linjer) i langlivede repos.",
-      "**AC3 (PreToolUse hook-effektivitet & workspace-hygiejne):** Indsnævr `PreToolUse`-matcher i `.agents/plugins/xgauntlet/hooks.json` (hvis harness understøtter det) eller indfør dokumenteret fast-path for read-only/UI-tools."
+      "**AC1 — RED regressions-audit:** `cross_platform_ci_parity_test.rs` udvides til at fange enhver embedded-quote `cmd /C`-invokation i testfiler (ikke kun `echo x>>\"`), og fejler lokalt på både `cli_args_test.rs:677` og `checkpoint_verify_pipeline_hygiene_test.rs:278`.",
+      "**AC2 — Sidecar `.cmd` scripts i Windows testgrene:** `cli_args_test.rs` (`probe.cmd` med ledende omdirigering og `echo.%XGAUNTLET_VERIFY_ACTIVE%`) og `checkpoint_verify_pipeline_hygiene_test.rs` (`touch.cmd`) kalder sidecar-scripts via `['cmd', '/C', 'call', '<script>']`.",
+      "**AC3 — CRLF-paritet for Task 124 inverse preflight:** `bounded_evidence_report_test.rs` sætter `git config core.autocrlf false` i `init_git_repo`, så SHA-256 digest af `fail_script.txt` forbliver identisk på Windows CI."
     ],
     "unresolved_criteria": []
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "bb4520ea6d01517eb7454d45007ea7aeecb79834b67788aa1050dfb28f9e800c",
-    "source_manifest_digest_pre": "30678b04f41318eaf29fb2626dea6d2a735c487ee80c200785cc92fae6610d77",
-    "source_manifest_digest_post": "2af6628ebed1ef55bb247bc47a58ec9886cc0f7eb0692c20a7bf21afd3cfb3e2",
+    "source_content_digest": "b2922add26010e00c1e72112b5f2d43373457c06d68ba34514fe443777fc06c5",
+    "source_manifest_digest_pre": "aeb279e9ae575a20cac36221d3ec542ae650985223dd1e7a9fe2678d1c56bc68",
+    "source_manifest_digest_post": "aeb279e9ae575a20cac36221d3ec542ae650985223dd1e7a9fe2678d1c56bc68",
     "config_digest": "20e5440f5cdcb20ecc58c72b0b45d7f4fde408e4284f7e7f75e4340d88ba57fb",
-    "task_digest": "c2dd164376fec893ae641747f0dbdff5766e8a95958416f5b45bd7ff2f5b3af1",
+    "task_digest": "112ab3c60edde2e219aaa1e0b307d408d83873c9d2af760a3997d7b57daf381c",
     "policy_digest": "b5055b4f2955c0843684f889512204505ff45743f9988540ffa979fc439f590a",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
-    "included_files_count": 390,
+    "included_files_count": 391,
     "vcs": {
       "type": "git",
-      "head": "ff568bd",
-      "commit": "ff568bd",
-      "is_dirty": false
+      "head": "004cf91",
+      "commit": "004cf91",
+      "is_dirty": true
     }
   },
   "execution_metadata": {
-    "started_at": "2026-12-22T10:41:09Z",
-    "finished_at": "2026-12-22T10:42:44Z",
-    "total_duration_seconds": 94.941588648,
+    "started_at": "2026-12-22T10:49:25Z",
+    "finished_at": "2026-12-22T10:50:55Z",
+    "total_duration_seconds": 89.748783381,
     "environment": {
       "arch": "x86_64",
       "engine": "xgauntlet-core",
@@ -47,16 +47,16 @@
       "name": "architecture",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.345930065,
+      "duration_seconds": 0.476228712,
       "optional": false,
       "passed": true,
-      "log_digest": "1ce9e0a121b5d91a9d0d8802e8af416f60c91d19028b80f32e014c18f2ee2772"
+      "log_digest": "335a30e75571c3eed59a41fda0fcacda9dc0f4972e0cd907a3dfc65a3ac49f26"
     },
     {
       "name": "format",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.352471201,
+      "duration_seconds": 0.35889622,
       "optional": false,
       "passed": true,
       "log_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -65,43 +65,43 @@
       "name": "lint",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.691820148,
+      "duration_seconds": 0.398707248,
       "optional": false,
       "passed": true,
-      "log_digest": "b617be6ec3259b45d0a2b5ec1f1f2ad3413549fa683fecdf5c91edd51de15b4d"
+      "log_digest": "eea767cf74f3d8504ab6a444aaf879fb293ff592596b08391330c3428d515037"
     },
     {
       "name": "unit",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 90.976407581,
+      "duration_seconds": 86.811873607,
       "optional": false,
       "passed": true,
-      "log_digest": "8baf1ad33146743f9fd3fe07412136c850d180941a682d5587046c639cd4466c"
+      "log_digest": "784330927566e7b56d20d114a608bebf2c30a794331b48e19d42f2d2f4a2fbed"
     },
     {
       "name": "npm",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 1.135804946,
+      "duration_seconds": 1.203401548,
       "optional": false,
       "passed": true,
-      "log_digest": "73198eb3b485e9538543126541f6d3e5f36160d20d7c0a56ed41f56f03787778"
+      "log_digest": "d66a894fe1c6cfdc6bf62b8c03bc35ee8cac56f9303fa9e1e7937d584e78785d"
     },
     {
       "name": "invariants",
       "status": "PASSED",
       "exit_code": 0,
-      "duration_seconds": 0.154353086,
+      "duration_seconds": 0.162581111,
       "optional": false,
       "passed": true,
-      "log_digest": "0d3a72ed62f6a529767f9f9ae00c2376e18e9849b23ab2bd87485fc609436a19"
+      "log_digest": "e03d4375fdb1a9c1dbbcf3e6b2a1bdc2e10bc416fae5bf2631be8d7a8c0fdd06"
     },
     {
       "name": "mutation-testing-gauntlet",
       "status": "FAILED",
       "exit_code": 101,
-      "duration_seconds": 0.010616541,
+      "duration_seconds": 0.026051283,
       "optional": true,
       "passed": false,
       "log_digest": "4377b390db43ddec7fcce57909ac790697cf993187ba4672470519e3678f26e3"
@@ -2800,6 +2800,14 @@
         "commit_oid": "f9094581340e60e3208cc7b98d0a5b6a33e72e65",
         "timestamp": "2026-12-22T10:48:23Z",
         "digest": "c075185a41011544baa78a8fa0c802b74b7af982a8c958c1bfce37cfdb2f0e7a"
+      },
+      {
+        "session_nonce": "sess-004cf91e",
+        "role": "TDD Craftsman",
+        "phase": "GREEN",
+        "commit_oid": "004cf91ec7fc3d2b9b2ba6383155a3e5f46e29f0",
+        "timestamp": "2026-12-22T10:49:14Z",
+        "digest": "b83fc7c000a4279d57815f31900a6a296161ac966aa6adb5db47f1eaa9ed612f"
       }
     ]
   },
@@ -2810,7 +2818,7 @@
       "failure_digest": "f222c81ede46ff0d1f229ce7794136c8477674c0fa5c56306d9f17e6d6657b1f",
       "verified_at": "2026-12-22T11:48:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "125"
+      "task_id": "125-windows-ci-cmd-redirection-and-crlf-parity"
     },
     {
       "test_identifier": "test_macos_style_symlinked_temp_and_workspace_parity",
@@ -2818,7 +2826,7 @@
       "failure_digest": "f222c81ede46ff0d1f229ce7794136c8477674c0fa5c56306d9f17e6d6657b1f",
       "verified_at": "2026-12-22T11:48:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "125"
+      "task_id": "125-windows-ci-cmd-redirection-and-crlf-parity"
     },
     {
       "test_identifier": "test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env",
@@ -2826,7 +2834,7 @@
       "failure_digest": "f222c81ede46ff0d1f229ce7794136c8477674c0fa5c56306d9f17e6d6657b1f",
       "verified_at": "2026-12-22T11:48:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "125"
+      "task_id": "125-windows-ci-cmd-redirection-and-crlf-parity"
     },
     {
       "test_identifier": "test_no_unguarded_top_level_imports_in_platform_gated_tests",
@@ -2834,7 +2842,7 @@
       "failure_digest": "f222c81ede46ff0d1f229ce7794136c8477674c0fa5c56306d9f17e6d6657b1f",
       "verified_at": "2026-12-22T11:48:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "125"
+      "task_id": "125-windows-ci-cmd-redirection-and-crlf-parity"
     },
     {
       "test_identifier": "test_windows_cmd_invocations_do_not_embed_quoted_redirection",
@@ -2842,7 +2850,7 @@
       "failure_digest": "f222c81ede46ff0d1f229ce7794136c8477674c0fa5c56306d9f17e6d6657b1f",
       "verified_at": "2026-12-22T11:48:23+01:00",
       "status": "red_checkpoint_verified",
-      "task_id": "125"
+      "task_id": "125-windows-ci-cmd-redirection-and-crlf-parity"
     }
   ]
 }
