@@ -637,3 +637,37 @@ fn test_windows_autocrlf_parity_and_shared_git_init_helper() {
     );
     assert_eq!(ev.failure_digest.len(), 64);
 }
+
+#[test]
+fn test_github_workflows_avoid_deprecated_node20_actions() {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let repo_root = manifest_dir
+        .parent()
+        .expect("crates/")
+        .parent()
+        .expect("repo root");
+
+    let forbidden = [
+        "actions/checkout@v4",
+        "actions/setup-node@v4",
+        "Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0",
+    ];
+    let mut violations = Vec::new();
+    for rel in [".github/workflows/ci.yml", ".github/workflows/release.yml"] {
+        let content = fs::read_to_string(repo_root.join(rel))
+            .unwrap_or_else(|e| panic!("failed to read {rel}: {e}"));
+        for token in forbidden {
+            if content.contains(token) {
+                violations.push(format!(
+                    "{rel}: still references deprecated Node 20 action `{token}`"
+                ));
+            }
+        }
+    }
+
+    assert!(
+        violations.is_empty(),
+        "Deprecated Node 20 GitHub Actions detected:\n  - {}",
+        violations.join("\n  - ")
+    );
+}

@@ -2849,57 +2849,15 @@
         "commit_oid": "eebceda42154132649ff4f39341d04af7a1fe0da",
         "timestamp": "2026-12-22T10:59:35Z",
         "digest": "f4eea75b864afb3f5857153f534a365360e3fcbb459743565a9555abf01dec36"
+      },
+      {
+        "session_nonce": "sess-95d5406e",
+        "role": "System Architect",
+        "phase": "SPEC",
+        "commit_oid": "95d5406e4b0ccc651a7df66b38e71c83f9ee095d",
+        "timestamp": "2026-12-22T11:22:23Z",
+        "digest": "d0c8360100650c2b1d645f1839271a9e35343ba47f56adb4d27c03d2ef46e4db"
       }
     ]
-  },
-  "test_provenance": [
-    {
-      "test_identifier": "test_concurrent_worktree_inverse_preflight_and_nonce_uniqueness",
-      "failure_output": "Verified in RED checkpoint commit bcddb74",
-      "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
-      "verified_at": "2026-12-22T11:56:06+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "126"
-    },
-    {
-      "test_identifier": "test_macos_style_symlinked_temp_and_workspace_parity",
-      "failure_output": "Verified in RED checkpoint commit bcddb74",
-      "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
-      "verified_at": "2026-12-22T11:56:06+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "126"
-    },
-    {
-      "test_identifier": "test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env",
-      "failure_output": "Verified in RED checkpoint commit bcddb74",
-      "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
-      "verified_at": "2026-12-22T11:56:06+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "126"
-    },
-    {
-      "test_identifier": "test_no_unguarded_top_level_imports_in_platform_gated_tests",
-      "failure_output": "Verified in RED checkpoint commit bcddb74",
-      "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
-      "verified_at": "2026-12-22T11:56:06+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "126"
-    },
-    {
-      "test_identifier": "test_no_windows_cmd_c_shell_commands_in_integration_tests",
-      "failure_output": "Verified in RED checkpoint commit bcddb74",
-      "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
-      "verified_at": "2026-12-22T11:56:06+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "126"
-    },
-    {
-      "test_identifier": "test_windows_autocrlf_parity_and_shared_git_init_helper",
-      "failure_output": "Verified in RED checkpoint commit bcddb74",
-      "failure_digest": "0964eb32fbdaec4806dab6b4992c8292472cd2b3771d0ff8af773f8353b16008",
-      "verified_at": "2026-12-22T11:56:06+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "126"
-    }
-  ]
+  }
 }

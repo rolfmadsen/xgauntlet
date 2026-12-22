@@ -34,11 +34,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 341 lineage entries (321 older anchored at `13da9d32fbc34b4d...`; full chain in `verification-report.json`).
+> Showing latest 20 of 342 lineage entries (322 older anchored at `975ec30fec6997d9...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-6713876f` | `TDD Craftsman` | `GREEN` | `6713876` | `2026-12-22T09:43:42Z` | `VALID` |
 | `sess-e120afcd` | `TDD Craftsman` | `REFACTOR` | `e120afc` | `2026-12-22T09:45:27Z` | `VALID` |
 | `sess-99fd2bcf` | `TDD Craftsman` | `REFACTOR` | `99fd2bc` | `2026-12-22T09:47:51Z` | `VALID` |
 | `sess-04c99e86` | `Software Engineer` | `DONE` | `04c99e8` | `2026-12-22T09:49:39Z` | `VALID` |
@@ -58,18 +57,6 @@
 | `sess-bcddb74a` | `TDD Craftsman` | `RED` | `bcddb74` | `2026-12-22T10:56:06Z` | `VALID` |
 | `sess-d780cf6b` | `TDD Craftsman` | `GREEN` | `d780cf6` | `2026-12-22T10:57:45Z` | `VALID` |
 | `sess-eebceda4` | `Software Engineer` | `DONE` | `eebceda` | `2026-12-22T10:59:35Z` | `VALID` |
-
----
-
-### 🧪 Test Provenance & Born-Green Verification
-
-| Test Identifier | Status | Baseline Failure Digest | Verified At |
-|---|---|---|---|
-| `test_concurrent_worktree_inverse_preflight_and_nonce_uniqueness` | `RedCheckpointVerified` | `0964eb32fbdaec48...` | `2026-12-22T11:56:06+01:00` |
-| `test_macos_style_symlinked_temp_and_workspace_parity` | `RedCheckpointVerified` | `0964eb32fbdaec48...` | `2026-12-22T11:56:06+01:00` |
-| `test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env` | `RedCheckpointVerified` | `0964eb32fbdaec48...` | `2026-12-22T11:56:06+01:00` |
-| `test_no_unguarded_top_level_imports_in_platform_gated_tests` | `RedCheckpointVerified` | `0964eb32fbdaec48...` | `2026-12-22T11:56:06+01:00` |
-| `test_no_windows_cmd_c_shell_commands_in_integration_tests` | `RedCheckpointVerified` | `0964eb32fbdaec48...` | `2026-12-22T11:56:06+01:00` |
-| `test_windows_autocrlf_parity_and_shared_git_init_helper` | `RedCheckpointVerified` | `0964eb32fbdaec48...` | `2026-12-22T11:56:06+01:00` |
+| `sess-95d5406e` | `System Architect` | `SPEC` | `95d5406` | `2026-12-22T11:22:23Z` | `VALID` |
 
 ---

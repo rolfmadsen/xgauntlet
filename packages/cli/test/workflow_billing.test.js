@@ -93,3 +93,22 @@ test('AC4: ci.yml restricts PR runs to Linux runners via valid strategy.matrix.o
     'windows-latest',
   ]);
 });
+
+test('AC5: ci.yml and release.yml do not pin deprecated Node 20 actions (checkout@v4, setup-node@v4, rust-cache v2.8.0)', () => {
+  const deprecated = [
+    'actions/checkout@v4',
+    'actions/setup-node@v4',
+    'Swatinem/rust-cache@98c8021b550208e191a6a3145459bfc9fb29c4c0',
+  ];
+
+  for (const relPath of ['.github/workflows/ci.yml', '.github/workflows/release.yml']) {
+    const content = readRepoFile(relPath);
+    for (const ref of deprecated) {
+      assert.equal(
+        content.includes(ref),
+        false,
+        `${relPath} must not reference deprecated Node 20 action ${ref}`
+      );
+    }
+  }
+});
