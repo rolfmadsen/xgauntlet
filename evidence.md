@@ -33,11 +33,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 346 lineage entries (326 older anchored at `af716fec61f2c90c...`; full chain in `verification-report.json`).
+> Showing latest 20 of 347 lineage entries (327 older anchored at `ab9d939a9e53fdc4...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-3fb1fb72` | `TDD Craftsman` | `RED` | `3fb1fb7` | `2026-12-22T10:21:02Z` | `VALID` |
 | `sess-13313c35` | `TDD Craftsman` | `GREEN` | `13313c3` | `2026-12-22T10:22:33Z` | `VALID` |
 | `sess-cb62695a` | `Software Engineer` | `DONE` | `cb62695` | `2026-12-22T10:28:33Z` | `VALID` |
 | `sess-76a88992` | `System Architect` | `SPEC` | `76a8899` | `2026-12-22T10:38:23Z` | `VALID` |
@@ -57,5 +56,18 @@
 | `sess-a0e5ac45` | `TDD Craftsman` | `GREEN` | `a0e5ac4` | `2026-12-22T11:22:59Z` | `VALID` |
 | `sess-6189932b` | `Software Engineer` | `DONE` | `6189932` | `2026-12-22T11:24:50Z` | `VALID` |
 | `sess-7cc70aab` | `System Architect` | `SPEC` | `7cc70aa` | `2026-12-22T11:34:34Z` | `VALID` |
+| `sess-169750fb` | `TDD Craftsman` | `RED` | `169750f` | `2026-12-22T11:34:45Z` | `VALID` |
+
+---
+
+### 🧪 Test Provenance & Born-Green Verification
+
+| Test Identifier | Status | Baseline Failure Digest | Verified At |
+|---|---|---|---|
+| `test_extract_declared_versions_includes_plugin_and_policy` | `RedCheckpointVerified` | `7b9eb7c5d43354fa...` | `2026-12-22T12:34:45+01:00` |
+| `test_update_manifest_versions_bumps_plugin_and_policy` | `RedCheckpointVerified` | `7b9eb7c5d43354fa...` | `2026-12-22T12:34:45+01:00` |
+| `test_workspace_manifests_synchronized_to_version_0_18_3` | `RedCheckpointVerified` | `7b9eb7c5d43354fa...` | `2026-12-22T12:34:45+01:00` |
+| `test_npm_cli_readme_identical_to_root_readme` | `RedCheckpointVerified` | `7b9eb7c5d43354fa...` | `2026-12-22T12:34:45+01:00` |
+| `test_public_docs_and_changelog_cover_recent_cli_and_hygiene_changes` | `RedCheckpointVerified` | `7b9eb7c5d43354fa...` | `2026-12-22T12:34:45+01:00` |
 
 ---

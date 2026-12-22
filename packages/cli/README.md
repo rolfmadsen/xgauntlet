@@ -103,7 +103,7 @@ De 6 sovereign agent-skills installeres én gang globalt på maskinen via `xgaun
 
 ### 3. The Gatekeeper (Runtime Policy Enforcement)
 * **Zero-Daemon Arkitektur**: Bygget i ren **Rust** for lynhurtig sub-3ms opstartstid (*cold start*). Ingen baggrundstjenester, ingen dæmoner og ingen socket-nedbrud.
-* **Zero Ambient Authority WASM Kerne ([ADR 0007](docs/adr/0007-local-transparent-supervisor-and-wasm-verifier.md))**: Indlejret Wasmtime policy-motor (`wit/gauntlet_policy.wit`), som evaluerer hvert værktøjskald in-memory uden adgang til eksterne ressourcer.
+* **Zero Ambient Authority WASM Kerne ([ADR 0007](docs/adr/0007-local-transparent-supervisor-and-wasm-verifier.md))**: Indlejret Wasmtime policy-motor (`wit/gauntlet_policy.wit`), som evaluerer hvert værktøjskald in-memory uden adgang til eksterne ressourcer. I Antigravity `PreToolUse` benytter ikke-muterende UI/kontrol-tools en zero-WASM fast-path, mens filsystem-, shell- og ukendte tools forbliver fail-closed gennem WASM.
 * **Matematisk Anti-Tamper Manifest (Self-Mutation Invariant)**: Beregner Git-tree/blob OID-hashes før og efter testkørsler; hvis agenten forsøger at mutere kildekode eller testassertions undervejs, afvises kørslen øjeblikkeligt (`verify_self_mutation`).
 
 ---
@@ -173,14 +173,15 @@ flowchart TD
   * `GREEN`: Skriv minimal kode for at få den til at passere (`checkpoint --phase green`).
   * `REFACTOR`: Ryd op i koden uden at ændre adfærd (`checkpoint --phase refactor`).
 * **Håndhævelse i koden:**
+  * **Atomisk Scope-Tjek & Shift-Left Arkitekturkontrol:** `checkpoint` validerer arbejdstræets scope atomisk *før* `git add` (så `.git/index` aldrig efterlades snavset ved `ScopeViolation`) og kører en hurtig shift-left `check-architecture`-kontrol (inkl. `StructuralGodFileDetected`) allerede i `GREEN`/`REFACTOR`.
   * **Fail-Closed Task Scope:** Skrivehandlinger (`WriteFile`) uden for opgavens erklærede `scope` blokeres øjeblikkeligt med `reason_code: 4037`.
   * **Destruktiv Beskyttelse:** Farlige kommandoer (`git push`, `git reset --hard`, `git clean -f`, `rm -rf /`) og wrapper-binærer (`sudo`, `eval`, `bash -c`) afvises fail-closed (`reason_code: 4039`).
   * **Fast-Track Bugfix Lane:** For små fejlrettelser (`intent: bug` og `scope <= 3` filer) tillader motoren, at separate RED/GREEN commits springes over via et automatisk **Worktree Inverse Proof** jf. [ADR 0011](docs/adr/0011-fast-track-worktree-inverse-proof-and-scoped-preflight.md).
 
 #### 4. Multi-Layer Gauntlet (Flerlags Verifikation)
 * **Type:** Hård software-gate (`xgauntlet verify`).
-* **Hvad der sker:** Fuld automatisk eksekvering af alle lag defineret i `gauntlet.toml` (Linters, Typer, Tests, Invarianter, Mutationer).
-* **Håndhævelse i koden:** Runneren beregner arbejdstræets Git-blob OID-digests før og efter kørslen. Muteres kode eller assertions undervejs, fejler kørslen straks (`verify_self_mutation`). Ved succes forsegles `verification-report.json` og `evidence.md`.
+* **Hvad der sker:** Fuld automatisk eksekvering af alle lag defineret i `gauntlet.toml` (Linters, Typer, Tests, Invarianter, Mutationer). Hvis opgaven stadig har uafkrydsede `- [ ]`-kriterier, fejler `verify` hurtigt som `[INCOMPLETE]` uden at køre lagene (tilsidesættes med `--allow-incomplete`), og `XGAUNTLET_VERIFY_ACTIVE=1` eksponeres til lag-kommandoerne for at undgå dobbelt-spawning.
+* **Håndhævelse i koden:** Arkitekturdiagrammer (`architecture.mermaid`, `architecture.md`, `docs/architecture/*.md`) synkroniseres *før* pre-manifestet (`manifest_pre`), så evidensen aldrig gøres stale af sig selv. Runneren beregner arbejdstræets Git-blob OID-digests før og efter kørslen; muteres kode eller assertions undervejs, fejler kørslen straks (`verify_self_mutation`). Ved succes forsegles kompakte, afgrænsede rapporter i `verification-report.json` (task-scopet `test_provenance` med 1-linjes `failure_output` + SHA-256 `failure_digest`) og `evidence.md` (vinduesvisning af seneste lineage/provenance, mens hele hash-kæden bevares i JSON).
 
 #### 5. Review mod Kodestandarder (To-akset Audit)
 * **Type:** Hybrid gate (`review` skill + udvikleraccept).
@@ -295,7 +296,7 @@ rm -rf ~/.cache/xgauntlet ~/.gemini/config/plugins/xgauntlet ~/.claude/skills/xg
 | Kommando | Beskrivelse & Anvendelse |
 |---|---|
 | `xgauntlet init [--force]` | Initialiserer workspace med deklarativ in-repo governance. |
-| `xgauntlet verify [--task-id <id>] [--diagnostics-json]` | Afvikler alle konfigurerede verifikationslag, tester for selvmutation og forsegler `verification-report.json`. |
+| `xgauntlet verify [--task <id>] [--save\|--no-save] [--layer <navn>] [--json] [--allow-incomplete]` | Afvikler alle konfigurerede verifikationslag med `XGAUNTLET_VERIFY_ACTIVE=1`, fejler hurtigt som `[INCOMPLETE]` på uafkrydsede `- [ ]`-kriterier (tilsidesættes med `--allow-incomplete`), tester for selvmutation og forsegler kompakte rapporter (`verification-report.json`, `evidence.md`). |
 | `xgauntlet check-evidence` | Validerer at arbejdstræets aktuelle Git OID matcher den forseglede verifikationsrapport (Drift Detection). |
 | `xgauntlet check-spec [-t <id>]` | Validerer opgavepakker i `tasks/` (OKF-format, eksekverbare kriterier, Must NOT og Aristoteles-glossar). |
 | `xgauntlet check-architecture` | Håndhæver kodestruktur, filstørrelser (max 800 linjer kode / 1.000 linjer test) og Feature Architecture-gates. |
@@ -306,7 +307,7 @@ rm -rf ~/.cache/xgauntlet ~/.gemini/config/plugins/xgauntlet ~/.claude/skills/xg
 | `xgauntlet check-attestation` | Verificerer Sigstore in-toto/DSSE attestationer lokalt eller remote mod GitHub Releases. |
 | `xgauntlet release bump [patch\|minor\|major]` | Udfører transaktionel SemVer-opgradering med atomisk disk-staging backup og WASM-kompilering. |
 | `xgauntlet task bind -t <id> [-w <dir>]` / `unbind` | Binder eller fjerner en worktree-lokal aktiv opgave (`.xgauntlet/active_task`) til parallelle sessioner. |
-| `xgauntlet checkpoint --phase <spec\|red\|green\|refactor\|done>` | Udfører preflight-verifikation og atomiske, rent lokale Git TDD-checkpoints jf. ADR 0003. |
+| `xgauntlet checkpoint --phase <spec\|red\|green\|refactor\|done>` | Validerer scope atomisk før `git add`, udfører preflight-verifikation (inkl. shift-left `check-architecture` i `GREEN`/`REFACTOR`) og atomiske, rent lokale Git TDD-checkpoints jf. ADR 0003. |
 | `xgauntlet handoff [--task-id <id>]` | Genererer et standardiseret `🏁 SESSION HANDOFF` telemetrikort til skift af AI-session. |
 | `xgauntlet doctor` | Diagnosticerer udviklermiljø, toolchains og OS-forudsætninger (Linux, macOS, Windows). |
 | `xgauntlet plugin install [--global] [--force]` | Udruller og synkroniserer de 6 sovereign agent-skills til installerede AI agent-harnesses. |
@@ -494,6 +495,7 @@ Projektets invariante arkitekturvalg er dokumenteret i [`docs/adr/`](docs/adr/):
 - 🏛️ **[ADR 0012](docs/adr/0012-vertical-slice-boundaries-and-adr-lifecycle.md)**: Vertical Slice Boundaries and ADR Lifecycle *(Superseded by ADR 0013)*
 - 🏛️ **[ADR 0013](docs/adr/0013-feature-architecture-boundaries-and-living-specs.md)**: Feature Architecture Boundaries, Living Feature Specifications, and ADR Lifecycle
 - 🏛️ **[ADR 0014](docs/adr/0014-worktree-isolated-multi-agent-and-subagent-supervision.md)**: Worktree-Isolated Multi-Agent and Subagent Supervision
+- 🏛️ **[ADR 0015](docs/adr/0015-structural-god-file-detection-and-cohesion-gates.md)**: Deterministic Structural God-File Detection and Cohesion Gates
 
 ---
 

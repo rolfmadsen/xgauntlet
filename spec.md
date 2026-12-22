@@ -25,7 +25,7 @@ tags: [specification, architecture, invariants, wasm, rust, npx]
 3. **Mathematical Anti-Tamper Manifest & Two-Tier Trust Model (ADR 0005)**:
    - Self-mutation invariant: Pre- and post-test verification of Git-blob SHA-256 digests.
    - Any modification of source code, test assertions, or configuration during verification triggers an immediate tamper failure.
-   - Local verification generates self-contained `verification-report.json`, updates `evidence.md`, and maintains an append-only cryptographically chained `SessionLineageTrail` across multi-session handoffs.
+   - Local verification generates self-contained `verification-report.json` (with task-scoped `test_provenance` and compact single-line `failure_output` + SHA-256 `failure_digest`), updates bounded windowed `evidence.md`, and maintains an append-only cryptographically chained `SessionLineageTrail` across multi-session handoffs.
    - CI runner provides authoritative cryptographic Sigstore OIDC attestation (`attestation.bundle` / `attestation.json`) verified at install-time by bootstrapper and CLI (`check-attestation`).
 
 4. **Uncle Bob Clean Architecture & TDD**:

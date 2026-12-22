@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🚀 Added & Enhanced
+- **Atomic Checkpoint Scope Check & Verify Pipeline Hygiene (`Task 123`, `crates/xgauntlet-core`, `crates/xgauntlet-cli`)**:
+  - Validated working-tree scope *before* `git add` in `checkpoint` so `.git/index` is never left dirty on `ScopeViolation`.
+  - Synchronized `architecture.mermaid`, `architecture.md`, and `docs/architecture/*.md` *before* `manifest_pre` in `verify` so verification never makes its own evidence stale.
+  - Made `verify` fail fast as `[INCOMPLETE]` without running layers when `- [ ]` criteria remain unchecked (override via `--allow-incomplete`), injected `XGAUNTLET_VERIFY_ACTIVE=1` into child layer environments, and surfaced non-blocking shift-left `check-architecture` warnings (incl. `StructuralGodFileDetected`) in `checkpoint --phase green`/`refactor`.
+- **Bounded Evidence Reports & Antigravity `PreToolUse` Hygiene (`Task 124`, `crates/xgauntlet-core`, `.agents/`)**:
+  - Scoped `test_provenance` in `verification-report.json` to the current task (max 50 entries) and replaced raw multi-line logs in `failure_output` with a single-line summary (`<= 240` chars) paired with SHA-256 `failure_digest`.
+  - Rendered windowed views in `evidence.md` (latest 20 lineage / 25 provenance entries with total count and chain anchor digest) while preserving the full cryptographically chained `SessionLineageTrail` in `verification-report.json`.
+  - Added a zero-WASM fast-path for non-mutating Antigravity UI/control tools in `PreToolUse` (keeping filesystem, shell, and unknown tools fail-closed through WASM) and aligned `.agents/hooks.json` / plugin `hooks.json` timeout (`5000` -> `10` seconds).
+- **Session Saturation Visibility, Calibrated Telemetry & Mid-Task Handoff (`Task 116`, `crates/xgauntlet-core`, `crates/xgauntlet-cli`, `.agents/`)**:
+  - Extracted transcript parsing to `telemetry/transcript.rs` counting real `USER_INPUT` turns and `input_tokens + cache_read_tokens` (adding `Critical` threshold at `>= 300k`), added one-shot inline Antigravity `PreInvocation` saturation escalation during tool loops, refined cockpit freshness and OOS hygiene for `tasks/*.md`, expanded `xgauntlet status` (`--workspace`, `--json`) with a compact cockpit overview, and introduced state-aware `⏸️ SESSION PAUSE & HANDOFF` vs. `🏁 SESSION HANDOFF` cards.
+
+### 🐛 Fixed
+- **Cross-Platform Integration Test Probe & CRLF Parity (`Task 125`, `Task 126`, `crates/xgauntlet-core`, `crates/xgauntlet-cli`, `CODING_STANDARDS.md`)**:
+  - Replaced all 18 Windows `cmd /C` test layer commands across 6 integration test files with a shared zero-dependency Node test probe (`crates/xgauntlet-core/tests/fixtures/test_probe.mjs`) and shared `common/mod.rs` git-init helper (`core.autocrlf = false`), added a mechanical `cmd /C` prohibition in `cross_platform_ci_parity_test.rs`, and documented the invariant in `CODING_STANDARDS.md`.
+
+### 🛠️ Tooling & CI
+- **GitHub Actions Node 24 Runtime Upgrade (`Task 127`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`)**:
+  - Upgraded `actions/checkout` and `actions/setup-node` (`node-version: 22`) to `v6` and SHA-pinned `Swatinem/rust-cache` to `v2.9.3` (`d1527c8f67ef9af357290475d4af4b0fab8f12e0`), locked with regression checks in `cross_platform_ci_parity_test.rs` and `packages/cli/test/workflow_billing.test.js`.
+
 ## [0.18.3] - 2026-12-13
 
 ### 🐛 Fixed

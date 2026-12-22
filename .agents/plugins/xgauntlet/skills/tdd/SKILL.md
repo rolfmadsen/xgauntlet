@@ -43,7 +43,7 @@ xgauntlet checkpoint --phase red
 - Skriv den *minimale* mængde produktionskode, der får testen til at passere.
 - Hold dig strengt inden for opgavens deklarerede `scope: [...]`.
 - Verificer at alle scoped tests passerer.
-- Udfør lokalt checkpoint med `BypassSandbox: true`:
+- Udfør lokalt checkpoint med `BypassSandbox: true` (validerer scope atomisk før `git add` og rapporterer shift-left `check-architecture`-advarsler):
 ```bash
 xgauntlet checkpoint --phase green
 ```
@@ -51,7 +51,7 @@ xgauntlet checkpoint --phase green
 ### 4. REFACTOR & DONE Fase (Oprydning & Forsegling uden spild-loops)
 - Refaktorer for læsbarhed, modularitet, typesikkerhed og fjernelse af duplikering.
 - Overhold både `max_file_lines` (`<= 800` linjer) og `StructuralGodFileDetected`-grænserne (`production_sloc <= 400`, `fan-out <= 10`, `cohesion_clusters <= 3`).
-- Kør `xgauntlet verify` (undgå redundant manuel `cargo clippy` / `xgauntlet check-spec` lige før `verify`, da de allerede er konfigurerede lag i `gauntlet.toml`), og afkryds `- [x]` i opgavefilen før `verify` for at undgå `[INCOMPLETE]`.
+- Kør `xgauntlet verify` (undgå redundant manuel `cargo clippy` / `xgauntlet check-spec` lige før `verify`, da de allerede er konfigurerede lag i `gauntlet.toml`), og afkryds `- [x]` i opgavefilen før `verify` — ellers fejler `verify` hurtigt som `[INCOMPLETE]` uden at køre lagene (tilsidesættes kun med `--allow-incomplete`).
 - Udfør `REFACTOR`-checkpoint ved behov og afslut med `xgauntlet checkpoint --phase done` (`BypassSandbox: true`): **redigér IKKE `status: done` manuelt først** (`checkpoint --phase done` sætter selv `status: done` og printer handoff-kortet — kald ikke `xgauntlet handoff` bagefter).
 - **Handoff-grænse ved mætning**: Hvis `Session` er `🔴 Saturated` eller `🚨 Critical`, må næste opgave IKKE påbegyndes i samme session. Afslut igangværende atomiske checkpoint og overdrag rent via `xgauntlet handoff` (mid-task pause) eller `xgauntlet checkpoint --phase done`.
 ```bash
