@@ -4,10 +4,10 @@
 **Task Title**: Task 128: Sync Public README, NPM CLI README, TDD Skill & CHANGELOG  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `3056cc3bc811c546337dec1d1ed416b7dd74e08d004269202cf1358c1b297371`  
+**Source Manifest Digest**: `e4d142ef5e7e93be183d0a79fb1ca1988b6c40f00abf0fb8bf51ec3946a8b6c6`  
 **Timestamp**: `2026-12-22T11:36:52Z`  
-**Head**: `3c35102`  
-**Commit**: `3c35102`  
+**Head**: `ea55218`  
+**Commit**: `ea55218`  
 
 ## Acceptance Criteria
 
@@ -33,11 +33,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 348 lineage entries (328 older anchored at `7bd9a89e0c22362a...`; full chain in `verification-report.json`).
+> Showing latest 20 of 349 lineage entries (329 older anchored at `9d1e7686d8059b53...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-cb62695a` | `Software Engineer` | `DONE` | `cb62695` | `2026-12-22T10:28:33Z` | `VALID` |
 | `sess-76a88992` | `System Architect` | `SPEC` | `76a8899` | `2026-12-22T10:38:23Z` | `VALID` |
 | `sess-1d54a69d` | `TDD Craftsman` | `RED` | `1d54a69` | `2026-12-22T10:38:50Z` | `VALID` |
 | `sess-b05b8a29` | `TDD Craftsman` | `GREEN` | `b05b8a2` | `2026-12-22T10:40:45Z` | `VALID` |
@@ -57,6 +56,7 @@
 | `sess-7cc70aab` | `System Architect` | `SPEC` | `7cc70aa` | `2026-12-22T11:34:34Z` | `VALID` |
 | `sess-169750fb` | `TDD Craftsman` | `RED` | `169750f` | `2026-12-22T11:34:45Z` | `VALID` |
 | `sess-3c351020` | `TDD Craftsman` | `GREEN` | `3c35102` | `2026-12-22T11:35:08Z` | `VALID` |
+| `sess-ea552182` | `Software Engineer` | `DONE` | `ea55218` | `2026-12-22T11:36:59Z` | `VALID` |
 
 ---
 

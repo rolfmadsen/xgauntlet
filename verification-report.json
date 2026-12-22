@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "128-sync-public-docs-and-changelog",
     "task_title": "Task 128: Sync Public README, NPM CLI README, TDD Skill & CHANGELOG",
-    "task_digest": "6db52bfefadcd2fae1c9de96b3199431d785ee6582cd8924445ed066df2c5989",
+    "task_digest": "06edadbf431f44eef4349ed8354c17cffa76034292b72c3a28afa453d84a7097",
     "acceptance_criteria": [
       "**AC1 (RED regressions-test):** `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` afviser forældet `--diagnostics-json` i `README.md`/`packages/cli/README.md` og kræver dokumentation for `--allow-incomplete`, `XGAUNTLET_VERIFY_ACTIVE=1`, `ADR 0015` samt `CHANGELOG.md`-dækning af Tasks 116, 123, 124, 126 og 127.",
       "**AC2 (`README.md` & `packages/cli/README.md` byte-paritet):** `README.md` opdateres for Tasks 123–124 (CLI-flag, fail-fast `[INCOMPLETE]`, `XGAUNTLET_VERIFY_ACTIVE=1`, atomisk pre-stage scope-tjek, shift-left `check-architecture`, afgrænset evidens og Antigravity fast-path) samt `ADR 0015`, og `packages/cli/README.md` synkroniseres byte-for-byte.",
@@ -16,19 +16,19 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "f65091805fc337df53e886f8a792ac9b1dbcb9e4806064eb8343ee8ee8edd4b0",
+    "source_content_digest": "a8de9068862f158389175ca24154efa51b8f662d7154df897d060d8002b53439",
     "source_manifest_digest_pre": "3056cc3bc811c546337dec1d1ed416b7dd74e08d004269202cf1358c1b297371",
-    "source_manifest_digest_post": "3056cc3bc811c546337dec1d1ed416b7dd74e08d004269202cf1358c1b297371",
+    "source_manifest_digest_post": "e4d142ef5e7e93be183d0a79fb1ca1988b6c40f00abf0fb8bf51ec3946a8b6c6",
     "config_digest": "20e5440f5cdcb20ecc58c72b0b45d7f4fde408e4284f7e7f75e4340d88ba57fb",
-    "task_digest": "6db52bfefadcd2fae1c9de96b3199431d785ee6582cd8924445ed066df2c5989",
+    "task_digest": "06edadbf431f44eef4349ed8354c17cffa76034292b72c3a28afa453d84a7097",
     "policy_digest": "9727cbcdf9e10f4c06433139709830cb970b8a317be628f90f42da13b6d3206c",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 396,
     "vcs": {
       "type": "git",
-      "head": "3c35102",
-      "commit": "3c35102",
-      "is_dirty": true
+      "head": "ea55218",
+      "commit": "ea55218",
+      "is_dirty": false
     }
   },
   "execution_metadata": {
@@ -2904,6 +2904,14 @@
         "commit_oid": "3c351020c89788f87265782409cc8bad444490e4",
         "timestamp": "2026-12-22T11:35:08Z",
         "digest": "088f0a3df885e4936b15393e41dd149753bd6633256df9b0d24ea180b4bff1fb"
+      },
+      {
+        "session_nonce": "sess-ea552182",
+        "role": "Software Engineer",
+        "phase": "DONE",
+        "commit_oid": "ea552182f787900d95d11fed35d0d1fa2996c4dd",
+        "timestamp": "2026-12-22T11:36:59Z",
+        "digest": "4ad38a35e86ae35fbccea62a89eeeeedc57c416fce0ce52c9c982f60d3f3adfd"
       }
     ]
   },
