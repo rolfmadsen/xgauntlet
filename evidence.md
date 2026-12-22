@@ -363,6 +363,7 @@
 | `sess-99fd2bcf` | `TDD Craftsman` | `REFACTOR` | `99fd2bc` | `2026-12-22T09:47:51Z` | `VALID` |
 | `sess-04c99e86` | `Software Engineer` | `DONE` | `04c99e8` | `2026-12-22T09:49:39Z` | `VALID` |
 | `sess-4cffac1b` | `System Architect` | `SPEC` | `4cffac1` | `2026-12-22T10:20:18Z` | `VALID` |
+| `sess-3fb1fb72` | `TDD Craftsman` | `RED` | `3fb1fb7` | `2026-12-22T10:21:02Z` | `VALID` |
 
 ---
 
@@ -728,5 +729,10 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
+| `test_verify_fail_fast_incomplete_allow_incomplete_opt_in_and_verify_active_env` | `RedCheckpointVerified` | `579dc44dc7116c60...` | `2026-12-22T11:21:02+01:00` |
+| `test_ac1_checkpoint_scope_violation_leaves_git_index_untouched` | `RedCheckpointVerified` | `579dc44dc7116c60...` | `2026-12-22T11:21:02+01:00` |
+| `test_ac2_verify_syncs_diagrams_before_manifest_pre_without_stale_evidence` | `RedCheckpointVerified` | `579dc44dc7116c60...` | `2026-12-22T11:21:02+01:00` |
+| `test_ac3_verify_fail_fast_on_unresolved_criteria_and_sets_verify_active_env` | `RedCheckpointVerified` | `579dc44dc7116c60...` | `2026-12-22T11:21:02+01:00` |
+| `test_ac4_green_checkpoint_surfaces_structural_god_file_warning` | `RedCheckpointVerified` | `579dc44dc7116c60...` | `2026-12-22T11:21:02+01:00` |
 
 ---

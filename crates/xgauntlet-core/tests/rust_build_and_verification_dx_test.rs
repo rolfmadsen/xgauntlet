@@ -176,6 +176,7 @@ async fn test_ac1_done_reuses_passed_and_partial_without_reexecuting_pipeline() 
             task_id: Some("001".to_string()),
             save_evidence: true,
             layers: None,
+            allow_incomplete: false,
         },
     )
     .await
@@ -206,6 +207,7 @@ async fn test_ac1_done_reuses_passed_and_partial_without_reexecuting_pipeline() 
             task_id: Some("001".to_string()),
             save_evidence: true,
             layers: None,
+            allow_incomplete: false,
         },
     )
     .await
@@ -235,6 +237,7 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
             task_id: Some("001".to_string()),
             save_evidence: true,
             layers: None,
+            allow_incomplete: false,
         },
     )
     .await
@@ -265,6 +268,7 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
             task_id: Some("001".to_string()),
             save_evidence: true,
             layers: None,
+            allow_incomplete: false,
         },
     )
     .await
@@ -318,6 +322,7 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
             task_id: Some("001".to_string()),
             save_evidence: true,
             layers: Some(vec![only_first]),
+            allow_incomplete: false,
         },
     )
     .await
@@ -343,6 +348,7 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
             task_id: Some("001".to_string()),
             save_evidence: true,
             layers: None,
+            allow_incomplete: false,
         },
     )
     .await
@@ -370,6 +376,7 @@ async fn test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_inva
             task_id: Some("001".to_string()),
             save_evidence: true,
             layers: None,
+            allow_incomplete: false,
         },
     )
     .await

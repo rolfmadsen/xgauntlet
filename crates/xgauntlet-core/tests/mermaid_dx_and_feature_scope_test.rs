@@ -205,6 +205,7 @@ async fn test_ac2_verify_save_syncs_architecture_md_and_feature_diagrams_without
             "echo",
             vec!["echo".to_string(), "ok".to_string()],
         )]),
+        allow_incomplete: false,
     };
 
     let outcome = execute_gauntlet_pipeline(ws.path(), &options)

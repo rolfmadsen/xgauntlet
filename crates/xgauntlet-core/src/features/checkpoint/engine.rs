@@ -1,8 +1,8 @@
 //! Orchestrator for Phase-Bound TDD Checkpoint operations.
 
 use super::git::{
-    compose_commit_message, ensure_git_dir_writable, execute_git_commit,
-    seal_tracked_evidence_files, stage_workspace_changes,
+    collect_pending_workspace_changes, compose_commit_message, ensure_git_dir_writable,
+    execute_git_commit, seal_tracked_evidence_files, stage_workspace_changes,
 };
 use super::models::{CheckpointError, CheckpointOptions, CheckpointResult};
 use super::preflight::{run_preflight_check_detailed, PreflightOutcome};
@@ -144,6 +144,10 @@ pub async fn run_checkpoint(
     };
 
     let commit_outcome: Result<(Vec<String>, String, String), CheckpointError> = (|| {
+        // AC1: Validate pending working-tree scope BEFORE mutating `.git/index`.
+        let pending_files = collect_pending_workspace_changes(&options.workspace)?;
+        validate_staged_files_scope(&options.workspace, &task_id, &pending_files)?;
+
         let staged_files = stage_workspace_changes(&options.workspace)?;
         if staged_files.is_empty() && !options.allow_empty {
             return Err(CheckpointError::NothingToCommit);

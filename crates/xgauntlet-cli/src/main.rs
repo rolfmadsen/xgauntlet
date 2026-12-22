@@ -179,6 +179,10 @@ enum Commands {
         /// Target harness format for wrapping response (e.g. 'codex', 'antigravity', 'claude_code', 'mistral')
         #[arg(long)]
         harness: Option<String>,
+
+        /// Execute verification layers even when the task has unchecked '- [ ]' acceptance criteria
+        #[arg(long)]
+        allow_incomplete: bool,
     },
     /// Intercept agent tool calls and evaluate capability requests against policy engine
     Hook {
@@ -897,6 +901,7 @@ fn dispatch_command(cli: &Cli) -> anyhow::Result<()> {
             layer,
             json,
             harness,
+            allow_incomplete,
         }) => {
             handlers::handle_verify(
                 workspace,
@@ -906,6 +911,7 @@ fn dispatch_command(cli: &Cli) -> anyhow::Result<()> {
                 layer.as_deref(),
                 *json,
                 harness.as_deref(),
+                *allow_incomplete,
             )?;
         }
         Some(Commands::Hook {

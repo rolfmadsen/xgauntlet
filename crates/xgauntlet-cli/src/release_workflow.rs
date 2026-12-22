@@ -234,6 +234,7 @@ pub fn execute_release_workflow(
                     task_id: xgauntlet_core::resolve_active_task_id(workspace),
                     save_evidence: true,
                     layers: None,
+                    allow_incomplete: false,
                 };
                 let outcome = if let Ok(handle) = tokio::runtime::Handle::try_current() {
                     tokio::task::block_in_place(|| {

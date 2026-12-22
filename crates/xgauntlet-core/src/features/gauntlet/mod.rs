@@ -13,4 +13,4 @@ pub use pipeline::{
     compute_check_definitions_digest, execute_gauntlet_pipeline, GauntletExecutionOutcome,
     GauntletOptions, GauntletPipelineError,
 };
-pub use runner::{execute_layer, run_gauntlet};
+pub use runner::{execute_layer, run_gauntlet, VERIFY_ACTIVE_ENV_VAR};

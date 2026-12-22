@@ -132,6 +132,7 @@ fn test_task_binding_fail_closed_in_pipeline_when_task_missing() {
         task_id: Some("099".to_string()),
         layers: Some(vec![dummy_layer]),
         save_evidence: false,
+        allow_incomplete: false,
     };
 
     let rt = tokio::runtime::Runtime::new().unwrap();

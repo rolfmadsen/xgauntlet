@@ -39,6 +39,8 @@ pub struct GauntletOptions {
     pub task_id: Option<String>,
     pub save_evidence: bool,
     pub layers: Option<Vec<LayerDefinition>>,
+    /// Run verification layers even when the task still has unchecked `- [ ]` criteria.
+    pub allow_incomplete: bool,
 }
 
 /// Consolidated outcome of running the gauntlet pipeline.
@@ -62,6 +64,80 @@ pub fn compute_check_definitions_digest(layers: &[LayerDefinition]) -> String {
     format!("{:x}", check_defs_hasher.finalize())
 }
 
+fn build_execution_metadata(
+    started_iso: String,
+    start_instant: std::time::Instant,
+) -> ExecutionMetadata {
+    let mut env_map = BTreeMap::new();
+    env_map.insert("platform".to_string(), std::env::consts::OS.to_string());
+    env_map.insert("arch".to_string(), std::env::consts::ARCH.to_string());
+    env_map.insert("engine".to_string(), "xgauntlet-core".to_string());
+    env_map.insert("version".to_string(), env!("CARGO_PKG_VERSION").to_string());
+
+    ExecutionMetadata {
+        started_at: started_iso,
+        finished_at: current_iso_utc(),
+        total_duration_seconds: start_instant.elapsed().as_secs_f64(),
+        environment: env_map,
+    }
+}
+
+fn build_fail_fast_incomplete_outcome(
+    workspace: &Path,
+    task_contract: crate::features::tasks::TaskContract,
+    manifest: &crate::features::evidence::CanonicalWorkspaceManifest,
+    layers: &[LayerDefinition],
+    started_iso: String,
+    start_instant: std::time::Instant,
+) -> GauntletExecutionOutcome {
+    let existing_report = load_verification_report(workspace).ok();
+    let existing_lineage = existing_report.as_ref().and_then(|r| r.lineage.clone());
+    let existing_provenance = existing_report
+        .as_ref()
+        .and_then(|r| r.test_provenance.clone());
+    let check_definitions_digest = compute_check_definitions_digest(layers);
+
+    let report = VerificationReport {
+        schema: "https://xgauntlet.dev/schemas/v2/verification-report.json".to_string(),
+        schema_version: "2.0.0".to_string(),
+        execution_origin: ExecutionOrigin::Local,
+        verdict: VerificationVerdict::Incomplete,
+        task_contract: TaskContractSummary {
+            task_id: task_contract.task_id,
+            task_title: task_contract.task_title,
+            task_digest: manifest.task_digest.clone(),
+            acceptance_criteria: task_contract.acceptance_criteria,
+            unresolved_criteria: task_contract.unresolved_criteria,
+        },
+        workspace_state: WorkspaceState {
+            manifest_version: "1.0".to_string(),
+            source_content_digest: manifest.source_content_digest.clone(),
+            source_manifest_digest_pre: manifest.source_manifest_digest.clone(),
+            source_manifest_digest_post: manifest.source_manifest_digest.clone(),
+            config_digest: manifest.config_digest.clone(),
+            task_digest: manifest.task_digest.clone(),
+            policy_digest: manifest.policy_digest.clone(),
+            check_definitions_digest,
+            included_files_count: manifest.included_files_count,
+            vcs: manifest.vcs.clone(),
+        },
+        execution_metadata: build_execution_metadata(started_iso, start_instant),
+        checks: Vec::new(),
+        diagnostics: Vec::new(),
+        lineage: existing_lineage,
+        test_provenance: existing_provenance,
+        proof_mode: None,
+        attestation: None,
+    };
+
+    GauntletExecutionOutcome {
+        success: false,
+        is_self_mutated: false,
+        report,
+        gauntlet_report: GauntletReport::new(true, Vec::new(), 0.0),
+    }
+}
+
 /// Executes the full multi-layer gauntlet verification pipeline.
 pub async fn execute_gauntlet_pipeline(
     workspace: &Path,
@@ -70,10 +146,7 @@ pub async fn execute_gauntlet_pipeline(
     let started_iso = current_iso_utc();
     let start_instant = std::time::Instant::now();
 
-    // 1. Compute Pre-Verification Workspace Manifest
-    let manifest_pre = compute_workspace_manifest(workspace, None)?;
-
-    // 2. Resolve Active Task Contract
+    // 1. Resolve Active Task Contract
     let (task_contract, task_error_finding) = match resolve_task_contract(
         workspace,
         options.task_id.as_deref(),
@@ -91,19 +164,50 @@ pub async fn execute_gauntlet_pipeline(
         }
     };
 
-    // 3. Resolve Verification Layers
-    let layers = match &options.layers {
-        Some(l) => l.clone(),
+    // 2. Load Configuration & Resolve Verification Layers
+    let (layers, diagram_file) = match &options.layers {
+        Some(l) => {
+            let diagram = GauntletConfig::load(workspace)
+                .map(|c| c.paths.diagram_file)
+                .unwrap_or_else(|_| GauntletConfig::default().paths.diagram_file);
+            (l.clone(), diagram)
+        }
         None => {
             let config = GauntletConfig::load(workspace)?;
-            config.to_layer_definitions()
+            let diagram = config.paths.diagram_file.clone();
+            (config.to_layer_definitions(), diagram)
         }
     };
 
-    // 4. Run Sequential Gauntlet with Fail-Closed Semantics
+    // 3. AC3: Fail fast on unresolved acceptance criteria unless --allow-incomplete is set
+    if !options.allow_incomplete {
+        if let Some(ref tc) = task_contract {
+            if !tc.unresolved_criteria.is_empty() {
+                let manifest_pre = compute_workspace_manifest(workspace, None)?;
+                return Ok(build_fail_fast_incomplete_outcome(
+                    workspace,
+                    tc.clone(),
+                    &manifest_pre,
+                    &layers,
+                    started_iso,
+                    start_instant,
+                ));
+            }
+        }
+    }
+
+    // 4. AC2: Sync architecture diagrams BEFORE computing manifest_pre so verify never stales its own evidence
+    if options.save_evidence {
+        crate::features::topology::sync_workspace_diagrams(workspace, &diagram_file);
+    }
+
+    // 5. Compute Pre-Verification Workspace Manifest
+    let manifest_pre = compute_workspace_manifest(workspace, None)?;
+
+    // 6. Run Sequential Gauntlet with Fail-Closed Semantics
     let gauntlet_report = run_gauntlet(&layers, workspace).await;
 
-    // 5. Compute Post-Verification Workspace Manifest
+    // 7. Compute Post-Verification Workspace Manifest
     let manifest_post = compute_workspace_manifest(workspace, None)?;
 
     // 6. Enforce Self-Mutation Invariant
@@ -185,20 +289,7 @@ pub async fn execute_gauntlet_pipeline(
         vcs: manifest_post.vcs.clone(),
     };
 
-    let finished_iso = current_iso_utc();
-    let total_duration = start_instant.elapsed().as_secs_f64();
-    let mut env_map = BTreeMap::new();
-    env_map.insert("platform".to_string(), std::env::consts::OS.to_string());
-    env_map.insert("arch".to_string(), std::env::consts::ARCH.to_string());
-    env_map.insert("engine".to_string(), "xgauntlet-core".to_string());
-    env_map.insert("version".to_string(), env!("CARGO_PKG_VERSION").to_string());
-
-    let execution_metadata = ExecutionMetadata {
-        started_at: started_iso,
-        finished_at: finished_iso,
-        total_duration_seconds: total_duration,
-        environment: env_map,
-    };
+    let execution_metadata = build_execution_metadata(started_iso, start_instant);
 
     // 10. Fast-Track 2-step (RED -> DONE) & TDD Phase Provenance verification
     let mut proof_mode = None;
@@ -344,13 +435,9 @@ pub async fn execute_gauntlet_pipeline(
         attestation: None,
     };
 
-    // 12. Save Evidence Artifacts if requested
+    // 12. Save Evidence Artifacts if requested (diagrams were synced before manifest_pre)
     if options.save_evidence {
         save_verification_report(workspace, &report)?;
-
-        // Automatically sync architecture.mermaid, architecture.md & docs/architecture/<feature>.md if configured
-        let config = GauntletConfig::load(workspace).unwrap_or_default();
-        crate::features::topology::sync_workspace_diagrams(workspace, &config.paths.diagram_file);
     }
 
     Ok(GauntletExecutionOutcome {

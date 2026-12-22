@@ -327,12 +327,15 @@ pub fn render_checkpoint_summary(res: &xgauntlet_core::CheckpointResult) {
     for f in &res.staged_files {
         println!("   + {}", f);
     }
-    if res.reused_verification {
-        if let Some(ref details) = res.details {
-            println!("⚡ Preflight:  {details}");
+    if let Some(ref details) = res.details {
+        let icon = if res.reused_verification {
+            "⚡"
         } else {
-            println!("⚡ Preflight:  Reused verified verification-report.json");
-        }
+            "⚠️ "
+        };
+        println!("{icon} Preflight:  {details}");
+    } else if res.reused_verification {
+        println!("⚡ Preflight:  Reused verified verification-report.json");
     }
     println!();
     if let Some(ref handoff) = res.handoff {
@@ -356,10 +359,8 @@ pub fn format_checkpoint_body(res: &xgauntlet_core::CheckpointResult) -> String 
         oid_short,
         res.staged_files.join(", ")
     );
-    if res.reused_verification {
-        if let Some(ref details) = res.details {
-            body.push_str(&format!("\nPreflight: {details}"));
-        }
+    if let Some(ref details) = res.details {
+        body.push_str(&format!("\nPreflight: {details}"));
     }
     if let Some(ref handoff) = res.handoff {
         body.push_str("\n\n");

@@ -17,6 +17,9 @@ use crate::features::config::GauntletConfig;
 const MAX_CAPTURE_BYTES: usize = 4 * 1024 * 1024;
 const TAIL_TRUNCATION_BANNER: &str = "[... truncated earlier output ...]\n";
 
+/// Environment variable set to `"1"` for child verification layers executed by `run_gauntlet`.
+pub const VERIFY_ACTIVE_ENV_VAR: &str = "XGAUNTLET_VERIFY_ACTIVE";
+
 struct BoundedTailBuffer {
     buf: Vec<u8>,
     max_bytes: usize,
@@ -154,6 +157,14 @@ fn resolve_shared_cargo_target_dir(cwd: &Path) -> Option<PathBuf> {
 
 /// Executes a single verification layer and captures output, exit code, and execution status.
 pub async fn execute_layer(layer: &LayerDefinition, cwd: &Path) -> LayerResult {
+    execute_layer_with_env(layer, cwd, &[]).await
+}
+
+async fn execute_layer_with_env(
+    layer: &LayerDefinition,
+    cwd: &Path,
+    extra_env: &[(&str, &str)],
+) -> LayerResult {
     let start_time = Instant::now();
     if layer.command.is_empty() {
         return LayerResult {
@@ -176,6 +187,9 @@ pub async fn execute_layer(layer: &LayerDefinition, cwd: &Path) -> LayerResult {
     cmd.current_dir(cwd);
     if let Some(shared_target_dir) = resolve_shared_cargo_target_dir(cwd) {
         cmd.env("CARGO_TARGET_DIR", shared_target_dir);
+    }
+    for (k, v) in extra_env {
+        cmd.env(k, v);
     }
     cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());
@@ -323,7 +337,7 @@ pub async fn run_gauntlet(layers: &[LayerDefinition], cwd: &Path) -> GauntletRep
     let mut success = true;
 
     for layer in layers {
-        let res = execute_layer(layer, cwd).await;
+        let res = execute_layer_with_env(layer, cwd, &[(VERIFY_ACTIVE_ENV_VAR, "1")]).await;
         results.push(res.clone());
 
         if !res.passed && layer.requirement == LayerRequirement::Required && !layer.optional {

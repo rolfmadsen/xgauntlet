@@ -130,6 +130,7 @@ async fn test_verify_save_generates_architecture_mermaid() {
             "echo",
             vec!["echo".to_string(), "ok".to_string()],
         )]),
+        allow_incomplete: false,
     };
 
     let outcome = execute_gauntlet_pipeline(ws.path(), &options)
@@ -173,6 +174,7 @@ async fn test_verify_save_skips_when_diagram_file_empty() {
             "echo",
             vec!["echo".to_string(), "ok".to_string()],
         )]),
+        allow_incomplete: false,
     };
 
     let outcome = execute_gauntlet_pipeline(ws.path(), &options)

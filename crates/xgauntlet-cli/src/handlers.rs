@@ -107,6 +107,7 @@ pub(crate) fn handle_verify(
     layer: Option<&str>,
     json: bool,
     harness: Option<&str>,
+    allow_incomplete: bool,
 ) -> anyhow::Result<()> {
     let effective_save = resolve_verify_save_evidence(workspace, save, no_save, layer);
     if !json {
@@ -119,11 +120,19 @@ pub(crate) fn handle_verify(
         if let Ok(contract) = xgauntlet_core::resolve_task_contract(workspace, pre_task.as_deref())
         {
             if !contract.unresolved_criteria.is_empty() {
-                eprintln!(
-                    "\x1b[33m⚠️  Warning: Task '{}' has {} unresolved acceptance criteria (- [ ]); verification will finish as [INCOMPLETE]:\x1b[0m",
-                    contract.task_id,
-                    contract.unresolved_criteria.len()
-                );
+                if allow_incomplete {
+                    eprintln!(
+                        "\x1b[33m⚠️  Warning: Task '{}' has {} unresolved acceptance criteria (- [ ]); verification will finish as [INCOMPLETE] (--allow-incomplete enabled):\x1b[0m",
+                        contract.task_id,
+                        contract.unresolved_criteria.len()
+                    );
+                } else {
+                    eprintln!(
+                        "\x1b[33m⚠️  Warning: Task '{}' has {} unresolved acceptance criteria (- [ ]); failing fast as [INCOMPLETE] without running layers (pass --allow-incomplete to run layers anyway):\x1b[0m",
+                        contract.task_id,
+                        contract.unresolved_criteria.len()
+                    );
+                }
                 for crit in &contract.unresolved_criteria {
                     eprintln!("  \x1b[33m- [ ]\x1b[0m {}", crit);
                 }
@@ -140,6 +149,7 @@ pub(crate) fn handle_verify(
             task_owned.as_deref(),
             effective_save,
             layer_owned.as_deref(),
+            allow_incomplete,
         )
         .await
     })?;
@@ -391,6 +401,7 @@ async fn run_verify(
     task_filter: Option<&str>,
     save: bool,
     layer_filter: Option<&str>,
+    allow_incomplete: bool,
 ) -> anyhow::Result<xgauntlet_core::GauntletExecutionOutcome> {
     let resolved_task = resolve_verify_task_id(workspace, task_filter);
 
@@ -410,6 +421,7 @@ async fn run_verify(
         task_id: resolved_task,
         save_evidence: save,
         layers,
+        allow_incomplete,
     };
 
     let outcome = xgauntlet_core::execute_gauntlet_pipeline(workspace, &options).await?;
@@ -481,7 +493,15 @@ fn render_verify_summary(outcome: &xgauntlet_core::GauntletExecutionOutcome, sav
         outcome.report.execution_metadata.total_duration_seconds
     );
 
-    println!("  - Verification checks ({}):", outcome.report.checks.len());
+    let skipped_incomplete = outcome.report.verdict == xgauntlet_core::VerificationVerdict::Incomplete
+        && outcome.report.checks.is_empty();
+    if skipped_incomplete {
+        println!(
+            "  - Verification checks:    skipped (fail-fast on unresolved criteria; pass --allow-incomplete to run layers anyway)"
+        );
+    } else {
+        println!("  - Verification checks ({}):", outcome.report.checks.len());
+    }
     for (idx, check) in outcome.report.checks.iter().enumerate() {
         let status_badge = if check.passed {
             "\x1b[32m[PASSED]\x1b[0m"
@@ -559,7 +579,7 @@ fn render_verify_summary(outcome: &xgauntlet_core::GauntletExecutionOutcome, sav
         }
     }
 
-    if saved {
+    if saved && !skipped_incomplete {
         println!("  - Artifacts saved:        verification-report.json, evidence.md");
     }
     println!();

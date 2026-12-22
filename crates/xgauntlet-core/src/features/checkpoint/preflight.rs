@@ -88,6 +88,73 @@ pub(crate) struct PreflightOutcome {
     pub details: Option<String>,
 }
 
+fn enforce_born_green_provenance(options: &CheckpointOptions) -> Result<(), CheckpointError> {
+    if !should_enforce_provenance(options) {
+        return Ok(());
+    }
+    if let Ok(new_tests) = super::provenance::detect_born_green_tests(&options.workspace, "HEAD") {
+        if !new_tests.is_empty() {
+            if options.strict_provenance {
+                return Err(CheckpointError::BornGreenTestDetected { tests: new_tests });
+            }
+            let inv_evidences =
+                super::provenance::verify_inverse_test_failure(&options.workspace, &new_tests)?;
+            if let Ok(mut report) =
+                crate::features::evidence::load_verification_report(&options.workspace)
+            {
+                let mut list = report.test_provenance.unwrap_or_default();
+                for ev in inv_evidences {
+                    if !list.iter().any(|e| e.test_identifier == ev.test_identifier) {
+                        list.push(ev);
+                    }
+                }
+                report.test_provenance = Some(list);
+                let _ = crate::features::evidence::save_verification_report(
+                    &options.workspace,
+                    &report,
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+fn collect_architecture_preflight_warning(workspace: &Path) -> Option<String> {
+    let config = GauntletConfig::load(workspace).ok()?;
+    let report =
+        crate::features::architecture::run_architecture_check(workspace, &config.architecture)
+            .ok()?;
+    let findings: Vec<_> = report
+        .findings
+        .iter()
+        .filter(|f| {
+            f.category
+                != crate::features::architecture::ArchitectureFindingCategory::RatchetBaselineUnreadable
+        })
+        .collect();
+    if findings.is_empty() {
+        return None;
+    }
+
+    const MAX_PREVIEW: usize = 5;
+    let preview: Vec<String> = findings
+        .iter()
+        .take(MAX_PREVIEW)
+        .map(|f| format!("[{:?}] {}: {}", f.category, f.file_path, f.message))
+        .collect();
+    let suffix = if findings.len() > MAX_PREVIEW {
+        format!(" (+{} more)", findings.len() - MAX_PREVIEW)
+    } else {
+        String::new()
+    };
+    Some(format!(
+        "Architecture shift-left warning ({} finding(s) — refactor before 'xgauntlet verify'): {}{}",
+        findings.len(),
+        preview.join("; "),
+        suffix
+    ))
+}
+
 /// Executes pre-flight invariant verification for a designated TDD phase.
 pub async fn run_preflight_check(options: &CheckpointOptions) -> Result<(), CheckpointError> {
     run_preflight_check_detailed(options).await.map(|_| ())
@@ -166,38 +233,7 @@ pub(crate) async fn run_preflight_check_detailed(
         }
         CheckpointPhase::Green => {
             // Epistemic test provenance check (Task 032)
-            if should_enforce_provenance(options) {
-                if let Ok(new_tests) =
-                    super::provenance::detect_born_green_tests(&options.workspace, "HEAD")
-                {
-                    if !new_tests.is_empty() {
-                        if options.strict_provenance {
-                            return Err(CheckpointError::BornGreenTestDetected {
-                                tests: new_tests,
-                            });
-                        }
-                        let inv_evidences = super::provenance::verify_inverse_test_failure(
-                            &options.workspace,
-                            &new_tests,
-                        )?;
-                        if let Ok(mut report) =
-                            crate::features::evidence::load_verification_report(&options.workspace)
-                        {
-                            let mut list = report.test_provenance.unwrap_or_default();
-                            for ev in inv_evidences {
-                                if !list.iter().any(|e| e.test_identifier == ev.test_identifier) {
-                                    list.push(ev);
-                                }
-                            }
-                            report.test_provenance = Some(list);
-                            let _ = crate::features::evidence::save_verification_report(
-                                &options.workspace,
-                                &report,
-                            );
-                        }
-                    }
-                }
-            }
+            enforce_born_green_provenance(options)?;
 
             let layers = resolve_preflight_test_layers(&options.workspace, &task_id);
             for layer in layers {
@@ -212,42 +248,14 @@ pub(crate) async fn run_preflight_check_detailed(
                     });
                 }
             }
-            Ok(PreflightOutcome::default())
+            Ok(PreflightOutcome {
+                reused_verification: false,
+                details: collect_architecture_preflight_warning(&options.workspace),
+            })
         }
         CheckpointPhase::Refactor => {
             // Refactor invariant: No new tests may be introduced during refactoring without provenance
-            if should_enforce_provenance(options) {
-                if let Ok(new_tests) =
-                    super::provenance::detect_born_green_tests(&options.workspace, "HEAD")
-                {
-                    if !new_tests.is_empty() {
-                        if options.strict_provenance {
-                            return Err(CheckpointError::BornGreenTestDetected {
-                                tests: new_tests,
-                            });
-                        }
-                        let inv_evidences = super::provenance::verify_inverse_test_failure(
-                            &options.workspace,
-                            &new_tests,
-                        )?;
-                        if let Ok(mut report) =
-                            crate::features::evidence::load_verification_report(&options.workspace)
-                        {
-                            let mut list = report.test_provenance.unwrap_or_default();
-                            for ev in inv_evidences {
-                                if !list.iter().any(|e| e.test_identifier == ev.test_identifier) {
-                                    list.push(ev);
-                                }
-                            }
-                            report.test_provenance = Some(list);
-                            let _ = crate::features::evidence::save_verification_report(
-                                &options.workspace,
-                                &report,
-                            );
-                        }
-                    }
-                }
-            }
+            enforce_born_green_provenance(options)?;
 
             let layers = resolve_preflight_test_layers(&options.workspace, &task_id);
             let pre_manifest = compute_workspace_manifest(&options.workspace, None).ok();
@@ -272,7 +280,10 @@ pub(crate) async fn run_preflight_check_detailed(
                     }
                 }
             }
-            Ok(PreflightOutcome::default())
+            Ok(PreflightOutcome {
+                reused_verification: false,
+                details: collect_architecture_preflight_warning(&options.workspace),
+            })
         }
         CheckpointPhase::Done => {
             // AC1: Both standard TDD and Fast-Track (2-step RED -> DONE) require a preceding RED commit.
@@ -313,6 +324,7 @@ pub(crate) async fn run_preflight_check_detailed(
                     task_id: Some(task_id),
                     save_evidence: true,
                     layers: None,
+                    allow_incomplete: false,
                 },
             )
             .await

@@ -123,7 +123,7 @@ async fn test_ac1_checkpoint_scope_violation_leaves_git_index_untouched() {
     fs::create_dir_all(ws.path().join("tasks")).unwrap();
     fs::write(
         ws.path().join("tasks/001-demo.md"),
-        "---\ntype: Task Package\ntitle: \"Task 001: Demo\"\ndescription: \"AC1\"\nstatus: active\nintent: enhancement\nscope:\n  - \"crates/allowed/**\"\ntest_refs:\n  - \"tests/**\"\n---\n\n# Task 001: Demo\n\n**Status**: `ACTIVE`\n\n## Acceptance Criteria\n- [x] Done\n\n## Must NOT\n- Dirty index.\n",
+        "---\ntype: Task Package\ntitle: \"Task 001: Demo\"\ndescription: \"AC1\"\nstatus: active\nintent: enhancement\nscope:\n  - \"crates/allowed/**\"\ntest_refs:\n  - \"tests/**\"\n---\n\n# Task 001: Demo\n\n**Status**: `ACTIVE`\n\n## 🎯 Formål\nTest AC1.\n\n## Acceptance Criteria\n- [x] Done\n\n## Must NOT\n- Dirty index.\n",
     )
     .unwrap();
     fs::write(

@@ -346,6 +346,7 @@ async fn test_verify_preserves_existing_lineage() {
         task_id: Some("045".to_string()),
         save_evidence: true,
         layers: Some(vec![]),
+        allow_incomplete: false,
     };
 
     let outcome = xgauntlet_core::execute_gauntlet_pipeline(ws, &options)

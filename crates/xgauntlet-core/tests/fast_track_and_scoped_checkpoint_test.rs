@@ -382,6 +382,7 @@ Fix compute return value.
             task_id: Some("043".to_string()),
             save_evidence: false,
             layers: None,
+            allow_incomplete: false,
         },
     )
     .await
@@ -561,6 +562,7 @@ Fix calculation bug.
             task_id: Some("043".to_string()),
             save_evidence: false,
             layers: None,
+            allow_incomplete: false,
         },
     )
     .await

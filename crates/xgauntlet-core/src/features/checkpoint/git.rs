@@ -55,6 +55,59 @@ pub fn compose_commit_message(
     }
 }
 
+/// Collects modified, staged, deleted, renamed, and untracked workspace paths
+/// without mutating `.git/index`.
+///
+/// Mirrors the `.xgauntlet` / `.worktrees` exclusion rules applied by `stage_workspace_changes`.
+pub fn collect_pending_workspace_changes(workspace: &Path) -> Result<Vec<String>, CheckpointError> {
+    let output = Command::new("git")
+        .args(["status", "--porcelain=v1", "-uall", "-z"])
+        .current_dir(workspace)
+        .output()
+        .map_err(|e| CheckpointError::GitError(format!("Failed to check git status: {e}")))?;
+
+    if !output.status.success() {
+        return Err(CheckpointError::GitError(
+            "'git status --porcelain=v1 -uall -z' failed with non-zero exit code".to_string(),
+        ));
+    }
+
+    let mut entries = output.stdout.split(|&b| b == 0).filter(|e| !e.is_empty());
+    let mut files = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+
+    let mut push_path = |raw: &[u8]| {
+        let norm = String::from_utf8_lossy(raw).replace('\\', "/");
+        if norm.is_empty()
+            || norm == ".xgauntlet"
+            || norm.starts_with(".xgauntlet/")
+            || norm == ".worktrees"
+            || norm.starts_with(".worktrees/")
+        {
+            return;
+        }
+        if seen.insert(norm.clone()) {
+            files.push(norm);
+        }
+    };
+
+    while let Some(entry) = entries.next() {
+        if entry.len() < 4 {
+            continue;
+        }
+        let x = entry[0];
+        let y = entry[1];
+        push_path(&entry[3..]);
+        if matches!(x, b'R' | b'C') || matches!(y, b'R' | b'C') {
+            if let Some(orig_path) = entries.next() {
+                push_path(orig_path);
+            }
+        }
+    }
+
+    Ok(files)
+}
+
 /// Stages all workspace modifications into the Git index.
 ///
 /// Returns list of staged files.

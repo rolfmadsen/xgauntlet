@@ -209,6 +209,7 @@ async fn test_self_mutation_invariant_enforcement() {
         task_id: Some("001-test".to_string()),
         save_evidence: false,
         layers: Some(layers),
+        allow_incomplete: false,
     };
 
     let outcome = execute_gauntlet_pipeline(ws, &opts).await.unwrap();
@@ -246,6 +247,7 @@ async fn test_end_to_end_pipeline_and_evidence_generation() {
         task_id: Some("001-init".to_string()),
         save_evidence: true,
         layers: Some(layers),
+        allow_incomplete: false,
     };
 
     let outcome = execute_gauntlet_pipeline(ws, &opts).await.unwrap();
