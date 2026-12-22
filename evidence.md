@@ -2,12 +2,12 @@
 
 **Task ID**: `116-session-saturation-visibility-and-handoff-boundaries`  
 **Task Title**: Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries  
-**Verdict**: `FAILED`  
+**Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `e5a7092871ca1f274bee3c437a3dd1ec54719db00a40c5ed9998c7986921103e`  
-**Timestamp**: `2026-12-22T09:47:02Z`  
-**Head**: `e120afc`  
-**Commit**: `e120afc`  
+**Source Manifest Digest**: `e050f1f14b9fb2afc522f0f64332802a12cba842bd38c5ff52adb38fc5c2b9e3`  
+**Timestamp**: `2026-12-22T09:49:27Z`  
+**Head**: `99fd2bc`  
+**Commit**: `99fd2bc`  
 
 ## Acceptance Criteria
 
@@ -23,10 +23,13 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.450s` |
-| `format` | `PASSED` | `0` | `0.438s` |
-| `lint` | `PASSED` | `0` | `0.209s` |
-| `unit` | `FAILED` | `101` | `88.915s` |
+| `architecture` | `PASSED` | `0` | `0.410s` |
+| `format` | `PASSED` | `0` | `0.354s` |
+| `lint` | `PASSED` | `0` | `0.348s` |
+| `unit` | `PASSED` | `0` | `90.364s` |
+| `npm` | `PASSED` | `0` | `1.269s` |
+| `invariants` | `PASSED` | `0` | `0.113s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.028s` |
 
 ---
 
@@ -357,6 +360,7 @@
 | `sess-244e55bc` | `TDD Craftsman` | `RED` | `244e55b` | `2026-12-22T09:41:41Z` | `VALID` |
 | `sess-6713876f` | `TDD Craftsman` | `GREEN` | `6713876` | `2026-12-22T09:43:42Z` | `VALID` |
 | `sess-e120afcd` | `TDD Craftsman` | `REFACTOR` | `e120afc` | `2026-12-22T09:45:27Z` | `VALID` |
+| `sess-99fd2bcf` | `TDD Craftsman` | `REFACTOR` | `99fd2bc` | `2026-12-22T09:47:51Z` | `VALID` |
 
 ---
 

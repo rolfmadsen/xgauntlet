@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries"
 description: "Gøre session-mætning synlig for brugeren i Antigravity under lange tool-loops, kalibrere turn-/token-målingen mod alarmtræthed, rette cockpit freshness/OOS samt xgauntlet status, og indføre tilstandsbevidst mid-task pause-handoff samt skarpere handoff-grænser."
-status: active
+status: done
 intent: enhancement
 feature: telemetry
 spec_ref: "specs/telemetry.md"
@@ -35,7 +35,7 @@ test_refs:
 
 # Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 ENHANCEMENT`
 **Oprettet**: `2026-11-28`
 
