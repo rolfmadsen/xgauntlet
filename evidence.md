@@ -1,19 +1,21 @@
 # Verification Report
 
-**Task ID**: `122-windows-cmd-batch-counter-and-release-v0-18-3`  
-**Task Title**: Task 122: Fix Windows cmd /C Quoted Redirection & Prepare Patch Release v0.18.3  
-**Verdict**: `PARTIAL`  
+**Task ID**: `116-session-saturation-visibility-and-handoff-boundaries`  
+**Task Title**: Task 116: Session Saturation Visibility, Accurate Telemetry & Mid-Task Handoff Boundaries  
+**Verdict**: `FAILED`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `6452cb8887ef698fb43bd0924dd218dc6cc26e6bf034d38abeb3f5c80e5b31cc`  
-**Timestamp**: `2026-12-13T15:51:54Z`  
-**Head**: `d90bfba`  
-**Commit**: `d90bfba`  
+**Source Manifest Digest**: `18e908640089c890090d2288e5e7ffd2b14c34ab4bb1b2d002b2d0793a1979fa`  
+**Timestamp**: `2026-12-22T09:44:22Z`  
+**Head**: `6713876`  
+**Commit**: `6713876`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 — RED regressions-audit & manifest-paritetstest (`RED`)**: `crates/xgauntlet-core/tests/cross_platform_ci_parity_test.rs` afviser embedded-quote `echo x>>"` i testfiler; `crates/xgauntlet-core/tests/release_manifest_parity_test.rs` validerer `0.18.3`. Begge fejler før rettelse.
-- [x] **AC2 — Sidecar `bump.cmd` & fuld stdout-diagnostik (`GREEN`)**: Alle 3 Windows counter-kald i `cli_args_test.rs` og `rust_build_and_verification_dx_test.rs` benytter en sidecar `bump.cmd`-fil kaldt via `["cmd", "/C", "call", "<script>"]`, og `test_checkpoint_done_force_verify_flag_forces_rerun` inkluderer `stdout` ved fejl.
-- [x] **AC3 — Patch Release `v0.18.3` synkronisering & strict gatekeeper**: `xgauntlet release bump patch` opdaterer alle manifester til `0.18.3`, roterer `CHANGELOG.md` (`[0.18.3] - 2026-12-13`), genopbygger `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` (`0.18.3`), arkiverer `tasks/121-cross-platform-ci-parity-and-release-v0-18-2.md`, og `xgauntlet check-release --strict`, `cargo test --workspace` samt `checkpoint --phase done` passerer uden `git push`.
+- [x] **AC1 (Kalibreret transcript-parsing & `SessionHealth` uden alarmtræthed):** Udskil transcript-parsing til `telemetry/transcript.rs`; tæl reelle `USER_INPUT` bruger-turns (fallback til model-steps kun hvis 0 user-linjer) og læs eksakte `input_tokens + cache_read_tokens` fra seneste `PLANNER_RESPONSE` i JSONL (fallback til char-estimat inkl. tool-outputs); tilføj `SessionHealthStatus::Critical` (`🚨 Critical`) ved `estimated_tokens >= 300_000` mens eksisterende `from_turns`/`from_usage`-kontrakter (`<=10` Optimal, `11..=18` Aging, `>=19` / `>=120k` Saturated) bevares bagudkompatible.
+- [x] **AC2 (Synlig engangs-eskalering under tool-loops i Antigravity `PreInvocation`):** Når `SessionHealthStatus` krydser op i `Saturated` eller `Critical` under et internt tool-loop (`invocationNum > 1`), udsender `PreInvocation` et kompakt 1-linjes inline `metadata.user_markdown`-varsel én gang pr. eskaleringstrin (uden at forstyrre Smart Kadence for almindelige tool-loops uden eskalering).
+- [x] **AC3 (Sandfærdig Cockpit Freshness, OOS-hygiejne & brugbar `xgauntlet status`):** `tasks/cockpit.rs` rapporterer `VerificationFreshness::Pass` når de eneste ucommitterede filer ud over runtime/evidens er `tasks/*.md` med uændret `task_digest` i `verification-report.json` (men `STALE` hvis `tasks/*.md` ændres efter `verify` eller kodefiler er dirty), undtager `tasks/*.md` fra `dirty_out_of_scope` i `evaluate_scope_hygiene`, og `xgauntlet status` (med valgfri `--workspace` og `--json`) udskriver både engine/platform-linjer og kompakt cockpit-overblik (aktiv task/idle, fase, gauntlet, dirty/OOS, drafts).
+- [x] **AC4 (Tilstandsbevidst `SessionHandoff` & skarpere `AGENTS.md`/`SKILL.md` direktiver):** `SessionHandoff::generate` inspicerer opgavens faktiske status og afkrydsede/resterende AC'er og udsender `⏸️ SESSION PAUSE & HANDOFF` med `TASK: PAUSED (mid-task)` for aktive opgaver vs. `🏁 SESSION HANDOFF` med `TASK: DONE` for afsluttede opgaver (med `git push origin <branch>` eksplicit mærket til manuel brugerkørsel); `hud.rs`, `AGENTS.md`, `tdd/SKILL.md` og `spec/SKILL.md` dokumenterer handoff-grænser ved `Saturated`/`Critical`, `BypassSandbox: true` på `checkpoint`, at `checkpoint --phase done` selv sætter `status: done` og printer handoff, undgåelse af redundant manuel `clippy`/`check-spec` før `verify`, samt `production_sloc <= 400` / `fan-out <= 10`.
+- [x] **AC5 (Verifikation & Living Specs):** Accepttests i `crates/xgauntlet-core/tests/session_saturation_handoff_test.rs` samt opdaterede `specs/telemetry.md`, `specs/adapters.md`, `specs/checkpoint.md` og `specs/tasks.md` består fuld `xgauntlet verify --task 116`.
 
 ---
 
@@ -21,13 +23,10 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `0.500s` |
-| `format` | `PASSED` | `0` | `0.379s` |
-| `lint` | `PASSED` | `0` | `0.307s` |
-| `unit` | `PASSED` | `0` | `91.135s` |
-| `npm` | `PASSED` | `0` | `1.193s` |
-| `invariants` | `PASSED` | `0` | `0.119s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.017s` |
+| `architecture` | `PASSED` | `0` | `0.494s` |
+| `format` | `PASSED` | `0` | `0.338s` |
+| `lint` | `PASSED` | `0` | `0.686s` |
+| `unit` | `FAILED` | `101` | `25.571s` |
 
 ---
 
@@ -356,6 +355,7 @@
 | `sess-d90bfba7` | `Software Engineer` | `DONE` | `d90bfba` | `2026-12-13T15:51:58Z` | `VALID` |
 | `sess-384a1f78` | `System Architect` | `SPEC` | `384a1f7` | `2026-12-22T09:41:05Z` | `VALID` |
 | `sess-244e55bc` | `TDD Craftsman` | `RED` | `244e55b` | `2026-12-22T09:41:41Z` | `VALID` |
+| `sess-6713876f` | `TDD Craftsman` | `GREEN` | `6713876` | `2026-12-22T09:43:42Z` | `VALID` |
 
 ---
 
@@ -363,6 +363,21 @@
 
 | Test Identifier | Status | Baseline Failure Digest | Verified At |
 |---|---|---|---|
+| `test_cli_task_id_alias_supported_on_verify` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_cli_task_id_alias_supported_on_check_spec` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_cli_task_id_alias_supported_on_handoff` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_cli_task_new_bugfix_one_liner_with_scope_and_test` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_verify_incomplete_prints_unresolved_criteria_and_early_warning` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_verify_failed_layer_prints_tail_lines_and_log_file_path` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_verify_timeout_margin_warning_at_85_percent` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_verify_respects_save_evidence_default_and_no_save_override` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_checkpoint_done_force_verify_flag_forces_rerun` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_check_architecture_renders_build_rs_notices_and_verify_warns_early` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_status_command_prints_compact_cockpit_snapshot` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_ac1_transcript_counts_user_turns_and_reads_exact_context_tokens_and_critical` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_ac2_pre_invocation_emits_one_shot_user_markdown_on_saturation_and_critical_escalation` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_ac3_cockpit_freshness_respects_verified_task_digest_and_exempts_draft_tasks_from_oos` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
+| `test_ac4_state_aware_handoff_and_governance_directives` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
 | `test_concurrent_worktree_inverse_preflight_and_nonce_uniqueness` | `RedCheckpointVerified` | `5ab18c65ad75bcbb...` | `2026-12-13T16:47:28+01:00` |
 | `test_macos_style_symlinked_temp_and_workspace_parity` | `RedCheckpointVerified` | `5ab18c65ad75bcbb...` | `2026-12-13T16:47:28+01:00` |
 | `test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env` | `RedCheckpointVerified` | `5ab18c65ad75bcbb...` | `2026-12-13T16:47:28+01:00` |
@@ -389,16 +404,6 @@
 | `AC3: ci.yml and release.yml use SHA-pinned Swatinem/rust-cache` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
 | `AC4: ci.yml restricts PR runs to Linux runners via valid strategy.matrix.os without matrix in job-level if` | `RedCheckpointVerified` | `ea3fd8fe8764fc29...` | `2026-12-13T16:05:19+01:00` |
 | `test_workspace_manifests_synchronized_to_version_0_18_0` | `RedCheckpointVerified` | `9f09a2a2f91d643f...` | `2026-11-29T17:29:40+01:00` |
-| `test_cli_task_id_alias_supported_on_verify` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_cli_task_id_alias_supported_on_check_spec` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_cli_task_id_alias_supported_on_handoff` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_cli_task_new_bugfix_one_liner_with_scope_and_test` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_verify_incomplete_prints_unresolved_criteria_and_early_warning` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_verify_failed_layer_prints_tail_lines_and_log_file_path` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_verify_timeout_margin_warning_at_85_percent` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_verify_respects_save_evidence_default_and_no_save_override` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_checkpoint_done_force_verify_flag_forces_rerun` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
-| `test_check_architecture_renders_build_rs_notices_and_verify_warns_early` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
 | `test_ac1_done_reuses_passed_and_partial_without_reexecuting_pipeline` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
 | `test_ac1_done_rejects_reuse_on_source_task_config_partial_layer_or_invalid_report` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
 | `test_ac2_single_binary_harness_scoped_test_discovery_and_explicit_test_priority` | `RedCheckpointVerified` | `3e0a04d0c2e9cb0d...` | `2026-11-29T17:16:38+01:00` |
@@ -716,10 +721,5 @@
 | `test_scaffold_init_composite_typescript_generates_tsc_b` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_scaffold_init_standard_typescript_generates_tsc_no_emit` | `RedCheckpointVerified` | `ccdb618c81ed206d...` | `2026-10-25T17:21:56+01:00` |
 | `test_canonical_pre_invocation_cmd_single_source_of_truth` | `InversePreflightVerified` | `e63e0e0ec71fb4c6...` | `2026-10-25T19:39:49Z` |
-| `test_status_command_prints_compact_cockpit_snapshot` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
-| `test_ac1_transcript_counts_user_turns_and_reads_exact_context_tokens_and_critical` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
-| `test_ac2_pre_invocation_emits_one_shot_user_markdown_on_saturation_and_critical_escalation` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
-| `test_ac3_cockpit_freshness_respects_verified_task_digest_and_exempts_draft_tasks_from_oos` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
-| `test_ac4_state_aware_handoff_and_governance_directives` | `RedCheckpointVerified` | `33c79a1cf8bfad6b...` | `2026-12-22T10:41:41+01:00` |
 
 ---

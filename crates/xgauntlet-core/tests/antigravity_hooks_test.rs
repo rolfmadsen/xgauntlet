@@ -375,8 +375,10 @@ fn test_task_085_ac4_pre_invocation_snapshot_transcript_and_explicit_tokens() {
     );
     fs::write(&transcript_path, jsonl).unwrap();
 
-    let expected_chars =
-        step1_text.chars().count() + step2_thinking.chars().count() + step3_text.chars().count();
+    let expected_chars = "Start task".chars().count()
+        + step1_text.chars().count()
+        + step2_thinking.chars().count()
+        + step3_text.chars().count();
     let expected_tokens = estimate_tokens_from_chars(expected_chars);
 
     let adapter = AntigravityAdapter::new();
@@ -386,7 +388,7 @@ fn test_task_085_ac4_pre_invocation_snapshot_transcript_and_explicit_tokens() {
         "transcript_path": transcript_path.to_string_lossy()
     });
 
-    // Invoke twice with the SAME transcript snapshot -> must NOT double-count (3 turns, not 6!)
+    // Invoke twice with the SAME transcript snapshot -> must NOT double-count (1 USER_INPUT turn, not 2!)
     adapter.handle_hook(ws, &payload_with_transcript.to_string());
     adapter.handle_hook(ws, &payload_with_transcript.to_string());
 
@@ -394,8 +396,8 @@ fn test_task_085_ac4_pre_invocation_snapshot_transcript_and_explicit_tokens() {
         .unwrap()
         .expect("session_state.json must exist");
     assert_eq!(
-        health.turns_count, 3,
-        "transcript_path snapshot must yield 3 PLANNER_RESPONSE turns without double-counting"
+        health.turns_count, 1,
+        "transcript_path snapshot must yield 1 USER_INPUT turn without double-counting"
     );
     assert_eq!(
         health.estimated_tokens, expected_tokens,
