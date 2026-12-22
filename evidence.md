@@ -33,11 +33,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 334 lineage entries (314 older anchored at `96b337cbce22e71c...`; full chain in `verification-report.json`).
+> Showing latest 20 of 335 lineage entries (315 older anchored at `9adf064732de8861...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-7aa513c9` | `Software Engineer` | `DONE` | `7aa513c` | `2026-12-13T15:33:42Z` | `VALID` |
 | `sess-480c54ca` | `System Architect` | `SPEC` | `480c54c` | `2026-12-13T15:46:53Z` | `VALID` |
 | `sess-cdcaa104` | `TDD Craftsman` | `RED` | `cdcaa10` | `2026-12-13T15:47:28Z` | `VALID` |
 | `sess-62bb926e` | `TDD Craftsman` | `GREEN` | `62bb926` | `2026-12-13T15:50:10Z` | `VALID` |
@@ -57,5 +56,18 @@
 | `sess-b05b8a29` | `TDD Craftsman` | `GREEN` | `b05b8a2` | `2026-12-22T10:40:45Z` | `VALID` |
 | `sess-ff568bd8` | `Software Engineer` | `DONE` | `ff568bd` | `2026-12-22T10:43:13Z` | `VALID` |
 | `sess-2a4ce8df` | `System Architect` | `SPEC` | `2a4ce8d` | `2026-12-22T10:47:58Z` | `VALID` |
+| `sess-f9094581` | `TDD Craftsman` | `RED` | `f909458` | `2026-12-22T10:48:23Z` | `VALID` |
+
+---
+
+### 🧪 Test Provenance & Born-Green Verification
+
+| Test Identifier | Status | Baseline Failure Digest | Verified At |
+|---|---|---|---|
+| `test_concurrent_worktree_inverse_preflight_and_nonce_uniqueness` | `RedCheckpointVerified` | `f222c81ede46ff0d...` | `2026-12-22T11:48:23+01:00` |
+| `test_macos_style_symlinked_temp_and_workspace_parity` | `RedCheckpointVerified` | `f222c81ede46ff0d...` | `2026-12-22T11:48:23+01:00` |
+| `test_codebase_free_of_collision_prone_temp_paths_and_unix_only_env` | `RedCheckpointVerified` | `f222c81ede46ff0d...` | `2026-12-22T11:48:23+01:00` |
+| `test_no_unguarded_top_level_imports_in_platform_gated_tests` | `RedCheckpointVerified` | `f222c81ede46ff0d...` | `2026-12-22T11:48:23+01:00` |
+| `test_windows_cmd_invocations_do_not_embed_quoted_redirection` | `RedCheckpointVerified` | `f222c81ede46ff0d...` | `2026-12-22T11:48:23+01:00` |
 
 ---

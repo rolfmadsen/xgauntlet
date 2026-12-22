@@ -670,13 +670,20 @@ fn test_verify_fail_fast_incomplete_allow_incomplete_opt_in_and_verify_active_en
     std::fs::create_dir_all(&sidecar).unwrap();
     let marker = sidecar.join("ran.txt");
     let env_file = sidecar.join("env.txt");
-    let marker_s = marker.to_string_lossy().replace('\\', "/");
-    let env_s = env_file.to_string_lossy().replace('\\', "/");
     let toml = if cfg!(windows) {
+        let script = sidecar.join("probe.cmd");
+        std::fs::write(
+            &script,
+            "@echo off\r\n>\"%~dp0ran.txt\" echo ran\r\n>\"%~dp0env.txt\" echo.%XGAUNTLET_VERIFY_ACTIVE%\r\n",
+        )
+        .unwrap();
+        let script_str = script.to_string_lossy();
         format!(
-            "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"probe\"\ncommand = [\"cmd\", \"/C\", \"echo ran > \\\"{marker_s}\\\" && echo %XGAUNTLET_VERIFY_ACTIVE% > \\\"{env_s}\\\"\"]\ntimeout_seconds = 10.0\n"
+            "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"probe\"\ncommand = ['cmd', '/C', 'call', '{script_str}']\ntimeout_seconds = 10.0\n"
         )
     } else {
+        let marker_s = marker.to_string_lossy().replace('\\', "/");
+        let env_s = env_file.to_string_lossy().replace('\\', "/");
         format!(
             "stack = \"rust\"\nsave_evidence = false\n[[layers]]\nname = \"probe\"\ncommand = [\"sh\", \"-c\", \"printf ran > '{marker_s}' && printf '%s' \\\"$XGAUNTLET_VERIFY_ACTIVE\\\" > '{env_s}'\"]\ntimeout_seconds = 10.0\n"
         )

@@ -75,6 +75,10 @@ fn init_git_repo(path: &Path) {
         .args(["config", "user.email", "craftsman@xgauntlet.dev"])
         .current_dir(path)
         .output();
+    let _ = Command::new("git")
+        .args(["config", "core.autocrlf", "false"])
+        .current_dir(path)
+        .output();
 }
 
 fn git_commit_all(path: &Path, msg: &str) {

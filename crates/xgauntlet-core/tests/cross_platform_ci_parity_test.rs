@@ -516,10 +516,9 @@ fn test_windows_cmd_invocations_do_not_embed_quoted_redirection() {
             }
             let has_escaped_cmd_c = line.contains(r#"\"cmd\""#)
                 && (line.contains(r#"\"/C\""#) || line.contains(r#"\"/c\""#));
-            let has_raw_cmd_c = line.contains(r#""cmd""#)
-                && (line.contains(r#""/C""#) || line.contains(r#""/c""#));
-            let has_embedded_quote_in_escaped_cmd =
-                has_escaped_cmd_c && line.contains(r#"\\\""#);
+            let has_raw_cmd_c =
+                line.contains(r#""cmd""#) && (line.contains(r#""/C""#) || line.contains(r#""/c""#));
+            let has_embedded_quote_in_escaped_cmd = has_escaped_cmd_c && line.contains(r#"\\\""#);
             let has_embedded_quote_in_raw_cmd = has_raw_cmd_c && line.contains(r#"\""#);
             let has_legacy_echo_redir =
                 line.contains(r#"echo x>>\""#) || line.contains(r#"echo x>>""#);

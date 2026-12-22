@@ -274,8 +274,10 @@ async fn test_ac3_verify_fail_fast_on_unresolved_criteria_and_sets_verify_active
     )
     .unwrap();
     let touch_cmd = if cfg!(windows) {
-        let p = marker.to_string_lossy().replace('\\', "/");
-        format!("[\"cmd\", \"/C\", \"echo ran > \\\"{p}\\\"\"]")
+        let script = sidecar.path().join("touch.cmd");
+        fs::write(&script, "@echo off\r\n>\"%~dp0ran.txt\" echo ran\r\n").unwrap();
+        let script_str = script.to_string_lossy();
+        format!("['cmd', '/C', 'call', '{script_str}']")
     } else {
         let p = marker.to_string_lossy().replace('\\', "/");
         format!("[\"sh\", \"-c\", \"printf ran > '{p}'\"]")
