@@ -1,19 +1,18 @@
 # Verification Report
 
-**Task ID**: `132-readonly-topology-provenance-order-and-verify-layer`  
-**Task Title**: Task 132: Read-Only Topology Policy, Provenance Order & Verify --layer Fix  
+**Task ID**: `133-sha2-hex-encoding-compatibility`  
+**Task Title**: Task 133: SHA-256 Hex Encoding Compatibility for sha2 0.11  
 **Verdict**: `PARTIAL`  
 **Execution Origin**: `LOCAL`  
-**Source Manifest Digest**: `c198e39fe0d96473987c6b03d124552e7a7798964e57df5bfa07c52b15b80daa`  
-**Timestamp**: `2026-12-22T15:37:32Z`  
-**Head**: `82d5846`  
-**Commit**: `82d5846`  
+**Source Manifest Digest**: `4722804c4db8186bf9841f60884a75c0de2e6a1c3ec30f40645a1e32b85ebf85`  
+**Timestamp**: `2026-12-23T12:37:24Z`  
+**Head**: `4586f7f`  
+**Commit**: `4586f7f`  
 
 ## Acceptance Criteria
 
-- [x] **AC1 (Read-Only `xgauntlet topology` i WASM policy-motoren)**: `is_safe_xgauntlet_invocation` i `crates/gauntlet-policy-engine/src/command_read_only.rs` tillader read-only `topology`-underkommandoer (`outline`, `find`, `blast-radius`, `path`, `ascii`, `neighbors`) for `xgauntlet`, `npx xgauntlet` og `cargo run -p xgauntlet-cli --` i `Task: NONE` (Read-Only), mens skrivende underkommandoer og flag (`export`, `open`, `scan`, `--out`, `-o`, `--save`, `--write`) fortsat afvises fail-closed (`4033`). `crates/xgauntlet-core/wasm/gauntlet_policy.wasm` genkompileres med `wasm32-unknown-unknown`, og denial/recovery-teksten opdateres med read-only `topology`.
-- [x] **AC2 (Kronologisk rækkefølge i `merge_task_test_provenance` & `evidence.md`)**: `merge_task_test_provenance` i `crates/xgauntlet-core/src/features/checkpoint/provenance_summary.rs` placerer eksisterende task-poster før nye `collected`-poster (og ved duplikeret `test_identifier` erstatter/flytter den opdaterede post til nyeste position), så loftet `MAX_REPORT_PROVENANCE_ENTRIES` (`50`) via `drain(0..drop_count)` altid dropper de *ældste* poster og bevarer de *nyeste*, og `evidence.md` (`&provenance[omitted..]`) altid viser de nyeste 25 poster.
-- [x] **AC3 (`xgauntlet verify --layer <navn>` kører laget trods uafkrydsede `- [ ]`):** Når `--layer <navn>` er angivet i `crates/xgauntlet-cli/src/handlers.rs` (hvor `save_evidence` allerede er `false`), kører det valgte lag også når den aktive opgave stadig har uafkrydsede `- [ ]`-kriterier, mens fuld `xgauntlet verify` (uden `--layer` og uden `--allow-incomplete`) fortsat fejler hurtigt som `[INCOMPLETE]` uden at køre lagene.
+- [x] **AC1 (Zero LowerHex på sha2-digests)**: Ingen `.rs`-filer under `crates/xgauntlet-core/src` eller `crates/xgauntlet-core/tests` anvender `"{:x}"`/`"{:X}"` direkte på `Sha256::digest(...)` eller `.finalize()`; de 9 kildefil-steder genbruger `crate::features::evidence::hex::encode` (re-eksporteret `pub(crate)` fra `manifest::hex`), og `crates/xgauntlet-core/tests/bounded_evidence_report_test.rs` formatterer via `AsRef::<[u8]>::as_ref(&Sha256::digest(...))`.
+- [x] **AC2 (Deterministisk SHA-256 hex-paritet)**: Migrerede funktioner (`compute_file_raw_hash`, `compute_check_definitions_digest`, `compact_provenance_entry`, `verify_attestation_file`) producerer fortsat nøjagtige 64-tegns lowercase hex-digests for kendte SHA-256 testvektorer uden nye Cargo-afhængigheder og uden ændringer i `Cargo.toml`/`Cargo.lock`.
 
 ---
 
@@ -21,23 +20,22 @@
 
 | Check Name | Status | Exit Code | Duration (s) |
 |---|---|---|---|
-| `architecture` | `PASSED` | `0` | `5.919s` |
-| `format` | `PASSED` | `0` | `0.352s` |
-| `lint` | `PASSED` | `0` | `3.291s` |
-| `unit` | `PASSED` | `0` | `99.449s` |
-| `npm` | `PASSED` | `0` | `1.198s` |
-| `invariants` | `PASSED` | `0` | `0.309s` |
-| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.013s` |
+| `architecture` | `PASSED` | `0` | `0.403s` |
+| `format` | `PASSED` | `0` | `0.356s` |
+| `lint` | `PASSED` | `0` | `2.036s` |
+| `unit` | `PASSED` | `0` | `95.305s` |
+| `npm` | `PASSED` | `0` | `1.148s` |
+| `invariants` | `PASSED` | `0` | `0.138s` |
+| `mutation-testing-gauntlet` | `FAILED` | `101` | `0.019s` |
 
 ---
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 363 lineage entries (343 older anchored at `609e8bee979c190c...`; full chain in `verification-report.json`).
+> Showing latest 20 of 364 lineage entries (344 older anchored at `cb94d6b5ff0ad887...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-a0e5ac45` | `TDD Craftsman` | `GREEN` | `a0e5ac4` | `2026-12-22T11:22:59Z` | `VALID` |
 | `sess-6189932b` | `Software Engineer` | `DONE` | `6189932` | `2026-12-22T11:24:50Z` | `VALID` |
 | `sess-7cc70aab` | `System Architect` | `SPEC` | `7cc70aa` | `2026-12-22T11:34:34Z` | `VALID` |
 | `sess-169750fb` | `TDD Craftsman` | `RED` | `169750f` | `2026-12-22T11:34:45Z` | `VALID` |
@@ -57,6 +55,7 @@
 | `sess-e5233055` | `Software Engineer` | `DONE` | `e523305` | `2026-12-22T15:07:32Z` | `VALID` |
 | `sess-ec39eb0c` | `System Architect` | `SPEC` | `ec39eb0` | `2026-12-23T12:34:32Z` | `VALID` |
 | `sess-25e00c35` | `TDD Craftsman` | `RED` | `25e00c3` | `2026-12-23T12:34:57Z` | `VALID` |
+| `sess-4586f7fc` | `TDD Craftsman` | `GREEN` | `4586f7f` | `2026-12-23T12:35:34Z` | `VALID` |
 
 ---
 

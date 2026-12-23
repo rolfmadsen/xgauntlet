@@ -2,7 +2,7 @@
 type: Task Package
 title: "Task 133: SHA-256 Hex Encoding Compatibility for sha2 0.11"
 description: "Migrér alle 10 sha2 LowerHex-formateringer i xgauntlet-core til eksisterende manifest::hex::encode (og AsRef<[u8]>-baseret hex i integrationstesten), så kodebasen kompilerer rent med både sha2 0.10 og 0.11 (PR #28)."
-status: active
+status: done
 intent: refactor
 feature: gauntlet
 spec_ref: "specs/gauntlet.md"
@@ -27,7 +27,7 @@ test_refs:
 
 # Task 133: SHA-256 Hex Encoding Compatibility for sha2 0.11
 
-**Status**: `ACTIVE`
+**Status**: `DONE`
 **Intent**: `🔄 REFACTOR`
 **Oprettet**: `2026-12-23`
 
@@ -35,8 +35,8 @@ test_refs:
 Migrér alle 10 `format!("{:x}", ...)`-kald på `sha2::Sha256`-digests/finalizers i `xgauntlet-core` (9 i `src/` og 1 i `tests/bounded_evidence_report_test.rs`) til at genbruge den eksisterende `crate::features::evidence::manifest::hex::encode`-hjælper (og `AsRef::<[u8]>` byte-slice formatering i integrationstesten). Dermed bevares identisk 64-tegns lowercase hex-output uden nye afhængigheder og uden ændringer i `Cargo.toml`/`Cargo.lock`, så Dependabot PR #28 (`sha2 0.11`) kan rebaseres og blive grøn.
 
 ## 📋 Acceptance Criteria
-- [ ] **AC1 (Zero LowerHex på sha2-digests)**: Ingen `.rs`-filer under `crates/xgauntlet-core/src` eller `crates/xgauntlet-core/tests` anvender `"{:x}"`/`"{:X}"` direkte på `Sha256::digest(...)` eller `.finalize()`; de 9 kildefil-steder genbruger `crate::features::evidence::hex::encode` (re-eksporteret `pub(crate)` fra `manifest::hex`), og `crates/xgauntlet-core/tests/bounded_evidence_report_test.rs` formatterer via `AsRef::<[u8]>::as_ref(&Sha256::digest(...))`.
-- [ ] **AC2 (Deterministisk SHA-256 hex-paritet)**: Migrerede funktioner (`compute_file_raw_hash`, `compute_check_definitions_digest`, `compact_provenance_entry`, `verify_attestation_file`) producerer fortsat nøjagtige 64-tegns lowercase hex-digests for kendte SHA-256 testvektorer uden nye Cargo-afhængigheder og uden ændringer i `Cargo.toml`/`Cargo.lock`.
+- [x] **AC1 (Zero LowerHex på sha2-digests)**: Ingen `.rs`-filer under `crates/xgauntlet-core/src` eller `crates/xgauntlet-core/tests` anvender `"{:x}"`/`"{:X}"` direkte på `Sha256::digest(...)` eller `.finalize()`; de 9 kildefil-steder genbruger `crate::features::evidence::hex::encode` (re-eksporteret `pub(crate)` fra `manifest::hex`), og `crates/xgauntlet-core/tests/bounded_evidence_report_test.rs` formatterer via `AsRef::<[u8]>::as_ref(&Sha256::digest(...))`.
+- [x] **AC2 (Deterministisk SHA-256 hex-paritet)**: Migrerede funktioner (`compute_file_raw_hash`, `compute_check_definitions_digest`, `compact_provenance_entry`, `verify_attestation_file`) producerer fortsat nøjagtige 64-tegns lowercase hex-digests for kendte SHA-256 testvektorer uden nye Cargo-afhængigheder og uden ændringer i `Cargo.toml`/`Cargo.lock`.
 
 ## 🚫 Must NOT
 - Må IKKE tilføje nye eksterne crates (`hex`, `base16ct` m.fl.) eller ændre `Cargo.toml` / `Cargo.lock` i denne opgave (bevar ren rebase-sti for PR #28).
