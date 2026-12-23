@@ -27,3 +27,4 @@ The `gauntlet` feature executes sequential, fail-closed multi-layer verification
 - [Task 123: Atomic Checkpoint Scope Check & Verify Pipeline Hygiene](../tasks/archive/123-atomic-checkpoint-scope-and-verify-pipeline-hygiene.md)
 - [Task 124: Bounded Evidence Reports & PreToolUse Matcher Hygiene](../tasks/archive/124-bounded-evidence-reports-and-pretooluse-matcher-hygiene.md)
 - [Task 132: Read-Only Topology Policy, Provenance Order & Verify --layer Fix](../tasks/archive/132-readonly-topology-provenance-order-and-verify-layer.md)
+- [Task 133: SHA-256 Hex Encoding Compatibility for sha2 0.11](../tasks/133-sha2-hex-encoding-compatibility.md)
