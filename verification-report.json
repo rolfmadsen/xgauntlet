@@ -3008,129 +3008,15 @@
         "commit_oid": "e5233055f5e66b99d94e1a4683699d7a7c9c598a",
         "timestamp": "2026-12-22T15:07:32Z",
         "digest": "ed482e9979a878b71b06ab046c0599aa3c75c6648dc5c748577ca099f0a619df"
+      },
+      {
+        "session_nonce": "sess-ec39eb0c",
+        "role": "System Architect",
+        "phase": "SPEC",
+        "commit_oid": "ec39eb0c7b278562715ab73e6e10379d394f813e",
+        "timestamp": "2026-12-23T12:34:32Z",
+        "digest": "757306ce772b7e7846a8d6d7136c811cfbec4ae2bcd42e11de8d82dc373289b5"
       }
     ]
-  },
-  "test_provenance": [
-    {
-      "test_identifier": "test_cli_task_id_alias_supported_on_verify",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_cli_task_id_alias_supported_on_check_spec",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_cli_task_id_alias_supported_on_handoff",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_cli_task_new_bugfix_one_liner_with_scope_and_test",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_verify_incomplete_prints_unresolved_criteria_and_early_warning",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_verify_failed_layer_prints_tail_lines_and_log_file_path",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_verify_timeout_margin_warning_at_85_percent",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_verify_respects_save_evidence_default_and_no_save_override",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_checkpoint_done_force_verify_flag_forces_rerun",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_check_architecture_renders_build_rs_notices_and_verify_warns_early",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_status_command_prints_compact_cockpit_snapshot",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_verify_fail_fast_incomplete_allow_incomplete_opt_in_and_verify_active_env",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_verify_layer_runs_selected_layer_despite_unresolved_criteria",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_ac1_readonly_topology_policy_allowlist_denials_and_recovery_text",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    },
-    {
-      "test_identifier": "test_ac2_merge_task_test_provenance_preserves_chronological_order_and_latest_evidence_md",
-      "failure_output": "Verified in RED checkpoint commit 775ee67",
-      "failure_digest": "71e052ed97fcbca0148b4d668b8d1846ef2391db3659dc8ffcd9217f8770f012",
-      "verified_at": "2026-12-22T16:04:23+01:00",
-      "status": "red_checkpoint_verified",
-      "task_id": "132-readonly-topology-provenance-order-and-verify-layer"
-    }
-  ]
+  }
 }

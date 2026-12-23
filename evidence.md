@@ -33,11 +33,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 361 lineage entries (341 older anchored at `f4eea75b864afb3f...`; full chain in `verification-report.json`).
+> Showing latest 20 of 362 lineage entries (342 older anchored at `d0c8360100650c2b...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-95d5406e` | `System Architect` | `SPEC` | `95d5406` | `2026-12-22T11:22:23Z` | `VALID` |
 | `sess-ab1ea9a7` | `TDD Craftsman` | `RED` | `ab1ea9a` | `2026-12-22T11:22:43Z` | `VALID` |
 | `sess-a0e5ac45` | `TDD Craftsman` | `GREEN` | `a0e5ac4` | `2026-12-22T11:22:59Z` | `VALID` |
 | `sess-6189932b` | `Software Engineer` | `DONE` | `6189932` | `2026-12-22T11:24:50Z` | `VALID` |
@@ -57,27 +56,6 @@
 | `sess-775ee67b` | `TDD Craftsman` | `RED` | `775ee67` | `2026-12-22T15:04:23Z` | `VALID` |
 | `sess-523f6d8f` | `TDD Craftsman` | `GREEN` | `523f6d8` | `2026-12-22T15:05:36Z` | `VALID` |
 | `sess-e5233055` | `Software Engineer` | `DONE` | `e523305` | `2026-12-22T15:07:32Z` | `VALID` |
-
----
-
-### 🧪 Test Provenance & Born-Green Verification
-
-| Test Identifier | Status | Baseline Failure Digest | Verified At |
-|---|---|---|---|
-| `test_cli_task_id_alias_supported_on_verify` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_cli_task_id_alias_supported_on_check_spec` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_cli_task_id_alias_supported_on_handoff` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_cli_task_new_bugfix_one_liner_with_scope_and_test` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_verify_incomplete_prints_unresolved_criteria_and_early_warning` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_verify_failed_layer_prints_tail_lines_and_log_file_path` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_verify_timeout_margin_warning_at_85_percent` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_verify_respects_save_evidence_default_and_no_save_override` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_checkpoint_done_force_verify_flag_forces_rerun` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_check_architecture_renders_build_rs_notices_and_verify_warns_early` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_status_command_prints_compact_cockpit_snapshot` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_verify_fail_fast_incomplete_allow_incomplete_opt_in_and_verify_active_env` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_verify_layer_runs_selected_layer_despite_unresolved_criteria` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_ac1_readonly_topology_policy_allowlist_denials_and_recovery_text` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
-| `test_ac2_merge_task_test_provenance_preserves_chronological_order_and_latest_evidence_md` | `RedCheckpointVerified` | `71e052ed97fcbca0...` | `2026-12-22T16:04:23+01:00` |
+| `sess-ec39eb0c` | `System Architect` | `SPEC` | `ec39eb0` | `2026-12-23T12:34:32Z` | `VALID` |
 
 ---
