@@ -153,7 +153,10 @@ fn test_ac1_inverse_preflight_stores_compact_summary_and_full_failure_digest() {
         "summary too long: {}",
         ev.failure_output
     );
-    let expected_digest = format!("{:x}", Sha256::digest(noise.trim().as_bytes()));
+    let expected_digest: String = AsRef::<[u8]>::as_ref(&Sha256::digest(noise.trim().as_bytes()))
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
     assert_eq!(ev.failure_digest.len(), 64);
     assert_eq!(ev.failure_digest, expected_digest);
 }

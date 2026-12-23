@@ -3016,7 +3016,33 @@
         "commit_oid": "ec39eb0c7b278562715ab73e6e10379d394f813e",
         "timestamp": "2026-12-23T12:34:32Z",
         "digest": "757306ce772b7e7846a8d6d7136c811cfbec4ae2bcd42e11de8d82dc373289b5"
+      },
+      {
+        "session_nonce": "sess-25e00c35",
+        "role": "TDD Craftsman",
+        "phase": "RED",
+        "commit_oid": "25e00c35977915d7caaf3fa66db9070aafb33a9c",
+        "timestamp": "2026-12-23T12:34:57Z",
+        "digest": "e1a152b9f12ab1bb5afc960ca74714a3b9b6b218463203a841c7b62e9b2a4542"
       }
     ]
-  }
+  },
+  "test_provenance": [
+    {
+      "test_identifier": "test_ac1_no_lower_hex_formatting_on_sha2_digests",
+      "failure_output": "Verified in RED checkpoint commit 25e00c3",
+      "failure_digest": "0517987b35d6c7dba7ce2f5958f6765419720f6b19c54e71c04f261b34da6e3f",
+      "verified_at": "2026-12-23T13:34:57+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "133-sha2-hex-encoding-compatibility"
+    },
+    {
+      "test_identifier": "test_ac2_migrated_sha2_hex_digests_match_known_vectors",
+      "failure_output": "Verified in RED checkpoint commit 25e00c3",
+      "failure_digest": "0517987b35d6c7dba7ce2f5958f6765419720f6b19c54e71c04f261b34da6e3f",
+      "verified_at": "2026-12-23T13:34:57+01:00",
+      "status": "red_checkpoint_verified",
+      "task_id": "133-sha2-hex-encoding-compatibility"
+    }
+  ]
 }

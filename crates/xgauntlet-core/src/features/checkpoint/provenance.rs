@@ -21,7 +21,7 @@ pub use super::provenance_summary::{
     compact_provenance_entry, merge_task_test_provenance, same_task_id, summarize_failure_output,
     MAX_PROVENANCE_SUMMARY_CHARS, MAX_REPORT_PROVENANCE_ENTRIES,
 };
-use crate::features::evidence::current_iso_utc;
+use crate::features::evidence::{current_iso_utc, hex};
 
 /// Provenance status indicating how a test proved its negative capability.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -493,7 +493,7 @@ pub fn verify_inverse_test_failure(
 
     let timestamp = current_iso_utc();
     let failure_trimmed = failure_log.trim().to_string();
-    let failure_digest = format!("{:x}", Sha256::digest(failure_trimmed.as_bytes()));
+    let failure_digest = hex::encode(Sha256::digest(failure_trimmed.as_bytes()));
     let failure_summary = summarize_failure_output(&failure_trimmed, test_output.status.code());
     let mut evidences = Vec::new();
     for id in test_identifiers {
@@ -589,9 +589,8 @@ pub fn collect_task_test_provenance(
                                                     let failure_output = format!(
                                                         "Verified in RED checkpoint commit {short_oid}"
                                                     );
-                                                    let failure_digest = format!(
-                                                        "{:x}",
-                                                        Sha256::digest(failure_output.as_bytes())
+                                                    let failure_digest = hex::encode(
+                                                        Sha256::digest(failure_output.as_bytes()),
                                                     );
                                                     evidences.push(TestProvenanceEvidence {
                                                         test_identifier: name,

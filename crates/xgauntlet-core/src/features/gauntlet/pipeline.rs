@@ -7,7 +7,7 @@ use thiserror::Error;
 use crate::features::config::{ConfigError, GauntletConfig};
 use crate::features::diagnostics::{DiagnosticFinding, DiagnosticParser, FindingType};
 use crate::features::evidence::{
-    compute_workspace_manifest, current_iso_utc, load_verification_report,
+    compute_workspace_manifest, current_iso_utc, hex, load_verification_report,
     save_verification_report, verify_self_mutation, CheckStatus, CheckSummary, ExecutionMetadata,
     ExecutionOrigin, ManifestError, ReportError, TaskContractSummary, VerificationReport,
     VerificationVerdict, WorkspaceState,
@@ -61,7 +61,7 @@ pub fn compute_check_definitions_digest(layers: &[LayerDefinition]) -> String {
         check_defs_hasher
             .update(format!("{}:{}:{}\n", layer.name, cmd_str, layer.optional).as_bytes());
     }
-    format!("{:x}", check_defs_hasher.finalize())
+    hex::encode(check_defs_hasher.finalize())
 }
 
 fn build_execution_metadata(
@@ -261,7 +261,7 @@ pub async fn execute_gauntlet_pipeline(
             use sha2::{Digest, Sha256};
             let mut hasher = Sha256::new();
             hasher.update(layer.output.as_bytes());
-            let log_digest = format!("{:x}", hasher.finalize());
+            let log_digest = hex::encode(hasher.finalize());
 
             CheckSummary {
                 name: layer.name.clone(),

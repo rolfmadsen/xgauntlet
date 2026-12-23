@@ -11,6 +11,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use crate::features::evidence::hex;
+
 pub const SESSION_STATE_FILE: &str = ".xgauntlet/session_state.json";
 pub const SESSION_STATE_DIR: &str = ".xgauntlet/sessions";
 
@@ -254,8 +256,8 @@ fn write_bytes_atomic(target: &Path, content: &[u8]) -> Result<(), std::io::Erro
 }
 
 fn explicit_session_file(workspace: &Path, session_id: &str) -> PathBuf {
-    let hex = format!("{:x}", Sha256::digest(session_id.trim().as_bytes()));
-    let prefix: String = hex.chars().take(16).collect();
+    let digest_hex = hex::encode(Sha256::digest(session_id.trim().as_bytes()));
+    let prefix: String = digest_hex.chars().take(16).collect();
     workspace
         .join(SESSION_STATE_DIR)
         .join(format!("{prefix}.json"))

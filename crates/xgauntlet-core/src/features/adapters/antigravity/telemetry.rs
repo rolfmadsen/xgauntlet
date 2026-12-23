@@ -10,6 +10,7 @@ use super::hud::{
     format_pre_invocation_system_message, format_snapshot_system_message, render_compact_chip,
     render_saturation_escalation_notice, render_start_hud, structural_hud_fingerprint,
 };
+use crate::features::evidence::hex;
 
 static DEDUP_TMP_COUNTER: AtomicU64 = AtomicU64::new(1);
 
@@ -41,8 +42,8 @@ fn scope_hash(workspace: Option<&Path>, session_id: Option<&str>) -> String {
         .unwrap_or_default();
     let sess_key = session_id.unwrap_or("default").trim();
     let full = format!("{ws_key}\0{sess_key}");
-    let hex = format!("{:x}", Sha256::digest(full.as_bytes()));
-    hex.chars().take(16).collect()
+    let digest_hex = hex::encode(Sha256::digest(full.as_bytes()));
+    digest_hex.chars().take(16).collect()
 }
 
 fn scoped_dedup_cache_file(
@@ -146,7 +147,7 @@ pub fn is_rapid_duplicate_for_session(workspace: &Path, session_id: &str) -> boo
 
 fn suppress_and_update_in_file(cache_file: &Path, message: &str) -> bool {
     let now = now_millis();
-    let current_digest = format!("{:x}", Sha256::digest(message.as_bytes()));
+    let current_digest = hex::encode(Sha256::digest(message.as_bytes()));
     let current_state_key = extract_telemetry_state_key(message);
 
     if let Some(val) = read_dedup_cache(cache_file) {

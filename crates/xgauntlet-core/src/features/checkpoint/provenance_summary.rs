@@ -3,6 +3,7 @@
 use sha2::{Digest, Sha256};
 
 use super::provenance::{TestProvenanceEvidence, TestProvenanceStatus};
+use crate::features::evidence::hex;
 
 /// Maximum character length allowed for a single-line provenance failure summary.
 pub const MAX_PROVENANCE_SUMMARY_CHARS: usize = 240;
@@ -117,10 +118,7 @@ pub fn summarize_failure_output(raw_output: &str, exit_code: Option<i32>) -> Str
 /// Ensures a provenance entry has a SHA-256 `failure_digest` and a bounded single-line `failure_output`.
 pub fn compact_provenance_entry(entry: &mut TestProvenanceEvidence) {
     if entry.failure_digest.is_empty() && !entry.failure_output.is_empty() {
-        entry.failure_digest = format!(
-            "{:x}",
-            Sha256::digest(entry.failure_output.trim().as_bytes())
-        );
+        entry.failure_digest = hex::encode(Sha256::digest(entry.failure_output.trim().as_bytes()));
     }
     if entry.failure_output.contains('\n')
         || entry.failure_output.contains('\r')

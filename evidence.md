@@ -33,11 +33,10 @@
 
 ### 📜 Multi-Session Audit Lineage
 
-> Showing latest 20 of 362 lineage entries (342 older anchored at `d0c8360100650c2b...`; full chain in `verification-report.json`).
+> Showing latest 20 of 363 lineage entries (343 older anchored at `609e8bee979c190c...`; full chain in `verification-report.json`).
 
 | Session | Rolle | Fase | Commit | Tidsstempel | Status |
 |---|---|---|---|---|---|
-| `sess-ab1ea9a7` | `TDD Craftsman` | `RED` | `ab1ea9a` | `2026-12-22T11:22:43Z` | `VALID` |
 | `sess-a0e5ac45` | `TDD Craftsman` | `GREEN` | `a0e5ac4` | `2026-12-22T11:22:59Z` | `VALID` |
 | `sess-6189932b` | `Software Engineer` | `DONE` | `6189932` | `2026-12-22T11:24:50Z` | `VALID` |
 | `sess-7cc70aab` | `System Architect` | `SPEC` | `7cc70aa` | `2026-12-22T11:34:34Z` | `VALID` |
@@ -57,5 +56,15 @@
 | `sess-523f6d8f` | `TDD Craftsman` | `GREEN` | `523f6d8` | `2026-12-22T15:05:36Z` | `VALID` |
 | `sess-e5233055` | `Software Engineer` | `DONE` | `e523305` | `2026-12-22T15:07:32Z` | `VALID` |
 | `sess-ec39eb0c` | `System Architect` | `SPEC` | `ec39eb0` | `2026-12-23T12:34:32Z` | `VALID` |
+| `sess-25e00c35` | `TDD Craftsman` | `RED` | `25e00c3` | `2026-12-23T12:34:57Z` | `VALID` |
+
+---
+
+### 🧪 Test Provenance & Born-Green Verification
+
+| Test Identifier | Status | Baseline Failure Digest | Verified At |
+|---|---|---|---|
+| `test_ac1_no_lower_hex_formatting_on_sha2_digests` | `RedCheckpointVerified` | `0517987b35d6c7db...` | `2026-12-23T13:34:57+01:00` |
+| `test_ac2_migrated_sha2_hex_digests_match_known_vectors` | `RedCheckpointVerified` | `0517987b35d6c7db...` | `2026-12-23T13:34:57+01:00` |
 
 ---

@@ -2,6 +2,7 @@
 //! Validates detached attestation bundles against trust policies, cryptographic digests,
 //! and static repository / workflow identity constraints.
 
+use super::manifest::hex;
 pub use crate::features::evidence::models::AttestationReport;
 use crate::features::evidence::models::{AttestationStatus, TrustDecision, VerificationVerdict};
 use serde::{Deserialize, Serialize};
@@ -94,7 +95,7 @@ pub fn verify_attestation_file(
     let artifact_bytes = fs::read(artifact_path).map_err(AttestationError::ArtifactRead)?;
     let mut hasher = Sha256::new();
     hasher.update(&artifact_bytes);
-    let artifact_digest = format!("{:x}", hasher.finalize());
+    let artifact_digest = hex::encode(hasher.finalize());
 
     let bundle_content = fs::read_to_string(bundle_path).map_err(AttestationError::ArtifactRead)?;
     let bundle_json: serde_json::Value =
