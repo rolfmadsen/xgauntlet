@@ -6,7 +6,7 @@
   "task_contract": {
     "task_id": "133-sha2-hex-encoding-compatibility",
     "task_title": "Task 133: SHA-256 Hex Encoding Compatibility for sha2 0.11",
-    "task_digest": "568701e426181b3a47c9e311b2f1e6b6fdee2e64e3fda00e924ab84d4e89446e",
+    "task_digest": "7c638d07322eedf19c37ccdda269cdb5f62a2f9cc8fd1360b49480277633e204",
     "acceptance_criteria": [
       "**AC1 (Zero LowerHex på sha2-digests)**: Ingen `.rs`-filer under `crates/xgauntlet-core/src` eller `crates/xgauntlet-core/tests` anvender `\"{:x}\"`/`\"{:X}\"` direkte på `Sha256::digest(...)` eller `.finalize()`; de 9 kildefil-steder genbruger `crate::features::evidence::hex::encode` (re-eksporteret `pub(crate)` fra `manifest::hex`), og `crates/xgauntlet-core/tests/bounded_evidence_report_test.rs` formatterer via `AsRef::<[u8]>::as_ref(&Sha256::digest(...))`.",
       "**AC2 (Deterministisk SHA-256 hex-paritet)**: Migrerede funktioner (`compute_file_raw_hash`, `compute_check_definitions_digest`, `compact_provenance_entry`, `verify_attestation_file`) producerer fortsat nøjagtige 64-tegns lowercase hex-digests for kendte SHA-256 testvektorer uden nye Cargo-afhængigheder og uden ændringer i `Cargo.toml`/`Cargo.lock`."
@@ -15,19 +15,19 @@
   },
   "workspace_state": {
     "manifest_version": "1.0",
-    "source_content_digest": "7bc26eb6b57fce0e06ec2b9f773b7794e1d4ccd4b3ef2814d5b456c864b08c29",
+    "source_content_digest": "42c16be41714a8e647eae7e61ebd8560b4c574309720dff0509bf12f526199a1",
     "source_manifest_digest_pre": "4722804c4db8186bf9841f60884a75c0de2e6a1c3ec30f40645a1e32b85ebf85",
-    "source_manifest_digest_post": "4722804c4db8186bf9841f60884a75c0de2e6a1c3ec30f40645a1e32b85ebf85",
+    "source_manifest_digest_post": "b8035a0b0920aa6237f703dadd7b4396e327e1c549fdb7dfcc71e4bdd4fd2cc3",
     "config_digest": "d7e38af64ebdca450cb28d4360f67b3b32feb1d6e6ab19bc4287739962e90716",
-    "task_digest": "568701e426181b3a47c9e311b2f1e6b6fdee2e64e3fda00e924ab84d4e89446e",
+    "task_digest": "7c638d07322eedf19c37ccdda269cdb5f62a2f9cc8fd1360b49480277633e204",
     "policy_digest": "15a7dea32ee4e408a1e6beb6a743d957c533a0277e8f37f650ea764c8aba7dc0",
     "check_definitions_digest": "7b85613e7b7c24f03e0db6873ce7a93328152d05b26a6eea242f15f10f6063af",
     "included_files_count": 408,
     "vcs": {
       "type": "git",
-      "head": "4586f7f",
-      "commit": "4586f7f",
-      "is_dirty": true
+      "head": "04f4272",
+      "commit": "04f4272",
+      "is_dirty": false
     }
   },
   "execution_metadata": {
@@ -3031,6 +3031,14 @@
         "commit_oid": "4586f7fc08cdc4ba65e6458dae3330dd201d3ec4",
         "timestamp": "2026-12-23T12:35:34Z",
         "digest": "331b567577fb049aa4989887a2f1cd0b0cbeb7ef647218e421a7983ebfe2c095"
+      },
+      {
+        "session_nonce": "sess-04f4272b",
+        "role": "Software Engineer",
+        "phase": "DONE",
+        "commit_oid": "04f4272b5b862fd6a976011163be82840de8ceab",
+        "timestamp": "2026-12-23T12:37:27Z",
+        "digest": "cf7e04f5095a43e7dec41adb097a772e1a38b0218d105cbf5ef91f956496cf1a"
       }
     ]
   },
